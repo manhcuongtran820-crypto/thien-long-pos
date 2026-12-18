@@ -1,0 +1,2986 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THIÊN LONG POS Cloud, Staff Login &amp; KDS — Hệ Thống Tính Tiền &amp; Bếp Real-Time</title>
+  <meta name="application-name" content="THIÊN LONG POS" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="THIÊN LONG POS" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0A291D" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(180, 35, 24, 0); }
+    }
+    .urgent-pulse { animation: pulseBorder 1.8s infinite; }
+
+    @keyframes nfcWave {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .nfc-ring { animation: nfcWave 1.5s infinite ease-out; }
+
+    /* In hóa đơn nhiệt 80mm / Z-Report */
+    @media print {
+      body * { visibility: hidden !important; }
+      #receipt-print-area, #receipt-print-area * { visibility: visible !important; }
+      #receipt-print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 80mm !important;
+        padding: 4mm !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#F6EFE0] text-stone-900 min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION: BRAND, CLOUD STATUS, STAFF BADGE & ROLE SWITCHER -->
+  <header class="bg-[#0A291D] text-amber-50 border-b-2 border-[#DFB758] sticky top-0 z-40 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand + Live Cloud Status -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-[#B42318] border-2 border-[#DFB758] flex items-center justify-center font-extrabold text-amber-100 text-lg shadow shrink-0">
+          🐉
+        </div>
+        <div>
+          <div class="font-extrabold tracking-wide text-amber-200 leading-tight text-sm sm:text-base flex flex-wrap items-center gap-1.5">
+            <span>THIÊN LONG POS</span>
+            <button type="button" id="cloud-status-pill" class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-900/90 text-amber-200 border border-amber-400 hover:brightness-110 transition">
+              🟡 Chế độ Cục bộ (Offline/Local)
+            </button>
+          </div>
+          <div class="text-[11px] text-emerald-200 flex flex-wrap items-center gap-x-2">
+            <span>Náměstí 62, Vyšší Brod • IČO: 26365260</span>
+            <span>• 1 € = <strong id="hdr-rate">24</strong> Kč</span>
+            <span id="hdr-sync-time" class="text-amber-300/90 font-mono">• Sync: Local</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operational Role Tabs (Auto-filtered by Staff Role) -->
+      <nav id="main-role-nav" class="flex items-center bg-[#061A12] p-1 rounded-xl border border-[#DFB758]/40 gap-1 overflow-x-auto no-scrollbar" aria-label="Main Tabs">
+        <button type="button" data-role="waiter" class="role-tab px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap">
+          <span>📱</span><span data-i18n="tab_waiter">Phục Vụ</span>
+          <span id="waiter-ready-badge" class="hidden bg-emerald-500 text-stone-950 text-[10px] px-1.5 py-0.5 rounded-full font-black">0</span>
+        </button>
+        <button type="button" data-role="kitchen" class="role-tab px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap">
+          <span>👨‍🍳</span><span data-i18n="tab_kitchen">Bếp KDS</span>
+          <span id="kds-badge" class="bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">0</span>
+        </button>
+        <button type="button" data-role="cashier" class="role-tab px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap">
+          <span>💳</span><span data-i18n="tab_cashier">Thu Ngân &amp; Thẻ</span>
+        </button>
+        <button type="button" data-role="admin" class="role-tab px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap">
+          <span>📊</span><span data-i18n="tab_admin">Quản Lý &amp; Z-Report</span>
+        </button>
+      </nav>
+
+      <!-- Staff Session Badge, Sound, Language & Cloud Hub -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" id="open-staff-login-btn" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 border border-[#DFB758] text-xs font-extrabold text-amber-200 hover:bg-emerald-900 flex items-center gap-1.5">
+          <span id="staff-avatar-ico">👤</span>
+          <span id="staff-badge-name">Thu Ngân / Admin</span>
+        </button>
+        <button type="button" id="sound-toggle-btn" class="px-2 py-1.5 rounded-lg bg-emerald-900/90 border border-[#DFB758]/50 text-xs font-bold text-amber-200" title="Âm thanh & Rung">
+          🔔 <span id="sound-state-lbl" class="hidden sm:inline">Bật</span>
+        </button>
+        <div class="flex bg-[#061A12] p-0.5 rounded-lg border border-[#DFB758]/40">
+          <button type="button" data-lang="vi" class="lang-btn px-2 py-1 rounded text-xs font-extrabold">VI</button>
+          <button type="button" data-lang="cz" class="lang-btn px-2 py-1 rounded text-xs font-extrabold">CZ</button>
+          <button type="button" data-lang="de" class="lang-btn px-2 py-1 rounded text-xs font-extrabold">DE</button>
+        </div>
+        <button type="button" id="open-install-app-btn" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-amber-100 border border-[#DFB758]/60 text-xs font-extrabold hover:bg-emerald-600 flex items-center gap-1 shadow">
+          <span>📲</span><span>Cài App</span>
+        </button>
+        <button type="button" id="open-cloud-hub-btn" class="px-2.5 py-1.5 rounded-lg bg-[#DFB758] text-stone-950 text-xs font-extrabold hover:bg-amber-300 flex items-center gap-1 shadow">
+          <span>☁️</span><span>Cloud &amp; PIN</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Offline Queue Banner (Shown when Cloud is configured but network drops) -->
+    <div id="offline-queue-bar" class="hidden bg-amber-600 text-stone-950 text-xs font-extrabold px-3 py-1.5 text-center border-t border-amber-300">
+      ⚠️ Mất kết nối Internet tạm thời — Đang lưu đệm ngoại tuyến (<span id="offline-queue-count">0</span> thao tác chờ đồng bộ lên Firebase khi có mạng trở lại)
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 1: 📱 WAITER MOBILE ORDERING (ORDER CẦM TAY)          -->
+  <!-- ========================================================= -->
+  <main id="view-waiter" class="max-w-7xl w-full mx-auto px-3 py-3.5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+    <!-- Left Column: Tables & Menu -->
+    <div class="lg:col-span-8 flex flex-col gap-3">
+      <!-- Table Selector & Table Operations -->
+      <section class="bg-[#FDFBF5] rounded-2xl p-3.5 shadow-sm border border-[#DFD1B0]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <h2 class="font-extrabold text-sm text-[#0A291D] uppercase tracking-wide" data-i18n="select_table">1. Chọn Bàn / Mang Về</h2>
+            <span id="waiter-active-table-pill" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#B42318] text-white">
+              Bàn 1
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="open-transfer-modal-btn" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 text-xs font-extrabold">
+              ⇄ Chuyển / Gộp bàn
+            </button>
+          </div>
+        </div>
+        <div id="waiter-table-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-9 gap-1.5"></div>
+      </section>
+
+      <!-- Menu Search & Filter -->
+      <section class="bg-[#FDFBF5] rounded-2xl p-3.5 shadow-sm border border-[#DFD1B0] flex-1 flex flex-col">
+        <div class="flex flex-col sm:flex-row gap-2 mb-2.5">
+          <input id="waiter-search" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:border-[#134632]" placeholder="Tìm nhanh món (Chảo gang, Phở, Bún Chả, Bún Ngan, Plzeň...)" />
+        </div>
+        <div id="waiter-cats" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3 border-b border-stone-200"></div>
+        <div id="waiter-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: Draft Order Ticket -->
+    <aside class="lg:col-span-4">
+      <div class="bg-[#FDFBF5] rounded-2xl shadow-md border-2 border-[#134632] sticky top-20 flex flex-col max-h-[calc(100vh-5.5rem)]">
+        <div class="bg-[#134632] text-amber-100 px-4 py-3 rounded-t-xl flex items-center justify-between">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider opacity-85" data-i18n="order_ticket">Phiếu Gọi Món Mới</div>
+            <div id="waiter-ticket-table" class="font-extrabold text-lg text-[#DFB758]">Bàn 1</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="waiter-go-checkout-btn" class="text-xs bg-[#DFB758] hover:bg-amber-300 text-stone-950 px-2.5 py-1.5 rounded-lg font-extrabold hidden">
+              💳 Tính tiền
+            </button>
+            <button type="button" id="waiter-clear-draft" class="text-xs bg-[#B42318] hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg font-bold" data-i18n="clear_btn">
+              Xóa nháp
+            </button>
+          </div>
+        </div>
+
+        <!-- Draft Items List -->
+        <div id="waiter-draft-list" class="p-3 overflow-y-auto flex-1 space-y-2 min-h-[170px]"></div>
+
+        <!-- Existing Sent Items for This Table -->
+        <div id="waiter-existing-bill" class="px-3 py-2 bg-amber-50 border-t border-amber-300 text-xs hidden">
+          <div class="flex items-center justify-between font-extrabold text-amber-950 mb-1">
+            <span data-i18n="already_sent">Đã gửi bếp trước đó:</span>
+            <span id="waiter-existing-total" class="text-red-700">0 Kč</span>
+          </div>
+          <div id="waiter-existing-items" class="text-stone-700 max-h-24 overflow-y-auto space-y-0.5"></div>
+        </div>
+
+        <!-- Quick Table Note & Send Button -->
+        <div class="p-3 border-t border-stone-200 bg-stone-100 rounded-b-2xl space-y-2">
+          <div class="flex flex-wrap gap-1">
+            <button type="button" data-quick-table-note="Mang về (Take-away)" class="qnote-btn text-[11px] px-2 py-0.5 rounded bg-white border border-stone-300 font-semibold hover:bg-amber-100">🥡 Mang về</button>
+            <button type="button" data-quick-table-note="Ra món cùng lúc" class="qnote-btn text-[11px] px-2 py-0.5 rounded bg-white border border-stone-300 font-semibold hover:bg-amber-100">🍽️ Ra cùng lúc</button>
+            <button type="button" data-quick-table-note="Khách vội / Ưu tiên" class="qnote-btn text-[11px] px-2 py-0.5 rounded bg-white border border-stone-300 font-semibold hover:bg-amber-100">⚡ Ưu tiên</button>
+          </div>
+          <input id="waiter-order-note" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs bg-white" placeholder="Ghi chú chung cho bếp..." />
+          <div class="flex items-center justify-between text-sm font-extrabold">
+            <span data-i18n="draft_total">Tạm tính phiếu mới:</span>
+            <div class="text-right">
+              <div id="waiter-draft-czk" class="text-[#B42318] text-base">0 Kč</div>
+              <div id="waiter-draft-eur" class="text-[#134632] text-xs">0,00 €</div>
+            </div>
+          </div>
+          <button type="button" id="send-to-kitchen-btn" class="w-full py-3.5 rounded-xl bg-[#B42318] hover:bg-[#8C1910] text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            <span>👨‍🍳</span>
+            <span data-i18n="send_kitchen">GỬI BẾP &amp; LƯU BÀN</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- TAB 2: 👨‍🍳 KITCHEN DISPLAY SYSTEM — KDS (MÀN HÌNH BẾP)     -->
+  <!-- ========================================================= -->
+  <section id="view-kitchen" class="hidden max-w-7xl w-full mx-auto px-3 py-4 flex-1">
+    <div class="bg-[#0A291D] text-amber-100 rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3 border-2 border-[#DFB758] shadow">
+      <div>
+        <h2 class="text-lg sm:text-xl font-extrabold text-[#DFB758] flex items-center gap-2">
+          <span>🔥</span><span data-i18n="kds_heading">MÀN HÌNH BẾP (KDS) — ĐƠN CHẾ BIẾN TRỰC TIẾP</span>
+        </h2>
+        <p class="text-xs text-emerald-200 mt-0.5" data-i18n="kds_sub">Chạm vào từng món để gạch xong, hoặc bấm nút trạng thái phiếu để báo phục vụ. Thời gian chờ tự động đổi màu cảnh báo.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+        <button type="button" data-kds-filter="all" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-[#DFB758] text-stone-950">Tất cả (<span id="kds-count-all">0</span>)</button>
+        <button type="button" data-kds-filter="new" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-red-600 text-white">🆕 Chờ nấu (<span id="kds-count-new">0</span>)</button>
+        <button type="button" data-kds-filter="cooking" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-amber-500 text-stone-950">🍳 Đang nấu (<span id="kds-count-cooking">0</span>)</button>
+        <button type="button" data-kds-filter="ready" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white">✅ Xong món (<span id="kds-count-ready">0</span>)</button>
+        <button type="button" id="open-86-modal-btn" class="px-3 py-1.5 rounded-xl bg-stone-800 border border-red-400 text-red-200 hover:bg-red-900">
+          🚫 Báo Hết Món (86)
+        </button>
+      </div>
+    </div>
+
+    <div id="kds-tickets-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    <div id="kds-empty" class="hidden bg-[#FDFBF5] rounded-2xl p-12 text-center border border-[#DFD1B0]">
+      <div class="text-4xl mb-2">👨‍🍳✨</div>
+      <div class="font-extrabold text-stone-700 text-lg" data-i18n="kds_empty">Hiện không có đơn chờ nấu trong bếp!</div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- TAB 3: 💳 CASHIER & POS CARD TERMINAL (THU NGÂN & THẺ)    -->
+  <!-- ========================================================= -->
+  <section id="view-cashier" class="hidden max-w-7xl w-full mx-auto px-3 py-4 flex-1">
+    <!-- Top KPI Bar -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+      <div class="bg-[#FDFBF5] rounded-2xl p-3.5 border border-[#DFD1B0] shadow-sm">
+        <div class="text-xs text-stone-500 font-bold" data-i18n="stat_rev">Doanh thu ca hôm nay</div>
+        <div id="stat-rev-czk" class="text-lg sm:text-xl font-extrabold text-[#134632]">0 Kč</div>
+        <div id="stat-rev-eur" class="text-xs font-bold text-stone-500">0,00 €</div>
+      </div>
+      <div class="bg-[#FDFBF5] rounded-2xl p-3.5 border border-[#DFD1B0] shadow-sm">
+        <div class="text-xs text-stone-500 font-bold" data-i18n="stat_card_rev">Thanh toán qua Thẻ POS</div>
+        <div id="stat-card-czk" class="text-lg sm:text-xl font-extrabold text-blue-800">0 Kč</div>
+        <div id="stat-card-count" class="text-xs text-blue-700 font-semibold">0 giao dịch thẻ</div>
+      </div>
+      <div class="bg-[#FDFBF5] rounded-2xl p-3.5 border border-[#DFD1B0] shadow-sm">
+        <div class="text-xs text-stone-500 font-bold" data-i18n="stat_open">Bàn đang phục vụ</div>
+        <div id="stat-open-tables" class="text-lg sm:text-xl font-extrabold text-[#B42318]">0</div>
+        <div id="stat-open-val" class="text-xs font-bold text-stone-500">0 Kč</div>
+      </div>
+      <div class="bg-[#FDFBF5] rounded-2xl p-3.5 border border-[#DFD1B0] shadow-sm flex flex-col justify-between">
+        <div class="text-xs text-stone-500 font-bold">Đầu đọc thẻ POS &amp; EET</div>
+        <button type="button" id="open-terminal-config-btn" class="mt-1 py-2 px-3 rounded-xl bg-[#0A291D] text-[#DFB758] text-xs font-extrabold hover:bg-[#134632] flex items-center justify-center gap-1.5">
+          <span>💳</span><span id="terminal-model-lbl">POS NFC / EET</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Floor Plan -->
+      <div class="lg:col-span-6 bg-[#FDFBF5] rounded-2xl p-4 border border-[#DFD1B0] shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-extrabold text-base text-[#0A291D]" data-i18n="floor_plan">Sơ Đồ Bàn &amp; Khu Vực</h2>
+          <div class="flex items-center gap-2.5 text-[11px] font-bold">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-stone-300 inline-block"></span> Trống</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Đang ăn</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Bếp xong</span>
+          </div>
+        </div>
+        <div id="cashier-floor-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Right: Checkout, Split Bill, Card Terminal & QR Platba -->
+      <div class="lg:col-span-6 bg-[#FDFBF5] rounded-2xl border-2 border-[#0A291D] shadow-md flex flex-col">
+        <div class="bg-[#0A291D] text-amber-200 px-4 py-3 rounded-t-xl flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] uppercase opacity-80" data-i18n="bill_detail">Hóa Đơn Thanh Toán</div>
+            <div id="cashier-table-title" class="font-extrabold text-lg text-[#DFB758]">Bàn 1</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="open-split-bill-btn" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-amber-100 border border-[#DFB758]/50 text-xs font-extrabold">
+              ✂️ Chia Bill
+            </button>
+            <button type="button" id="cashier-add-more-btn" class="px-2.5 py-1.5 rounded-lg bg-[#DFB758] text-stone-950 text-xs font-extrabold">
+              + Thêm món
+            </button>
+          </div>
+        </div>
+
+        <!-- Bill Line Items -->
+        <div id="cashier-bill-items" class="p-3.5 flex-1 overflow-y-auto max-h-[250px] divide-y divide-stone-200"></div>
+
+        <!-- Checkout Controls -->
+        <div class="p-3.5 bg-stone-100 border-t border-stone-200 rounded-b-2xl space-y-3">
+          <!-- Discount Selector -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-stone-700" data-i18n="discount_lbl">Chiết khấu / Ưu đãi tờ rơi:</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-disc="0" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">0%</button>
+              <button type="button" data-disc="10" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">10% Tờ rơi</button>
+              <button type="button" data-disc="15" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">15%</button>
+              <button type="button" data-disc="20" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">20%</button>
+            </div>
+          </div>
+
+          <!-- Totals Box -->
+          <div class="bg-white p-3 rounded-xl border border-stone-200 space-y-1 text-sm">
+            <div class="flex justify-between text-stone-500 text-xs">
+              <span>Tạm tính (Mezisoučet):</span>
+              <span id="bill-subtotal">0 Kč</span>
+            </div>
+            <div class="flex justify-between text-emerald-700 text-xs font-bold">
+              <span>Giảm giá (Sleva):</span>
+              <span id="bill-discount">-0 Kč</span>
+            </div>
+            <div class="flex justify-between font-extrabold text-base pt-1.5 border-t border-stone-200 items-center">
+              <span>TỔNG THANH TOÁN:</span>
+              <div class="text-right">
+                <div id="bill-total-czk" class="text-[#B42318] text-xl font-black">0 Kč</div>
+                <div id="bill-total-eur" class="text-[#134632] text-xs font-extrabold">0,00 €</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Payment Methods -->
+          <div>
+            <div class="text-xs font-extrabold text-stone-700 mb-1.5" data-i18n="pay_method">Chọn phương thức thanh toán:</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <button type="button" data-pay="card_terminal" class="pay-btn py-2.5 px-2 rounded-xl border text-xs font-extrabold flex flex-col items-center gap-0.5">
+                <span>💳</span><span>Quẹt Thẻ POS</span>
+              </button>
+              <button type="button" data-pay="cash_czk" class="pay-btn py-2.5 px-2 rounded-xl border text-xs font-extrabold flex flex-col items-center gap-0.5">
+                <span>💵</span><span>Tiền Mặt Kč</span>
+              </button>
+              <button type="button" data-pay="cash_eur" class="pay-btn py-2.5 px-2 rounded-xl border text-xs font-extrabold flex flex-col items-center gap-0.5">
+                <span>💶</span><span>Tiền Mặt EUR</span>
+              </button>
+              <button type="button" data-pay="qr_platba" class="pay-btn py-2.5 px-2 rounded-xl border text-xs font-extrabold flex flex-col items-center gap-0.5">
+                <span>📱</span><span>QR Platba CZ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PANEL A: POS CARD TERMINAL INTEGRATION -->
+          <div id="panel-card-terminal" class="bg-slate-900 text-white rounded-xl p-3 border border-slate-700 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-blue-600 text-[10px] font-black tracking-wider">POS TERMINAL</span>
+                <span id="pos-active-reader-name" class="text-xs font-bold text-slate-300">SumUp / GP tom NFC</span>
+              </div>
+              <div class="flex items-center gap-1 bg-slate-800 p-0.5 rounded-lg text-[11px] font-extrabold">
+                <button type="button" data-term-curr="CZK" class="term-curr-btn px-2 py-0.5 rounded bg-amber-400 text-slate-950">CZK (Kč)</button>
+                <button type="button" data-term-curr="EUR" class="term-curr-btn px-2 py-0.5 rounded text-slate-300">EUR (€)</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between bg-slate-800/90 px-3 py-2 rounded-lg border border-slate-700">
+              <div class="text-[11px] text-slate-400">
+                <div>Visa • Mastercard • Apple Pay • Google Pay</div>
+                <div id="pos-last-auth" class="text-emerald-400 font-mono text-[10px] mt-0.5">Sẵn sàng nhận lệnh từ máy tính tiền</div>
+              </div>
+              <div id="pos-terminal-charge-amt" class="text-lg font-black text-amber-300 font-mono">0 Kč</div>
+            </div>
+            <button type="button" id="launch-card-terminal-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+              <span>📡</span><span>GỬI SỐ TIỀN SANG MÁY QUẸT THẺ</span>
+            </button>
+          </div>
+
+          <!-- PANEL B: CASH CALCULATOR (CZK / EUR) -->
+          <div id="panel-cash-calc" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="cash-given-input" class="text-xs font-extrabold text-amber-950" id="cash-given-lbl">Khách đưa (Kč):</label>
+              <div class="flex items-center gap-1.5">
+                <div id="quick-cash-chips" class="flex gap-1"></div>
+                <input id="cash-given-input" type="number" min="0" step="1" class="w-28 px-2.5 py-1.5 rounded-lg border border-amber-400 text-right font-extrabold text-sm bg-white" placeholder="0" />
+              </div>
+            </div>
+            <div class="flex justify-between text-xs font-extrabold text-emerald-900 pt-1 border-t border-amber-200">
+              <span>Tiền thối lại (Vrátit / Rückgeld):</span>
+              <span id="cash-change-val" class="text-sm font-black">0 Kč</span>
+            </div>
+          </div>
+
+          <!-- PANEL C: CZECH QR PLATBA (SPD*1.0) -->
+          <div id="panel-qr-platba" class="hidden bg-white border border-emerald-300 rounded-xl p-3 flex flex-col sm:flex-row items-center gap-3">
+            <div id="qr-platba-canvas" class="p-2 bg-white border border-stone-300 rounded-xl shrink-0"></div>
+            <div class="text-xs space-y-1 flex-1">
+              <div class="font-extrabold text-[#0A291D] text-sm">📱 QR Platba (Ngân hàng Séc SPD*1.0)</div>
+              <div class="text-stone-600">Khách quét mã bằng ứng dụng ngân hàng Séc (ČSOB, Česká spořitelna, KB, Air Bank, Revolut...).</div>
+              <div class="font-mono text-[11px] bg-stone-100 p-1.5 rounded border border-stone-200">
+                IBAN: <strong id="qr-iban-display">CZ65 0800 0000 0012 3456 7899</strong><br/>
+                Số tiền: <strong id="qr-amt-display" class="text-[#B42318]">0 Kč</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" id="preview-receipt-btn" class="py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-extrabold text-xs sm:text-sm">
+              🖨️ Xem / In Bill 80mm
+            </button>
+            <button type="button" id="complete-checkout-btn" class="py-3 rounded-xl bg-[#134632] hover:bg-[#0A291D] text-amber-200 border border-[#DFB758] font-extrabold text-xs sm:text-sm shadow">
+              ✅ Xác Nhận Thu Tiền
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- TAB 4: 📊 ADMIN, MENU STOCK (86) & Z-REPORT               -->
+  <!-- ========================================================= -->
+  <section id="view-admin" class="hidden max-w-7xl w-full mx-auto px-3 py-4 flex-1 space-y-4">
+    <!-- Z-Report Summary Cards -->
+    <div class="bg-[#0A291D] text-amber-100 rounded-2xl p-4 border-2 border-[#DFB758] shadow flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg sm:text-xl font-extrabold text-[#DFB758]">📊 Báo Cáo Ca &amp; Quản Lý Thực Đơn — THIÊN LONG</h2>
+        <p class="text-xs text-emerald-200">Chủ kinh doanh: TRAN MANH CUONG • IČO: 26365260 • Náměstí 62, Vyšší Brod</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="print-zreport-btn" class="px-3.5 py-2 rounded-xl bg-[#DFB758] text-stone-950 font-extrabold text-xs">
+          🖨️ In Báo Cáo Z-Report 80mm
+        </button>
+        <button type="button" id="export-csv-btn" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white font-extrabold text-xs border border-emerald-400">
+          📥 Xuất Excel / CSV
+        </button>
+        <button type="button" id="reset-demo-btn" class="px-3 py-2 rounded-xl bg-red-800 text-white font-bold text-xs">
+          🔄 Reset Dữ Liệu Mẫu
+        </button>
+      </div>
+    </div>
+
+    <div id="admin-zreport-cards" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+
+    <!-- ADD / EDIT DISH & ADD TABLE MANAGEMENT PANEL -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Add / Edit Dish Form (3 Languages) -->
+      <div class="lg:col-span-7 bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#134632] shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-extrabold text-base text-[#0A291D]" id="dish-form-title">➕ Thêm Món Ăn / Đồ Uống Mới (3 Thứ Tiếng)</h3>
+          <button type="button" id="cancel-edit-dish-btn" class="hidden px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold">Hủy sửa</button>
+        </div>
+        <input type="hidden" id="edit-dish-id" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Tên Tiếng Việt (VI) *</label>
+            <input id="dish-vi-input" type="text" placeholder="VD: Bò Lúc Lắc" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-semibold" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Tên Tiếng Séc (CZ) *</label>
+            <input id="dish-cz-input" type="text" placeholder="VD: Restované hovězí kostky" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-semibold" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Tên Tiếng Đức (DE)</label>
+            <input id="dish-de-input" type="text" placeholder="VD: Gebratene Rindfleischwürfel" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-semibold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Danh mục *</label>
+            <select id="dish-cat-select" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-bold">
+              <option value="hot_skillet">🔥 Chảo Gang Nóng</option>
+              <option value="specials">🐉 Món Đặc Trưng</option>
+              <option value="starters">🥗 Khai Vị</option>
+              <option value="soups">🥣 Súp</option>
+              <option value="mains" selected>🍛 Món Chính</option>
+              <option value="sides">🍚 Đồ Ăn Kèm</option>
+              <option value="desserts">🍰 Tráng Miệng</option>
+              <option value="drinks">🍺 Đồ Uống &amp; Bar</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Giá cơ bản (Kč) *</label>
+            <input id="dish-price-input" type="number" min="1" step="1" placeholder="229" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-extrabold" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Khẩu phần / Size</label>
+            <input id="dish-variant-lbl-input" type="text" placeholder="1 phần / 0,5l" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Mã dị ứng (Alergeny)</label>
+            <input id="dish-al-input" type="text" placeholder="VD: 1, 6, 11" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white" />
+          </div>
+        </div>
+        <div class="text-xs">
+          <label class="font-bold text-stone-700 block mb-0.5">Tùy chọn thêm (tùy chọn — mỗi lựa chọn cách nhau dấu phẩy, dạng <code class="bg-stone-100 px-1 rounded">Tên:Giá</code>):</label>
+          <input id="dish-extra-variants-input" type="text" placeholder="VD: Gà / Kuřecí:219, Bò / Hovězí:239, Vịt / Kachna:299" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white text-xs" />
+        </div>
+        <button type="button" id="save-new-dish-btn" class="w-full py-2.5 rounded-xl bg-[#134632] hover:bg-[#0A291D] text-amber-200 border border-[#DFB758] font-extrabold text-sm shadow">
+          💾 Lưu Món Vào Thực Đơn &amp; Đồng Bộ Cloud
+        </button>
+      </div>
+
+      <!-- Add / Manage Tables Form -->
+      <div class="lg:col-span-5 bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#DFB758] shadow-sm space-y-3 flex flex-col justify-between">
+        <div class="space-y-2.5">
+          <h3 class="font-extrabold text-base text-[#0A291D]">🪑 Quản Lý &amp; Tạo Thêm Bàn Phục Vụ</h3>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Tên bàn (Tiếng Việt) *</label>
+              <input id="new-table-vi" type="text" placeholder="VD: Bàn 11 / Sân vườn 5" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-bold" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Khu vực</label>
+              <select id="new-table-zone" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-bold">
+                <option value="Sảnh chính">Sảnh chính</option>
+                <option value="Phòng Nón Lá">Phòng Nón Lá</option>
+                <option value="Ngoài trời">Ngoài trời (Sân vườn)</option>
+                <option value="Tầng 2 / VIP">Tầng 2 / VIP</option>
+                <option value="Take-away">Take-away (Mang về)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Tên tiếng Séc (CZ)</label>
+              <input id="new-table-cz" type="text" placeholder="VD: Stůl 11" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Tên tiếng Đức (DE)</label>
+              <input id="new-table-de" type="text" placeholder="VD: Tisch 11" class="w-full px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white" />
+            </div>
+          </div>
+          <button type="button" id="add-new-table-btn" class="w-full py-2 rounded-xl bg-[#B42318] hover:bg-red-800 text-white font-extrabold text-xs shadow">
+            ➕ Thêm Bàn Mới &amp; Đồng Bộ
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-stone-200">
+          <div class="text-xs font-extrabold text-stone-700 mb-1.5">Danh sách bàn hiện có (<span id="admin-table-count">0</span> bàn):</div>
+          <div id="admin-tables-list" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Menu Availability (86), Quick Price Edit, Edit & Delete Dish -->
+      <div class="lg:col-span-7 bg-[#FDFBF5] rounded-2xl p-4 border border-[#DFD1B0] shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-extrabold text-base text-[#0A291D]">🍽️ Danh Sách Thực Đơn — Sửa Giá, Sửa Món, Báo Hết (86)</h3>
+          <input id="admin-menu-filter" type="text" placeholder="Lọc món (Việt / Séc / Đức)..." class="px-3 py-1.5 rounded-xl border border-stone-300 text-xs bg-white" />
+        </div>
+        <div id="admin-menu-list" class="divide-y divide-stone-200 max-h-[430px] overflow-y-auto"></div>
+      </div>
+
+      <!-- Right: Paid Receipts History & Best Sellers -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-[#FDFBF5] rounded-2xl p-4 border border-[#DFD1B0] shadow-sm">
+          <h3 class="font-extrabold text-base text-[#0A291D] mb-2.5">🔥 Món Bán Chạy Trong Ca</h3>
+          <div id="admin-bestsellers" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="bg-[#FDFBF5] rounded-2xl p-4 border border-[#DFD1B0] shadow-sm">
+          <h3 class="font-extrabold text-base text-[#0A291D] mb-2.5">🧾 Lịch Sử Hóa Đơn Đã Thanh Toán</h3>
+          <div id="admin-receipts-list" class="space-y-2 max-h-[250px] overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: INTERACTIVE POS CARD TERMINAL (MÁY QUẸT THẺ)     -->
+  <!-- ========================================================= -->
+  <div id="card-terminal-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-950 text-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border-2 border-[#DFB758]">
+      <div class="bg-slate-900 px-4 py-3 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="font-extrabold text-xs tracking-wider text-amber-300" id="term-modal-header">POS TERMINAL • NFC / CHIP</span>
+        </div>
+        <button type="button" id="close-terminal-modal-btn" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <div class="p-5 text-center space-y-4">
+        <div class="text-xs text-slate-400">
+          THIÊN LONG • <span id="term-modal-table" class="text-white font-bold">Bàn 1</span>
+        </div>
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800">
+          <div class="text-[11px] uppercase text-slate-400">Số tiền thanh toán</div>
+          <div id="term-modal-amount" class="text-3xl font-black text-amber-300 font-mono mt-1">0 Kč</div>
+          <div id="term-modal-subamount" class="text-xs text-emerald-400 font-bold mt-0.5">0,00 €</div>
+        </div>
+
+        <!-- Terminal Screen Dynamic Status -->
+        <div id="term-screen-stage" class="py-4 px-3 rounded-2xl bg-slate-900/70 border border-slate-800 min-h-[165px] flex flex-col items-center justify-center">
+          <div id="term-stage-tap" class="space-y-3 w-full">
+            <div class="relative w-16 h-16 mx-auto flex items-center justify-center">
+              <span class="absolute inset-0 rounded-full border-2 border-blue-400 nfc-ring"></span>
+              <span class="w-12 h-12 rounded-full bg-blue-600/30 border border-blue-400 flex items-center justify-center text-2xl">📡</span>
+            </div>
+            <div class="font-extrabold text-sm text-blue-200">Mời khách chạm thẻ / Apple Pay / Google Pay</div>
+            <div class="text-[11px] text-slate-400">Přiložte kartu nebo telefon • Bitte Karte vorhalten</div>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+              <button type="button" data-sim-card="Visa Contactless •••• 4821" class="sim-tap-btn py-2.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-500 font-extrabold text-xs">
+                💳 Chạm Visa / MC
+              </button>
+              <button type="button" data-sim-card="Apple / Google Pay NFC •••• 9014" class="sim-tap-btn py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-xs">
+                📱 Apple / G Pay
+              </button>
+            </div>
+            <button type="button" id="term-decline-test-btn" class="text-[11px] text-red-400 underline pt-1">
+              Thử tình huống thẻ từ chối (Declined)
+            </button>
+          </div>
+
+          <div id="term-stage-processing" class="hidden space-y-2">
+            <div class="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <div class="font-extrabold text-sm text-amber-300">Đang kết nối ngân hàng &amp; xác thực...</div>
+            <div class="text-xs text-slate-400">Zpracování platby • Autorizace...</div>
+          </div>
+
+          <div id="term-stage-approved" class="hidden space-y-1.5 text-center">
+            <div class="w-12 h-12 rounded-full bg-emerald-500 text-slate-950 font-black text-2xl flex items-center justify-center mx-auto">✓</div>
+            <div class="font-black text-base text-emerald-400">GIAO DỊCH CHẤP THUẬN (APPROVED)</div>
+            <div id="term-auth-details" class="text-[11px] font-mono text-slate-300 bg-slate-950 p-2 rounded-lg border border-slate-800"></div>
+          </div>
+
+          <div id="term-stage-declined" class="hidden space-y-2">
+            <div class="w-12 h-12 rounded-full bg-red-600 text-white font-black text-2xl flex items-center justify-center mx-auto">✕</div>
+            <div class="font-black text-sm text-red-400">THẺ BỊ TỪ CHỐI (DECLINED — 05)</div>
+            <button type="button" id="term-retry-btn" class="px-4 py-2 rounded-xl bg-slate-800 text-amber-300 text-xs font-extrabold">
+              Thử lại thẻ khác
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: HARDWARE READER, PIN & EET 2.0 CONFIGURATION     -->
+  <!-- ========================================================= -->
+  <div id="terminal-config-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border-2 border-[#DFB758] max-h-[92vh] flex flex-col">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between shrink-0">
+        <span class="font-extrabold text-sm">⚙️ Cài Đặt Máy Quẹt Thẻ, Mã PIN &amp; Chứng Chỉ EET 2.0</span>
+        <button type="button" id="close-term-cfg-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs overflow-y-auto">
+        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+          <div class="font-extrabold text-[#0A291D]">💳 1. Đầu Đọc Thẻ POS &amp; Tài Khoản QR Platba</div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Loại đầu đọc thẻ đang dùng tại quán:</label>
+            <select id="cfg-reader-type" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white">
+              <option value="SumUp / GP tom NFC">SumUp Air / Solo / GP tom (Android NFC)</option>
+              <option value="Comgate / ČSOB POS Terminal">Comgate / ČSOB / KB POS Terminal</option>
+              <option value="Nexgo / Pax A920 Smart POS">Nexgo / PAX A920 Smart POS</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Terminal ID (TID):</label>
+              <input id="cfg-tid" type="text" value="TL620088" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Tỷ giá 1 EUR = ? Kč:</label>
+              <input id="cfg-eur-rate" type="number" step="0.5" value="24" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Số tài khoản IBAN nhận QR Platba (Séc):</label>
+            <input id="cfg-iban" type="text" value="CZ6508000000001234567899" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono font-bold" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-300 space-y-2">
+          <div class="font-extrabold text-[#0A291D]">🏛️ 2. Cấu Hình Chứng Chỉ EET 2.0 (Finanční správa ČR)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">DIČ / IČO Poplatníka:</label>
+              <input id="cfg-eet-dic" type="text" value="CZ26365260" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 font-mono font-bold bg-white" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">ID Provozovny (Địa điểm):</label>
+              <input id="cfg-eet-shop" type="text" value="11" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 font-mono font-bold bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">ID Pokladny (Mã máy):</label>
+              <input id="cfg-eet-pos" type="text" value="POS-TL62-01" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 font-mono font-bold bg-white" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Chế độ EET:</label>
+              <select id="cfg-eet-mode" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 font-bold bg-white">
+                <option value="playground">Testovací (Playground)</option>
+                <option value="production">Ostrý provoz (Chính thức)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Tệp chứng chỉ (.p12 / .pfx):</label>
+              <input id="cfg-eet-cert" type="file" accept=".p12,.pfx" class="w-full text-[11px]" />
+              <div id="cfg-eet-cert-name" class="text-[10px] text-emerald-700 font-bold mt-0.5">Chưa chọn tệp chứng chỉ</div>
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Mật khẩu chứng chỉ EET:</label>
+              <input id="cfg-eet-pass" type="password" placeholder="••••••••" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="save-term-cfg-btn" class="w-full py-3 rounded-xl bg-[#134632] text-amber-200 font-extrabold text-sm shadow">
+          💾 Lưu Tất Cả Cấu Hình
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: SPLIT BILL (CHIA HÓA ĐƠN)                        -->
+  <!-- ========================================================= -->
+  <div id="split-bill-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-[#DFB758]">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between">
+        <span class="font-extrabold text-sm">✂️ Chia Hóa Đơn (Split Bill) — <span id="split-table-name">Bàn 1</span></span>
+        <button type="button" id="close-split-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="bg-amber-50 p-3 rounded-xl border border-amber-300 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-amber-950">Chia đều hóa đơn theo số người:</div>
+            <div class="text-[11px] text-stone-600">Tính nhanh mỗi người trả bao nhiêu Kč / €</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="split-ways-input" type="number" min="2" max="20" value="2" class="w-16 px-2 py-1.5 rounded-lg border border-amber-400 font-extrabold text-center bg-white" />
+            <span class="font-bold">người</span>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center font-extrabold">
+          <span class="text-emerald-950">Mỗi người thanh toán:</span>
+          <span id="split-per-person-val" class="text-base text-[#B42318]">0 Kč / 0,00 €</span>
+        </div>
+        <button type="button" id="close-split-btn-2" class="w-full py-2.5 rounded-xl bg-[#134632] text-amber-100 font-extrabold text-sm">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: TRANSFER / MERGE TABLE (CHUYỂN / GỘP BÀN)        -->
+  <!-- ========================================================= -->
+  <div id="transfer-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border-2 border-[#DFB758]">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between">
+        <span class="font-extrabold text-sm">⇄ Chuyển / Gộp Bàn</span>
+        <button type="button" id="close-transfer-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-stone-700 block mb-1">Từ bàn hiện tại:</label>
+          <div id="transfer-from-lbl" class="px-3 py-2 rounded-xl bg-stone-100 font-extrabold text-sm text-[#B42318]">Bàn 1</div>
+        </div>
+        <div>
+          <label for="transfer-to-select" class="font-bold text-stone-700 block mb-1">Chuyển / Gộp toàn bộ đơn sang:</label>
+          <select id="transfer-to-select" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 font-bold bg-white"></select>
+        </div>
+        <button type="button" id="confirm-transfer-btn" class="w-full py-3 rounded-xl bg-[#B42318] text-white font-extrabold text-sm">
+          ✅ Xác Nhận Chuyển / Gộp Bàn
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: OUT OF STOCK (86) QUICK TOGGLE IN KITCHEN        -->
+  <!-- ========================================================= -->
+  <div id="out-of-stock-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-[#DFB758]">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between">
+        <span class="font-extrabold text-sm">🚫 Báo Hết Món Nhanh (Đồng Bộ Điện Thoại Order)</span>
+        <button type="button" id="close-86-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div id="kds-86-list" class="p-4 max-h-[65vh] overflow-y-auto divide-y divide-stone-200 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 6: 80MM THERMAL RECEIPT / Z-REPORT PRINT            -->
+  <!-- ========================================================= -->
+  <div id="receipt-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border-2 border-[#DFB758]">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between">
+        <span class="font-extrabold text-sm">🖨️ Bản In Nhiệt 80mm (Účtenka / Z-Report)</span>
+        <button type="button" id="close-receipt-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 max-h-[75vh] overflow-y-auto bg-stone-100 flex justify-center">
+        <div id="receipt-print-area" class="bg-white w-[80mm] p-4 shadow text-stone-900 font-mono text-[11px] leading-relaxed border border-stone-300"></div>
+      </div>
+      <div class="p-3 bg-white border-t flex gap-2">
+        <button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-[#B42318] text-white font-extrabold text-sm">
+          🖨️ In Ngay
+        </button>
+        <button type="button" id="close-receipt-btn-2" class="px-4 py-2.5 rounded-xl bg-stone-200 text-stone-800 font-bold text-sm">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 7: STAFF LOGIN & 4-ROLE PIN ACCESS CONTROL          -->
+  <!-- ========================================================= -->
+  <div id="staff-login-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border-2 border-[#DFB758] max-h-[92vh] flex flex-col">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between shrink-0">
+        <span class="font-extrabold text-sm">🔐 Đăng Nhập Bộ Phận &amp; Mã PIN Riêng Từng Khâu</span>
+        <button type="button" id="close-staff-modal-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3.5 text-xs overflow-y-auto">
+        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex items-center justify-between">
+          <div><strong>Đang đăng nhập:</strong> <span id="modal-current-staff-info">Chủ Nhà Hàng (Toàn quyền)</span></div>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-800 text-white font-bold">4 Khâu Tách Biệt</span>
+        </div>
+
+        <!-- Option A: Quick Staff Role & Separate PIN Login -->
+        <div class="space-y-2.5">
+          <div class="font-extrabold text-[#0A291D]">1. Chọn bộ phận làm việc &amp; nhập mã PIN riêng của bộ phận đó:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" data-pick-staff-role="waiter" class="staff-role-choice p-2.5 rounded-xl border-2 border-emerald-700 bg-emerald-50 text-center font-extrabold">
+              <div class="text-lg">📱</div>
+              <div>Phục Vụ</div>
+              <div class="text-[10px] text-stone-500">Chỉ Order bàn</div>
+            </button>
+            <button type="button" data-pick-staff-role="kitchen" class="staff-role-choice p-2.5 rounded-xl border border-stone-300 bg-white text-center font-extrabold">
+              <div class="text-lg">👨‍🍳</div>
+              <div>Bếp / Bar</div>
+              <div class="text-[10px] text-stone-500">Chỉ màn Bếp</div>
+            </button>
+            <button type="button" data-pick-staff-role="cashier" class="staff-role-choice p-2.5 rounded-xl border border-stone-300 bg-white text-center font-extrabold">
+              <div class="text-lg">💳</div>
+              <div>Thu Ngân</div>
+              <div class="text-[10px] text-stone-500">Tính tiền &amp; Thẻ</div>
+            </button>
+            <button type="button" data-pick-staff-role="admin" class="staff-role-choice p-2.5 rounded-xl border border-stone-300 bg-white text-center font-extrabold">
+              <div class="text-lg">👑</div>
+              <div>Chủ Quán</div>
+              <div class="text-[10px] text-stone-500">Toàn quyền</div>
+            </button>
+          </div>
+          <div class="p-2 rounded-lg bg-stone-100 text-[11px] text-stone-600">
+            💡 Mã PIN mặc định từng khâu (Chủ quán có thể đổi trong <strong>Cloud &amp; PIN</strong>):
+            <strong>Phục vụ:</strong> <code>1111</code> • <strong>Bếp:</strong> <code>2222</code> • <strong>Thu ngân:</strong> <code>3333</code> • <strong>Chủ quán:</strong> <code>1234</code>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Tên người trực ca:</label>
+              <input id="staff-name-input" type="text" value="Phục vụ 1" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Mã PIN bộ phận *:</label>
+              <input id="staff-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="Nhập PIN..." class="w-full px-3 py-2 rounded-xl border-2 border-stone-300 font-mono font-extrabold text-center text-base" />
+            </div>
+          </div>
+          <button type="button" id="confirm-staff-pin-btn" class="w-full py-2.5 rounded-xl bg-[#134632] text-amber-200 font-extrabold text-sm shadow">
+            ✅ Xác Nhận Mã PIN &amp; Vào Bộ Phận
+          </button>
+        </div>
+
+        <!-- Option B: Firebase Email/Password Authentication -->
+        <div class="pt-3 border-t border-stone-200 space-y-2">
+          <div class="font-extrabold text-[#0A291D] flex items-center justify-between">
+            <span>2. Hoặc đăng nhập tài khoản Cloud (Firebase Auth):</span>
+            <span id="fb-auth-user-badge" class="text-[10px] px-2 py-0.5 rounded bg-stone-100 text-stone-600 font-mono">Chưa đăng nhập Email</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="fb-login-email" type="email" placeholder="phucvu@thienlongrestaurant-vyssibrod.cz" class="px-3 py-2 rounded-xl border border-stone-300 text-xs" />
+            <input id="fb-login-pass" type="password" placeholder="Mật khẩu Firebase Auth" class="px-3 py-2 rounded-xl border border-stone-300 text-xs" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="fb-email-login-btn" class="flex-1 py-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-extrabold">
+              🔐 Đăng nhập Cloud Email
+            </button>
+            <button type="button" id="fb-email-logout-btn" class="px-3 py-2 rounded-xl bg-stone-200 text-stone-800 font-bold hidden">
+              Đăng xuất
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 9: INSTALL PWA APP ON IPHONE / ANDROID / TABLET     -->
+  <!-- ========================================================= -->
+  <div id="install-app-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border-2 border-[#DFB758] max-h-[92vh] flex flex-col">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between shrink-0">
+        <span class="font-extrabold text-sm">📲 Cài Đặt Thành App Trên Điện Thoại &amp; Máy Tính Bảng</span>
+        <button type="button" id="close-install-app-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs overflow-y-auto leading-relaxed">
+        <div id="pwa-native-install-box" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-400 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-emerald-950">Thiết bị này hỗ trợ cài App trực tiếp!</div>
+            <div class="text-[11px] text-emerald-800">Bấm nút bên cạnh để thêm biểu tượng THIÊN LONG POS ra màn hình chính.</div>
+          </div>
+          <button type="button" id="trigger-pwa-prompt-btn" class="px-3.5 py-2 rounded-xl bg-[#134632] text-amber-200 font-extrabold shrink-0">
+            📲 Cài Ngay
+          </button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+          <div class="font-extrabold text-[#0A291D] text-sm">🍎 Cách cài trên iPhone / iPad (Safari):</div>
+          <div>1. Mở đường dẫn web của quán (ví dụ <code class="bg-white px-1 rounded">https://thien-long-pos-fbff6.web.app</code>) bằng trình duyệt <strong>Safari</strong>.</div>
+          <div>2. Chạm nút <strong>Chia sẻ (Share — ô vuông có mũi tên hướng lên)</strong> ở thanh dưới cùng.</div>
+          <div>3. Chọn <strong>Thêm vào Màn hình chính (Add to Home Screen)</strong> → Bấm <strong>Thêm</strong>.</div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-stone-100 border border-stone-300 space-y-1.5">
+          <div class="font-extrabold text-[#0A291D] text-sm">🤖 Cách cài trên Android / Máy tính bảng Lenovo:</div>
+          <div>1. Mở đường dẫn web của quán bằng trình duyệt <strong>Chrome</strong>.</div>
+          <div>2. Chạm dấu <strong>ba chấm (⋮)</strong> ở góc trên bên phải → chọn <strong>Thêm vào Màn hình chính / Cài đặt ứng dụng (Install app)</strong>.</div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-950">
+          <strong>🌐 Hoạt động ổn định ở khu vực xa / Sân vườn:</strong> Sau khi cài ra màn hình chính và kết nối Firebase 1 lần, nhân viên dùng <strong>4G/5G</strong> đi ra khu vực xa Wi-Fi vẫn gửi đơn về Bếp KDS và Thu ngân tức thì; nếu mất sóng tạm thời, app tự lưu đệm và đẩy lên Cloud ngay khi có mạng.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 8: CLOUD SYNC HUB (FIREBASE REAL-TIME + PIN LOCK)   -->
+  <!-- ========================================================= -->
+  <div id="cloud-hub-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border-2 border-[#DFB758] max-h-[92vh] flex flex-col">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between shrink-0">
+        <span class="font-extrabold text-sm">☁️ Kết Nối Cloud Real-Time (Firebase) &amp; Bảo Mật PIN</span>
+        <button type="button" id="close-cloud-hub-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+
+      <!-- PIN Gate inside Cloud Hub -->
+      <div id="cloud-pin-gate" class="p-6 text-center space-y-3">
+        <div class="text-3xl">🔒</div>
+        <div class="font-extrabold text-base text-[#0A291D]">Nhập Mã PIN Quản Trị Để Cấu Hình Cloud &amp; Đổi PIN</div>
+        <p class="text-xs text-stone-500">Mã PIN mặc định ban đầu là <strong>1234</strong></p>
+        <div class="max-w-xs mx-auto flex gap-2">
+          <input id="hub-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="flex-1 px-3 py-2.5 rounded-xl border-2 border-stone-300 text-center font-mono font-black text-lg" />
+          <button type="button" id="unlock-cloud-hub-btn" class="px-4 py-2.5 rounded-xl bg-[#B42318] text-white font-extrabold text-sm">
+            Mở Khóa
+          </button>
+        </div>
+        <button type="button" id="reset-default-pin-btn" class="text-[11px] text-stone-500 underline">
+          Quên PIN? Đặt lại về 1234
+        </button>
+      </div>
+
+      <!-- Unlocked Cloud & Security Settings Body -->
+      <div id="cloud-hub-body" class="hidden p-4 space-y-4 text-xs overflow-y-auto">
+        <!-- Connection Status Banner -->
+        <div id="hub-conn-banner" class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-sm" id="hub-conn-title">🟡 Chế độ Cục bộ (Offline/Local)</div>
+            <div class="text-[11px]" id="hub-conn-sub">Nhánh dữ liệu: <code class="font-mono font-bold">restaurants/thien_long_vyssibrod</code></div>
+          </div>
+          <button type="button" id="disconnect-firebase-btn" class="hidden px-3 py-1.5 rounded-lg bg-red-700 text-white font-extrabold">
+            Ngắt kết nối / Về Offline
+          </button>
+        </div>
+
+        <!-- Paste firebaseConfig JS Snippet or JSON -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="firebase-config-paste" class="font-extrabold text-[#0A291D]">1. Dán đoạn mã <code class="bg-stone-100 px-1 rounded">firebaseConfig</code> từ Firebase Console:</label>
+            <button type="button" id="parse-config-btn" class="text-blue-700 font-extrabold underline">Tự điền vào các ô bên dưới ↓</button>
+          </div>
+          <textarea id="firebase-config-paste" rows="4" class="w-full p-2.5 rounded-xl border border-stone-300 font-mono text-[11px] bg-stone-50" placeholder='Dán nguyên đoạn const firebaseConfig = { apiKey: "...", authDomain: "...", databaseURL: "https://...-default-rtdb.europe-west1.firebasedatabase.app", projectId: "...", appId: "..." };'></textarea>
+        </div>
+
+        <!-- Individual Firebase Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">apiKey *</label>
+            <input id="fb-cfg-apiKey" type="text" placeholder="AIzaSy..." class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 font-mono text-[11px]" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">authDomain *</label>
+            <input id="fb-cfg-authDomain" type="text" placeholder="thien-long-pos.firebaseapp.com" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 font-mono text-[11px]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="font-bold text-stone-700 block mb-0.5">databaseURL * (Bắt buộc cho Realtime Database)</label>
+            <input id="fb-cfg-databaseURL" type="text" placeholder="https://thien-long-pos-default-rtdb.europe-west1.firebasedatabase.app" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 font-mono text-[11px]" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">projectId *</label>
+            <input id="fb-cfg-projectId" type="text" placeholder="thien-long-pos" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 font-mono text-[11px]" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">appId</label>
+            <input id="fb-cfg-appId" type="text" placeholder="1:123456:web:abcdef" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 font-mono text-[11px]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="font-bold text-stone-700 block mb-0.5">Nhánh dữ liệu nhà hàng (Database Path):</label>
+            <input id="fb-cfg-branch" type="text" value="restaurants/thien_long_vyssibrod" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 font-mono font-bold text-[11px]" />
+          </div>
+        </div>
+
+        <button type="button" id="save-connect-firebase-btn" class="w-full py-3 rounded-xl bg-[#134632] hover:bg-[#0A291D] text-amber-200 border border-[#DFB758] font-extrabold text-sm shadow">
+          🟢 Lưu &amp; Kết Nối Firebase Ngay
+        </button>
+
+        <!-- Manage 4 Separate Role PINs -->
+        <div class="p-3 rounded-xl bg-stone-100 border border-stone-300 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="font-extrabold text-stone-800">🔐 Quản Lý Mã PIN Riêng Cho 4 Bộ Phận (Đồng Bộ Cloud)</div>
+            <span class="text-[10px] text-stone-500">4–6 chữ số</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="bg-white p-2 rounded-lg border border-stone-200">
+              <label class="font-bold text-stone-700 block mb-1">📱 PIN Phục Vụ:</label>
+              <input id="pin-cfg-waiter" type="text" inputmode="numeric" maxlength="6" value="1111" class="w-full px-2 py-1 rounded border border-stone-300 font-mono font-extrabold text-center" />
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-stone-200">
+              <label class="font-bold text-stone-700 block mb-1">👨‍🍳 PIN Bếp KDS:</label>
+              <input id="pin-cfg-kitchen" type="text" inputmode="numeric" maxlength="6" value="2222" class="w-full px-2 py-1 rounded border border-stone-300 font-mono font-extrabold text-center" />
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-stone-200">
+              <label class="font-bold text-stone-700 block mb-1">💳 PIN Thu Ngân:</label>
+              <input id="pin-cfg-cashier" type="text" inputmode="numeric" maxlength="6" value="3333" class="w-full px-2 py-1 rounded border border-stone-300 font-mono font-extrabold text-center" />
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-amber-400">
+              <label class="font-bold text-[#B42318] block mb-1">👑 PIN Chủ Quán:</label>
+              <input id="pin-cfg-admin" type="text" inputmode="numeric" maxlength="6" value="1234" class="w-full px-2 py-1 rounded border border-amber-400 font-mono font-extrabold text-center" />
+            </div>
+          </div>
+          <button type="button" id="save-all-role-pins-btn" class="w-full py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-200 font-extrabold">
+            💾 Lưu Bộ 4 Mã PIN Phân Quyền
+          </button>
+        </div>
+
+        <!-- 4-Step Setup Guide & Security Rules -->
+        <details class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-300">
+          <summary class="font-extrabold text-[#0A291D] cursor-pointer">📖 Hướng dẫn nhanh 4 bước lấy mã Firebase &amp; mẫu Security Rules</summary>
+          <div class="mt-2 space-y-2 text-[11.5px] text-stone-700 leading-relaxed">
+            <div><strong>Bước 1:</strong> Vào <code class="bg-white px-1 rounded">console.firebase.google.com</code> → Tạo dự án <code>thien-long-pos</code> → Chọn <strong>Build → Realtime Database</strong> → Chọn máy chủ <code>europe-west1 (Belgium)</code>.</div>
+            <div><strong>Bước 2:</strong> Vào <strong>Build → Authentication → Sign-in method</strong> → Bật <strong>Email/Password</strong> (và Anonymous nếu muốn dùng nhanh) → Tạo tài khoản cho nhân viên quán.</div>
+            <div><strong>Bước 3:</strong> Vào <strong>Project Settings → Your apps → Web (&lt;/&gt;)</strong> → Sao chép đoạn <code>firebaseConfig</code> dán vào ô số 1 ở trên.</div>
+            <div>
+              <strong>Bước 4:</strong> Trong tab <strong>Rules</strong> của Realtime Database, dán mẫu bảo mật chuẩn sau để chỉ nhân viên đã đăng nhập mới được truy cập:
+              <pre class="mt-1 p-2 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[10px] overflow-x-auto">{
+  "rules": {
+    "restaurants": {
+      "thien_long_vyssibrod": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}</pre>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getDatabase, ref, set, update, onValue, off } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const STORAGE_KEY = "thien_long_pos_cloud_v3";
+    const FB_CFG_KEY = "thien_long_firebase_cfg_v1";
+    const QUEUE_KEY = "thien_long_offline_queue_v1";
+    const PIN_KEY = "thien_long_admin_pin_v1";
+    const ROLE_PINS_KEY = "thien_long_role_pins_v1";
+    const STAFF_SESSION_KEY = "thien_long_staff_session_v1";
+
+    const DEFAULT_ROLE_PINS = {
+      waiter: "1111",
+      kitchen: "2222",
+      cashier: "3333",
+      admin: localStorage.getItem(PIN_KEY) || "1234"
+    };
+
+    function loadRolePins() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(ROLE_PINS_KEY) || "null");
+        if (saved && typeof saved === "object") return Object.assign({}, DEFAULT_ROLE_PINS, saved);
+      } catch (e) {}
+      return Object.assign({}, DEFAULT_ROLE_PINS);
+    }
+
+    let rolePins = loadRolePins();
+    let adminPin = rolePins.admin;
+    let hubUnlocked = false;
+    let channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("thien_long_pos_cloud_bc") : null;
+
+    /* Firebase Live References */
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let fbRootRef = null;
+    let fbConnectedRef = null;
+    let isFirebaseConfigured = false;
+    let isFirebaseOnline = false;
+    let lastSyncTimestamp = null;
+    let offlineQueue = [];
+    try { offlineQueue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { offlineQueue = []; }
+
+    /* Staff Session State */
+    let staffSession = (() => {
+      try {
+        const s = JSON.parse(localStorage.getItem(STAFF_SESSION_KEY) || "null");
+        if (s && s.role) return s;
+      } catch (e) {}
+      return { name: "Chủ Nhà Hàng", role: "admin", email: "" };
+    })();
+    let pickedStaffModalRole = "waiter";
+
+    const DEFAULT_TABLES = [
+      { id: "B1", name: { vi: "Bàn 1", cz: "Stůl 1", de: "Tisch 1" }, zone: "Sảnh chính" },
+      { id: "B2", name: { vi: "Bàn 2", cz: "Stůl 2", de: "Tisch 2" }, zone: "Sảnh chính" },
+      { id: "B3", name: { vi: "Bàn 3", cz: "Stůl 3", de: "Tisch 3" }, zone: "Sảnh chính" },
+      { id: "B4", name: { vi: "Bàn 4", cz: "Stůl 4", de: "Tisch 4" }, zone: "Sảnh chính" },
+      { id: "B5", name: { vi: "Bàn 5", cz: "Stůl 5", de: "Tisch 5" }, zone: "Sảnh chính" },
+      { id: "B6", name: { vi: "Bàn 6", cz: "Stůl 6", de: "Tisch 6" }, zone: "Sảnh chính" },
+      { id: "B7", name: { vi: "Bàn 7", cz: "Stůl 7", de: "Tisch 7" }, zone: "Phòng Nón Lá" },
+      { id: "B8", name: { vi: "Bàn 8", cz: "Stůl 8", de: "Tisch 8" }, zone: "Phòng Nón Lá" },
+      { id: "B9", name: { vi: "Bàn 9", cz: "Stůl 9", de: "Tisch 9" }, zone: "Phòng Nón Lá" },
+      { id: "B10", name: { vi: "Bàn 10", cz: "Stůl 10", de: "Tisch 10" }, zone: "Phòng Nón Lá" },
+      { id: "SV1", name: { vi: "Sân vườn 1", cz: "Zahrádka 1", de: "Garten 1" }, zone: "Ngoài trời" },
+      { id: "SV2", name: { vi: "Sân vườn 2", cz: "Zahrádka 2", de: "Garten 2" }, zone: "Ngoài trời" },
+      { id: "SV3", name: { vi: "Sân vườn 3", cz: "Zahrádka 3", de: "Garten 3" }, zone: "Ngoài trời" },
+      { id: "SV4", name: { vi: "Sân vườn 4", cz: "Zahrádka 4", de: "Garten 4" }, zone: "Ngoài trời" },
+      { id: "TA1", name: { vi: "Mang về 1", cz: "S sebou 1", de: "Take-away 1" }, zone: "Take-away" },
+      { id: "TA2", name: { vi: "Mang về 2", cz: "S sebou 2", de: "Take-away 2" }, zone: "Take-away" },
+      { id: "TA3", name: { vi: "Mang về 3", cz: "S sebou 3", de: "Take-away 3" }, zone: "Take-away" }
+    ];
+    let TABLES = JSON.parse(JSON.stringify(DEFAULT_TABLES));
+
+    const CATEGORIES = [
+      { id: "all", vi: "Tất cả", cz: "Vše", de: "Alle" },
+      { id: "hot_skillet", vi: "🔥 Chảo Gang Nóng", cz: "🔥 Litinová pánev", de: "🔥 Gusseisenpfanne" },
+      { id: "specials", vi: "🐉 Món Đặc Trưng", cz: "🐉 Speciality", de: "🐉 Spezialitäten" },
+      { id: "starters", vi: "🥗 Khai Vị", cz: "🥗 Předkrmy", de: "🥗 Vorspeisen" },
+      { id: "soups", vi: "🥣 Súp", cz: "🥣 Polévky", de: "🥣 Suppen" },
+      { id: "mains", vi: "🍛 Món Chính", cz: "🍛 Hlavní jídla", de: "🍛 Hauptgerichte" },
+      { id: "sides", vi: "🍚 Đồ Ăn Kèm", cz: "🍚 Přílohy", de: "🍚 Beilagen" },
+      { id: "desserts", vi: "🍰 Tráng Miệng", cz: "🍰 Dezerty", de: "🍰 Desserts" },
+      { id: "drinks", vi: "🍺 Đồ Uống & Bar", cz: "🍺 Nápoje & Bar", de: "🍺 Getränke" }
+    ];
+
+    const DEFAULT_MENU = [
+      { id: "mn10", cat: "hot_skillet", al: "1, 6, 11", vi: "🔥 Chảo Gang Nóng Teriyaki", cz: "Teriyaki v horké litinové pánvi", de: "Teriyaki in heißer Gusseisenpfanne", variants: [{ l: "Vịt / Kachna", p: 349 }, { l: "Tôm / Krevety", p: 289 }, { l: "Bò / Hovězí", p: 279 }, { l: "Gà / Kuřecí", p: 269 }, { l: "Tofu", p: 249 }] },
+      { id: "sl2", cat: "specials", al: "4, 6, 9", vi: "Phở Truyền Thống (24h)", cz: "Tradiční Phở", de: "Traditionelle Phở Suppe", variants: [{ l: "Bò / Hovězí", p: 200 }, { l: "Gà / Kuřecí", p: 200 }] },
+      { id: "sl1", cat: "specials", al: "4, 5, 6", vi: "Bún Bò Nam Bộ", cz: "Bún Bò Nam Bộ", de: "Bún Bò Nam Bộ", variants: [{ l: "1 phần", p: 200 }] },
+      { id: "sl3", cat: "specials", al: "4, 6, 11", vi: "Bún Chả Hà Nội", cz: "Bún Chả", de: "Bún Chả Hanoi", variants: [{ l: "1 phần", p: 200 }] },
+      { id: "sl4", cat: "specials", al: "4, 6, 11", vi: "Bún Chả Lá Lốt", cz: "Bún Chả Lá Lốt", de: "Bún Chả Lá Lốt", variants: [{ l: "1 phần", p: 200 }] },
+      { id: "sl6", cat: "specials", al: "4, 6, 11", vi: "Bún Ngan Nướng", cz: "Bún Ngan Nướng (Gril. kachna)", de: "Bún Ngan Nướng (Gegrillte Ente)", variants: [{ l: "1 phần", p: 200 }] },
+      { id: "sl7", cat: "specials", al: "1, 3, 6", vi: "Cơm Gà Chiên Xù VN", cz: "Kuřecí řízek s rýží", de: "Knuspriges Hähnchen mit Reis", variants: [{ l: "1 phần", p: 189 }] },
+      { id: "c2", cat: "specials", al: "4, 6, 9", vi: "Combo Phở Bò + Coca 0,33l", cz: "Combo Phở Bò + Coca-Cola", de: "Combo Phở Bò + Coca-Cola", variants: [{ l: "Combo", p: 239 }] },
+      { id: "c3", cat: "specials", al: "4, 6, 11", vi: "Combo Bún Chả + Coca 0,33l", cz: "Combo Bún Chả + Coca-Cola", de: "Combo Bún Chả + Coca-Cola", variants: [{ l: "Combo", p: 239 }] },
+      { id: "c4", cat: "specials", al: "4, 6, 11", vi: "Combo Bún Ngan Nướng + Coca 0,33l", cz: "Combo Bún Ngan Nướng + Coca-Cola", de: "Combo Bún Ngan Nướng + Coca-Cola", variants: [{ l: "Combo", p: 249 }] },
+      { id: "st2", cat: "starters", al: "1, 3, 4, 6", vi: "Nem Rán Việt Nam (2 cái)", cz: "Smažené závitky (2 ks)", de: "Frühlingsrollen (2 Stk.)", variants: [{ l: "2 cái", p: 99 }] },
+      { id: "st3", cat: "starters", al: "4, 5, 6", vi: "Gỏi Cuốn Tươi (2 cái)", cz: "Čerstvé závitky (2 ks)", de: "Sommerrollen (2 Stk.)", variants: [{ l: "Tôm / Krevety", p: 99 }, { l: "Gà / Kuřecí", p: 99 }, { l: "Tofu", p: 89 }] },
+      { id: "st4", cat: "starters", al: "1, 2, 3, 6", vi: "Tôm Chiên Xù Giòn", cz: "Křupavé smažené krevety", de: "Knusprige Garnelen", variants: [{ l: "1 phần", p: 99 }] },
+      { id: "st8", cat: "starters", al: "6, 11", vi: "Salad Rong Biển (Wakame)", cz: "Salát z mořských řas", de: "Algensalat (Wakame)", variants: [{ l: "1 phần", p: 99 }] },
+      { id: "sp1", cat: "soups", al: "2, 4, 6", vi: "Súp Tom Yum Kem Dừa", cz: "Polévka Tom Yum", de: "Tom Yum Suppe", variants: [{ l: "Gà / Kuřecí", p: 79 }, { l: "Tôm / Krevety", p: 89 }] },
+      { id: "sp2", cat: "soups", al: "2, 4, 6", vi: "Súp Tom Kha Nước Cốt Dừa", cz: "Polévka Tom Kha", de: "Tom Kha Kokossuppe", variants: [{ l: "Gà / Kuřecí", p: 79 }, { l: "Tôm / Krevety", p: 89 }] },
+      { id: "mn1", cat: "mains", al: "1, 6, 11", vi: "Sốt Teriyaki Rau Củ", cz: "Teriyaki omáčka se zeleninou", de: "Teriyaki-Sauce mit Gemüse", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà giòn", p: 259 }, { l: "Tofu", p: 209 }] },
+      { id: "mn2", cat: "mains", al: "2, 4, 6", vi: "Cà Ri Nước Cốt Dừa", cz: "Kari s kokosovým mlékem", de: "Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tofu", p: 209 }] },
+      { id: "mn3", cat: "mains", al: "1, 3, 6", vi: "Mì Xào", cz: "Smažené nudle", de: "Gebratene Nudeln", variants: [{ l: "Gà giòn", p: 239 }, { l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Tofu", p: 199 }] },
+      { id: "mn4", cat: "mains", al: "3, 6", vi: "Cơm Rang", cz: "Smažená rýže", de: "Gebratener Reis", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tofu", p: 199 }] },
+      { id: "mn7", cat: "mains", al: "3, 4, 5, 6", vi: "Pad Thai Xào", cz: "Smažené nudle Pad Thai", de: "Pad Thai Nudeln", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 219 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tofu", p: 189 }] },
+      { id: "mn8", cat: "mains", al: "1, 6, 7", vi: "Sốt Xoài Nhiệt Đới", cz: "Mangová omáčka", de: "Mangosauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }] },
+      { id: "mn9", cat: "mains", al: "1, 5, 6, 7", vi: "Sốt Lạc (Đậu Phộng)", cz: "Arašídová omáčka", de: "Erdnusssauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }] },
+      { id: "sd3", cat: "sides", al: "—", vi: "Cơm Trắng", cz: "Jasmínová rýže", de: "Jasminreis", variants: [{ l: "1 phần", p: 49 }] },
+      { id: "sd2", cat: "sides", al: "—", vi: "Khoai Tây Chiên", cz: "Hranolky", de: "Pommes frites", variants: [{ l: "1 phần", p: 49 }] },
+      { id: "ds1", cat: "desserts", al: "1, 3, 7", vi: "Bánh Bơ Táo", cz: "Jablečný koláč s drobenkou", de: "Apfel-Streuselkuchen", variants: [{ l: "1 phần", p: 69 }] },
+      { id: "ds2", cat: "desserts", al: "6, 7, 8", vi: "Bánh Mochi Nhật Bản", cz: "Japonské Mochi", de: "Japanisches Mochi", variants: [{ l: "1 phần", p: 129 }] },
+      { id: "dr1", cat: "drinks", al: "—", vi: "Nước Ngọt Coca-Cola / Fanta / Sprite", cz: "Coca-Cola / Zero / Fanta / Sprite", de: "Coca-Cola / Zero / Fanta / Sprite", variants: [{ l: "Coca-Cola", p: 50 }, { l: "Coca-Cola Zero", p: 50 }, { l: "Fanta", p: 50 }, { l: "Sprite", p: 50 }] },
+      { id: "dr2", cat: "drinks", al: "—", vi: "Nước Ép Trái Cây Capy", cz: "Capy Džus (Jablko, Broskev, Hruška, Jahoda, Borůvka, Pomeranč, Ananas)", de: "Capy Fruchtsaft (Apfel, Pfirsich, Birne, Erdbeere, Heidelbeere, Orange, Ananas)", variants: [{ l: "Táo / Jablko", p: 50 }, { l: "Đào / Broskev", p: 50 }, { l: "Lê / Hruška", p: 50 }, { l: "Dâu / Jahoda", p: 50 }, { l: "Việt quất / Borůvka", p: 50 }, { l: "Cam / Pomeranč", p: 50 }, { l: "Dứa / Ananas", p: 50 }] },
+      { id: "dr3", cat: "drinks", al: "—", vi: "Nước Lọc / Nước Ga / Nước Sả", cz: "Voda (Perlivá, Obyčejná, s Citronovou trávou)", de: "Wasser (Sprudelnd, Still, mit Zitronengras)", variants: [{ l: "Nước ga / Perlivá", p: 50 }, { l: "Nước lọc / Obyčejná", p: 50 }, { l: "Nước sả / Citronová tráva", p: 50 }] },
+      { id: "dr_rb", cat: "drinks", al: "—", vi: "Nước Tăng Lực Red Bull", cz: "Red Bull", de: "Red Bull", variants: [{ l: "1 lon", p: 65 }] },
+      { id: "dr4", cat: "drinks", al: "—", vi: "Mojito Trái Cây Mùa Hè (Không Cồn)", cz: "Letní ovocné Mojito (Bez alkoholu)", de: "Sommerliches Frucht-Mojito (Alkoholfrei)", variants: [{ l: "1 ly", p: 99 }] },
+      { id: "dr_ck", cat: "drinks", al: "—", vi: "Cocktail Trái Cây (Không Cồn)", cz: "Cocktail (Bez alkoholu)", de: "Cocktail (Alkoholfrei)", variants: [{ l: "1 ly", p: 99 }] },
+      { id: "dr_tea", cat: "drinks", al: "—", vi: "Trà Nóng (Đen / Trái Cây / Xanh / Bạc Hà)", cz: "Horký čaj (Černý, Ovocný, Zelený, Mátový)", de: "Heißer Tee (Schwarz-, Früchte-, Grün-, Pfefferminztee)", variants: [{ l: "Trà đen / Černý", p: 49 }, { l: "Trà trái cây / Ovocný", p: 49 }, { l: "Trà xanh / Zelený", p: 49 }, { l: "Trà bạc hà / Mátový", p: 49 }] },
+      { id: "dr_li", cat: "drinks", al: "—", vi: "Trà Đá Long Island", cz: "Ledový čaj z Long Islandu", de: "Long Island Eistee", variants: [{ l: "1 ly", p: 199 }] },
+      { id: "dr5", cat: "drinks", al: "7", vi: "Cà Phê Việt Nam & Ý (Espresso / Sữa Đá)", cz: "Káva (Espresso, Lungo, Cappuccino, Latté, Vietnamská)", de: "Kaffee (Espresso, Lungo, Cappuccino, Latte, Vietnamesisch)", variants: [{ l: "Cà phê sữa đá VN", p: 75 }, { l: "Cà phê đen đá / Ledová", p: 75 }, { l: "Cà phê phin VN / Filtrovaná", p: 75 }, { l: "Double Espresso", p: 75 }, { l: "Café Latte", p: 70 }, { l: "Espresso", p: 50 }, { l: "Lungo", p: 50 }, { l: "Cappuccino", p: 50 }] },
+      { id: "dr_bir", cat: "drinks", al: "1", vi: "Bia Không Cồn Birell & Vị Trái Cây", cz: "Birell Nealko & Ovocné pivo", de: "Birell Alkoholfrei & Fruchtbier", variants: [{ l: "Birell nhạt / Světlý", p: 40 }, { l: "Xoài & Chanh / Mango & Citrón", p: 50 }, { l: "Trà xanh & Đào / Zelený čaj", p: 50 }, { l: "Bưởi / Pomelo & Grep", p: 50 }, { l: "Mâm xôi / Malina & Limetka", p: 50 }] },
+      { id: "dr_fri", cat: "drinks", al: "—", vi: "Frisco (Mojito / Xoài Chanh / Bellini / Nam Việt Quất)", cz: "Frisco (Mojito, Mango a limetka, Bellini, Brusinka)", de: "Frisco (Mojito, Mango & Limette, Bellini, Cranberry)", variants: [{ l: "Mojito", p: 65 }, { l: "Mango & Limetka", p: 65 }, { l: "Bellini", p: 65 }, { l: "Brusinka / Cranberry", p: 65 }] },
+      { id: "dr8", cat: "drinks", al: "1", vi: "Bia Tươi Plzeň & Gambrinus", cz: "Točené pivo Plzeň & Gambrinus", de: "Fassbier Pilsner Urquell & Gambrinus", variants: [{ l: "Plzeň 0,5l", p: 50 }, { l: "Plzeň 0,3l", p: 35 }, { l: "Gambrinus 0,5l", p: 40 }, { l: "Gambrinus 0,3l", p: 25 }] },
+      { id: "dr_wine", cat: "drinks", al: "12", vi: "Rượu Vang Trắng / Đỏ (Bílé / Červené Víno)", cz: "Bílé & Červené víno (0,2l / 0,3l)", de: "Weißwein & Rotwein (0,2l / 0,3l)", variants: [{ l: "Vang trắng 0,2l", p: 79 }, { l: "Vang trắng 0,3l", p: 99 }, { l: "Vang đỏ 0,2l", p: 79 }, { l: "Vang đỏ 0,3l", p: 99 }] },
+      { id: "dr_vod", cat: "drinks", al: "—", vi: "Vodka & Rum (0,04l)", cz: "Vodka & Rum 0,04l (Absolut, Finlandia, Božkov, Bacardi, Havana, Captain Morgan)", de: "Wodka & Rum 0,04l (Absolut, Finlandia, Božkov, Bacardi, Havana, Captain Morgan)", variants: [{ l: "Absolut Vodka 0,04l", p: 45 }, { l: "Finlandia Vodka 0,04l", p: 45 }, { l: "Božkov Vodka 0,04l", p: 45 }, { l: "Bacardi Rum 0,04l", p: 45 }, { l: "Havana Club 0,04l", p: 45 }, { l: "Captain Morgan 0,04l", p: 45 }] },
+      { id: "dr_lik", cat: "drinks", al: "7", vi: "Rượu Mùi / Likéry (0,04l)", cz: "Likéry 0,04l (Tequila, Becherovka, Jägermeister, Baileys, Aperol, Zezl zlato)", de: "Liköre 0,04l (Tequila, Becherovka, Jägermeister, Baileys, Aperol, Zezl zlato)", variants: [{ l: "Tequila Reposado 0,04l", p: 65 }, { l: "Tequila Blanco 0,04l", p: 65 }, { l: "Becherovka 0,04l", p: 65 }, { l: "Jägermeister 0,04l", p: 65 }, { l: "Baileys 0,04l", p: 65 }, { l: "Aperol 0,04l", p: 65 }, { l: "Zezl zlato 0,04l", p: 65 }] },
+      { id: "dr_whi", cat: "drinks", al: "—", vi: "Whisky (0,04l)", cz: "Whisky 0,04l (J.Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", de: "Whisky 0,04l (Johnnie Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", variants: [{ l: "J.Walker Red Label", p: 79 }, { l: "J.Walker Double Black", p: 79 }, { l: "Chivas Regal", p: 79 }, { l: "Jameson", p: 79 }, { l: "Ballantine's Finest", p: 79 }, { l: "Tullamore Dew", p: 79 }, { l: "Jack Daniel's", p: 79 }, { l: "Jim Beam White", p: 79 }] }
+    ];
+
+    function createInitialState() {
+      const now = Date.now();
+      return {
+        menu: JSON.parse(JSON.stringify(DEFAULT_MENU)),
+        custom_tables: JSON.parse(JSON.stringify(DEFAULT_TABLES)),
+        role_pins: Object.assign({}, rolePins),
+        sold_out: [],
+        settings: {
+          eurRate: 24,
+          readerType: "SumUp / GP tom NFC",
+          tid: "TL620088",
+          iban: "CZ6508000000001234567899",
+          eetDic: "CZ26365260",
+          eetShop: "11",
+          eetPos: "POS-TL62-01",
+          eetMode: "playground",
+          eetCertName: ""
+        },
+        kitchen_tickets: [
+          {
+            id: "ORD-101",
+            tableId: "B2",
+            staffName: "Phục vụ 1",
+            createdAt: now - 7 * 60 * 1000,
+            status: "cooking",
+            note: "1 bát Phở ít hành lá",
+            items: [
+              { dishId: "sl2", variantIdx: 0, qty: 2, price: 200, note: "1 bát ít hành", done: false },
+              { dishId: "st2", variantIdx: 0, qty: 1, price: 99, note: "", done: true },
+              { dishId: "dr8", variantIdx: 0, qty: 2, price: 50, note: "", done: true }
+            ]
+          },
+          {
+            id: "ORD-102",
+            tableId: "B5",
+            staffName: "Phục vụ 1",
+            createdAt: now - 2 * 60 * 1000,
+            status: "new",
+            note: "Làm nóng xèo xèo giúp khách",
+            items: [
+              { dishId: "mn10", variantIdx: 0, qty: 1, price: 349, note: "Vịt giòn", done: false },
+              { dishId: "sl3", variantIdx: 0, qty: 1, price: 200, note: "", done: false },
+              { dishId: "dr5", variantIdx: 0, qty: 1, price: 75, note: "", done: false }
+            ]
+          }
+        ],
+        receipts: [
+          {
+            receiptNo: "TL-2026-0001",
+            tableId: "B1",
+            staffName: "Thu Ngân / Quản Lý",
+            paidAt: now - 50 * 60 * 1000,
+            subtotal: 499,
+            discountPct: 0,
+            totalCzk: 499,
+            payMethod: "card_terminal",
+            cardMeta: { cardLabel: "Visa Contactless •••• 4821", authCode: "A83910", tid: "TL620088", currency: "CZK" },
+            items: [
+              { dishId: "sl1", variantIdx: 0, qty: 2, price: 200 },
+              { dishId: "st3", variantIdx: 0, qty: 1, price: 99 }
+            ]
+          }
+        ],
+        nextOrderNum: 103,
+        nextReceiptNum: 2
+      };
+    }
+
+    let appState = loadState();
+    let currentRole = "waiter";
+    let lang = "vi";
+    let selectedTable = "B1";
+    let selectedCat = "all";
+    let selectedVariants = {};
+    let draftOrder = [];
+    let kdsFilter = "all";
+    let cashierTable = "B2";
+    let cashierDiscount = 0;
+    let cashierPayMethod = "card_terminal";
+    let terminalCurrency = "CZK";
+    let soundEnabled = true;
+
+    function normalizeState(raw) {
+      const base = createInitialState();
+      if (!raw || typeof raw !== "object") return base;
+      const tbls = Array.isArray(raw.custom_tables) && raw.custom_tables.length ? raw.custom_tables : base.custom_tables;
+      TABLES = tbls;
+      if (raw.role_pins && typeof raw.role_pins === "object") {
+        rolePins = Object.assign({}, DEFAULT_ROLE_PINS, raw.role_pins);
+        adminPin = rolePins.admin;
+        localStorage.setItem(ROLE_PINS_KEY, JSON.stringify(rolePins));
+        localStorage.setItem(PIN_KEY, adminPin);
+      }
+      return {
+        menu: Array.isArray(raw.menu) && raw.menu.length ? raw.menu : base.menu,
+        custom_tables: tbls,
+        role_pins: Object.assign({}, rolePins),
+        sold_out: Array.isArray(raw.sold_out) ? raw.sold_out : (Array.isArray(raw.outOfStockIds) ? raw.outOfStockIds : []),
+        settings: Object.assign({}, base.settings, raw.settings || {}),
+        kitchen_tickets: Array.isArray(raw.kitchen_tickets) ? raw.kitchen_tickets : (Array.isArray(raw.tickets) ? raw.tickets : []),
+        receipts: Array.isArray(raw.receipts) ? raw.receipts : (Array.isArray(raw.paidReceipts) ? raw.paidReceipts : []),
+        nextOrderNum: Number(raw.nextOrderNum) || 103,
+        nextReceiptNum: Number(raw.nextReceiptNum) || 2
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return normalizeState(JSON.parse(raw));
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function buildTablesSnapshot() {
+      const map = {};
+      TABLES.forEach(tb => {
+        const activeTks = appState.kitchen_tickets.filter(t => t.tableId === tb.id && t.status !== "paid");
+        const totalCzk = activeTks.reduce((sum, tk) => sum + tk.items.reduce((s, i) => s + i.price * i.qty, 0), 0);
+        map[tb.id] = {
+          id: tb.id,
+          status: activeTks.some(t => t.status === "ready") ? "ready" : (activeTks.length ? "occupied" : "free"),
+          totalCzk,
+          ticketCount: activeTks.length
+        };
+      });
+      return map;
+    }
+
+    function updateOfflineQueueUI() {
+      const bar = document.getElementById("offline-queue-bar");
+      const cnt = document.getElementById("offline-queue-count");
+      if (isFirebaseConfigured && !isFirebaseOnline && offlineQueue.length > 0) {
+        bar.classList.remove("hidden");
+        cnt.textContent = offlineQueue.length;
+      } else {
+        bar.classList.add("hidden");
+      }
+    }
+
+    function flushOfflineQueue() {
+      if (!fbDb || !fbRootRef || !isFirebaseOnline || offlineQueue.length === 0) return;
+      const latest = offlineQueue[offlineQueue.length - 1];
+      set(fbRootRef, latest).then(() => {
+        offlineQueue = [];
+        localStorage.setItem(QUEUE_KEY, "[]");
+        lastSyncTimestamp = Date.now();
+        updateOfflineQueueUI();
+        updateCloudHeaderUI();
+        toast("🟢 Đã đồng bộ hàng đợi ngoại tuyến lên Firebase!");
+      }).catch(() => {});
+    }
+
+    function saveState(broadcast = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      if (broadcast && channel) {
+        channel.postMessage({ type: "SYNC_STATE", payload: appState });
+      }
+      if (broadcast && isFirebaseConfigured && fbRootRef) {
+        const cloudPayload = {
+          tables: buildTablesSnapshot(),
+          kitchen_tickets: appState.kitchen_tickets,
+          sold_out: appState.sold_out,
+          receipts: appState.receipts,
+          settings: appState.settings,
+          menu: appState.menu,
+          custom_tables: appState.custom_tables,
+          role_pins: rolePins,
+          nextOrderNum: appState.nextOrderNum,
+          nextReceiptNum: appState.nextReceiptNum,
+          updatedAt: Date.now(),
+          updatedBy: staffSession.name
+        };
+        if (isFirebaseOnline) {
+          set(fbRootRef, cloudPayload).then(() => {
+            lastSyncTimestamp = Date.now();
+            updateCloudHeaderUI();
+          }).catch(() => {
+            offlineQueue.push(cloudPayload);
+            localStorage.setItem(QUEUE_KEY, JSON.stringify(offlineQueue.slice(-10)));
+            updateOfflineQueueUI();
+          });
+        } else {
+          offlineQueue.push(cloudPayload);
+          localStorage.setItem(QUEUE_KEY, JSON.stringify(offlineQueue.slice(-10)));
+          updateOfflineQueueUI();
+        }
+      }
+    }
+
+    if (channel) {
+      channel.onmessage = (ev) => {
+        if (ev.data && ev.data.type === "SYNC_STATE") {
+          applyIncomingState(ev.data.payload);
+        }
+      };
+    }
+
+    function applyIncomingState(incoming) {
+      const prevNew = appState.kitchen_tickets.filter(t => t.status === "new").length;
+      const prevReady = appState.kitchen_tickets.filter(t => t.status === "ready").length;
+      appState = normalizeState(incoming);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      if (appState.kitchen_tickets.filter(t => t.status === "new").length > prevNew) playChime("new");
+      if (appState.kitchen_tickets.filter(t => t.status === "ready").length > prevReady) playChime("ready");
+      lastSyncTimestamp = Date.now();
+      renderAll();
+    }
+
+    function updateCloudHeaderUI() {
+      const pill = document.getElementById("cloud-status-pill");
+      const syncTimeEl = document.getElementById("hdr-sync-time");
+      const banner = document.getElementById("hub-conn-banner");
+      const title = document.getElementById("hub-conn-title");
+      const discBtn = document.getElementById("disconnect-firebase-btn");
+
+      if (isFirebaseConfigured && isFirebaseOnline) {
+        pill.textContent = "🟢 Cloud Real-Time (Online)";
+        pill.className = "inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-800 text-emerald-200 border border-emerald-400 hover:brightness-110 transition";
+        const tStr = lastSyncTimestamp ? new Date(lastSyncTimestamp).toLocaleTimeString("cs-CZ") : "Live";
+        syncTimeEl.textContent = `• Sync: ${tStr}`;
+        if (banner) {
+          banner.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-400 text-emerald-950 flex flex-wrap items-center justify-between gap-2";
+          title.textContent = "🟢 Cloud Real-Time (Online) — Đang đồng bộ đa thiết bị";
+          discBtn.classList.remove("hidden");
+        }
+      } else if (isFirebaseConfigured && !isFirebaseOnline) {
+        pill.textContent = "🟠 Cloud Mất Mạng (Offline Queue)";
+        pill.className = "inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-orange-800 text-orange-100 border border-orange-400";
+        syncTimeEl.textContent = "• Sync: Reconnecting...";
+        if (discBtn) discBtn.classList.remove("hidden");
+      } else {
+        pill.textContent = "🟡 Chế độ Cục bộ (Offline/Local)";
+        pill.className = "inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-900/90 text-amber-200 border border-amber-400 hover:brightness-110 transition";
+        syncTimeEl.textContent = "• Sync: Local";
+        if (banner) {
+          banner.className = "p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex flex-wrap items-center justify-between gap-2";
+          title.textContent = "🟡 Chế độ Cục bộ (Offline/Local)";
+          discBtn.classList.add("hidden");
+        }
+      }
+    }
+
+    async function connectFirebaseFromConfig(cfg) {
+      if (!cfg || !cfg.apiKey || !cfg.databaseURL) {
+        toast("⚠️ Thiếu apiKey hoặc databaseURL của Firebase!", "bg-red-800 border-amber-300 text-white");
+        return false;
+      }
+      try {
+        if (fbRootRef) off(fbRootRef);
+        if (fbConnectedRef) off(fbConnectedRef);
+        if (fbApp) await deleteApp(fbApp).catch(() => {});
+
+        fbApp = initializeApp(cfg);
+        fbAuth = getAuth(fbApp);
+        fbDb = getDatabase(fbApp);
+        isFirebaseConfigured = true;
+
+        onAuthStateChanged(fbAuth, (user) => {
+          const authBadge = document.getElementById("fb-auth-user-badge");
+          const logoutBtn = document.getElementById("fb-email-logout-btn");
+          if (user && user.email) {
+            authBadge.textContent = user.email;
+            logoutBtn.classList.remove("hidden");
+          } else if (user) {
+            authBadge.textContent = "Anonymous UID";
+            logoutBtn.classList.add("hidden");
+          } else {
+            authBadge.textContent = "Chưa đăng nhập";
+            logoutBtn.classList.add("hidden");
+          }
+        });
+
+        if (!fbAuth.currentUser) {
+          await signInAnonymously(fbAuth).catch(() => {});
+        }
+
+        const branchPath = (cfg.branchPath || "restaurants/thien_long_vyssibrod").replace(/^\/+|\/+$/g, "");
+        fbRootRef = ref(fbDb, branchPath);
+        fbConnectedRef = ref(fbDb, ".info/connected");
+
+        onValue(fbConnectedRef, (snap) => {
+          isFirebaseOnline = !!snap.val();
+          updateCloudHeaderUI();
+          updateOfflineQueueUI();
+          if (isFirebaseOnline) flushOfflineQueue();
+        });
+
+        onValue(fbRootRef, (snapshot) => {
+          if (snapshot.exists()) {
+            applyIncomingState(snapshot.val());
+          } else {
+            saveState(true);
+          }
+        }, (err) => {
+          toast("⚠️ Lỗi quyền Firebase Rules: " + err.message, "bg-red-800 border-amber-300 text-white");
+        });
+
+        localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
+        updateCloudHeaderUI();
+        toast("🟢 Đã kết nối Firebase Real-Time thành công!");
+        return true;
+      } catch (err) {
+        toast("❌ Lỗi khởi tạo Firebase: " + err.message, "bg-red-800 border-amber-300 text-white");
+        return false;
+      }
+    }
+
+    function playChime(type = "new") {
+      if (!soundEnabled || typeof Tone === "undefined") return;
+      try {
+        Tone.start();
+        const synth = new Tone.Synth().toDestination();
+        if (type === "ready") {
+          synth.triggerAttackRelease("G5", "16n");
+          setTimeout(() => synth.triggerAttackRelease("C6", "8n"), 140);
+        } else {
+          synth.triggerAttackRelease("E5", "8n");
+          setTimeout(() => synth.triggerAttackRelease("A5", "4n"), 170);
+        }
+      } catch (e) {}
+    }
+
+    function toast(msg, cls = "bg-[#0A291D] border-[#DFB758] text-amber-200") {
+      const box = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = `px-4 py-2.5 rounded-xl border-2 font-bold text-xs shadow-xl ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function rate() { return Number(appState.settings.eurRate) || 24; }
+    function czk(v) { return Number(v || 0).toLocaleString("cs-CZ") + " Kč"; }
+    function eur(v) { return (Number(v || 0) / rate()).toFixed(2).replace(".", ",") + " €"; }
+    function dishName(dish) { return dish ? (dish[lang] || dish.vi) : ""; }
+    function tableName(tId) {
+      const tb = TABLES.find(x => x.id === tId);
+      return tb ? (tb.name[lang] || tb.name.vi) : tId;
+    }
+
+    function getTableActiveTickets(tId) {
+      return appState.kitchen_tickets.filter(t => t.tableId === tId && t.status !== "paid");
+    }
+
+    function getTableBillItems(tId) {
+      const tks = getTableActiveTickets(tId);
+      const list = [];
+      tks.forEach(tk => {
+        tk.items.forEach(it => {
+          const dish = appState.menu.find(m => m.id === it.dishId);
+          if (!dish) return;
+          const variant = dish.variants[it.variantIdx] || dish.variants[0];
+          list.push({ ticketId: tk.id, status: tk.status, dish, variant, qty: it.qty, price: it.price, note: it.note || "" });
+        });
+      });
+      return list;
+    }
+
+    /* ---------------- TAB 1: RENDER WAITER ---------------- */
+    function renderWaiter() {
+      const tGrid = document.getElementById("waiter-table-grid");
+      tGrid.innerHTML = TABLES.map(tb => {
+        const activeTks = getTableActiveTickets(tb.id);
+        const hasReady = activeTks.some(t => t.status === "ready");
+        const isBusy = activeTks.length > 0;
+        const isSel = selectedTable === tb.id;
+        let cls = "bg-white text-stone-800 border-stone-300";
+        if (hasReady) cls = "bg-emerald-600 text-white border-emerald-900 urgent-pulse";
+        else if (isBusy) cls = "bg-amber-200 text-amber-950 border-amber-500";
+        if (isSel) cls += " ring-2 ring-[#B42318] scale-[1.03]";
+        return `
+          <button type="button" data-pick-table="${tb.id}" class="p-2 rounded-xl border text-center transition ${cls}">
+            <div class="font-extrabold text-xs">${tb.name[lang]}</div>
+            <div class="text-[10px] opacity-85">${hasReady ? "✅ Xong món" : (isBusy ? "🍽️ Đang ăn" : "Trống")}</div>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("waiter-active-table-pill").textContent = tableName(selectedTable);
+      document.getElementById("waiter-ticket-table").textContent = tableName(selectedTable);
+
+      const cBar = document.getElementById("waiter-cats");
+      cBar.innerHTML = CATEGORIES.map(c => {
+        const active = selectedCat === c.id;
+        return `<button type="button" data-pick-cat="${c.id}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border ${active ? "bg-[#134632] text-[#DFB758] border-[#DFB758]" : "bg-white text-stone-700 border-stone-300"}">${c[lang]}</button>`;
+      }).join("");
+
+      const q = document.getElementById("waiter-search").value.trim().toLowerCase();
+      const filtered = appState.menu.filter(m => {
+        if (selectedCat !== "all" && m.cat !== selectedCat) return false;
+        if (!q) return true;
+        return `${m.vi} ${m.cz} ${m.de}`.toLowerCase().includes(q);
+      });
+
+      const mGrid = document.getElementById("waiter-menu-grid");
+      mGrid.innerHTML = filtered.map(m => {
+        const isOut = appState.sold_out.includes(m.id);
+        const vIdx = selectedVariants[m.id] || 0;
+        const v = m.variants[vIdx] || m.variants[0];
+        const variantsHtml = m.variants.length > 1
+          ? `<div class="flex flex-wrap gap-1 mt-1.5">${m.variants.map((vr, i) => `
+              <button type="button" data-var-dish="${m.id}" data-var-idx="${i}" class="px-2 py-0.5 rounded text-[11px] font-bold border ${i === vIdx ? "bg-[#134632] text-amber-200 border-[#0A291D]" : "bg-white text-stone-700 border-stone-300"}">
+                ${vr.l}
+              </button>`).join("")}</div>`
+          : "";
+
+        return `
+          <div class="p-3 rounded-xl border ${isOut ? "opacity-55 bg-stone-200 border-stone-300" : (m.cat === "hot_skillet" ? "border-[#B42318] bg-red-50/40" : "border-stone-200 bg-white")} flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-1">
+                <div class="font-extrabold text-sm text-[#0A291D] leading-snug">${dishName(m)}</div>
+                ${isOut ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-red-700 text-white shrink-0">HẾT MÓN</span>` : ""}
+              </div>
+              <div class="text-[11px] text-stone-500">${m.cz} ${m.al ? `• Alergeny: ${m.al}` : ""}</div>
+              ${variantsHtml}
+            </div>
+            <div class="flex items-center justify-between mt-3 pt-2 border-t border-stone-200/80">
+              <div>
+                <div class="font-extrabold text-[#B42318] text-sm">${czk(v.p)}</div>
+                <div class="text-[11px] font-bold text-[#134632]">${eur(v.p)}</div>
+              </div>
+              <button type="button" ${isOut ? "disabled" : ""} data-add-draft="${m.id}" class="px-3 py-1.5 rounded-xl ${isOut ? "bg-stone-400 cursor-not-allowed" : "bg-[#134632] hover:bg-[#0A291D]"} text-amber-200 font-extrabold text-xs shadow-sm">
+                ${isOut ? "Tạm hết" : "+ Thêm"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const dList = document.getElementById("waiter-draft-list");
+      let draftSum = 0;
+      if (draftOrder.length === 0) {
+        dList.innerHTML = `<div class="text-center text-stone-400 text-xs py-10">Chạm "+ Thêm" để chọn món cho ${tableName(selectedTable)}.</div>`;
+      } else {
+        dList.innerHTML = draftOrder.map((d, idx) => {
+          const dish = appState.menu.find(m => m.id === d.dishId);
+          const vr = dish.variants[d.variantIdx] || dish.variants[0];
+          const sub = vr.p * d.qty;
+          draftSum += sub;
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-stone-200 space-y-1.5 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-xs text-stone-900">${dishName(dish)}</div>
+                  <div class="text-[11px] text-stone-500">${vr.l} • ${czk(sub)}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-draft-delta="${idx}" data-val="-1" class="w-7 h-7 rounded-lg bg-stone-100 border border-stone-300 font-extrabold text-sm">−</button>
+                  <span class="font-extrabold text-xs w-5 text-center">${d.qty}</span>
+                  <button type="button" data-draft-delta="${idx}" data-val="1" class="w-7 h-7 rounded-lg bg-stone-100 border border-stone-300 font-extrabold text-sm">+</button>
+                </div>
+              </div>
+              <input type="text" data-draft-note="${idx}" value="${d.note || ""}" placeholder="Ghi chú món (không hành, cay ít...)" class="w-full px-2 py-1 rounded-lg border border-stone-200 text-[11px] bg-stone-50" />
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("waiter-draft-czk").textContent = czk(draftSum);
+      document.getElementById("waiter-draft-eur").textContent = eur(draftSum);
+
+      const existing = getTableBillItems(selectedTable);
+      const exBox = document.getElementById("waiter-existing-bill");
+      const goCheckoutBtn = document.getElementById("waiter-go-checkout-btn");
+      if (existing.length > 0) {
+        exBox.classList.remove("hidden");
+        goCheckoutBtn.classList.toggle("hidden", staffSession.role !== "admin");
+        const exTotal = existing.reduce((s, it) => s + it.price * it.qty, 0);
+        document.getElementById("waiter-existing-total").textContent = czk(exTotal);
+        document.getElementById("waiter-existing-items").innerHTML = existing.map(e =>
+          `<div>• ${e.qty}x ${dishName(e.dish)} (${e.status === "ready" ? "✅ Xong" : (e.status === "cooking" ? "🍳 Đang nấu" : "🆕 Chờ bếp")})</div>`
+        ).join("");
+      } else {
+        exBox.classList.add("hidden");
+        goCheckoutBtn.classList.add("hidden");
+      }
+    }
+
+    /* ---------------- TAB 2: RENDER KITCHEN KDS ---------------- */
+    function renderKitchen() {
+      const allActive = appState.kitchen_tickets.filter(t => ["new", "cooking", "ready"].includes(t.status));
+      const newCount = allActive.filter(t => t.status === "new").length;
+      const cookCount = allActive.filter(t => t.status === "cooking").length;
+      const readyCount = allActive.filter(t => t.status === "ready").length;
+
+      document.getElementById("kds-badge").textContent = newCount + cookCount;
+      document.getElementById("kds-count-all").textContent = allActive.length;
+      document.getElementById("kds-count-new").textContent = newCount;
+      document.getElementById("kds-count-cooking").textContent = cookCount;
+      document.getElementById("kds-count-ready").textContent = readyCount;
+
+      const readyBadge = document.getElementById("waiter-ready-badge");
+      if (readyCount > 0) {
+        readyBadge.textContent = readyCount;
+        readyBadge.classList.remove("hidden");
+      } else {
+        readyBadge.classList.add("hidden");
+      }
+
+      const shown = kdsFilter === "all" ? allActive : allActive.filter(t => t.status === kdsFilter);
+      const grid = document.getElementById("kds-tickets-grid");
+      const empty = document.getElementById("kds-empty");
+
+      if (shown.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = shown.map(tk => {
+        const mins = Math.max(0, Math.floor((Date.now() - tk.createdAt) / 60000));
+        const timeStr = new Date(tk.createdAt).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
+        const isLate = mins >= 12 && tk.status !== "ready";
+
+        let headerCls = "bg-[#B42318] text-white";
+        let statusText = "🆕 MỚI NHẬN (NEW)";
+        let actionBtnText = "🍳 Bắt Đầu Nấu";
+        let actionBtnCls = "bg-amber-500 hover:bg-amber-400 text-stone-950";
+
+        if (tk.status === "cooking") {
+          headerCls = "bg-amber-500 text-stone-950";
+          statusText = "🍳 ĐANG NẤU (COOKING)";
+          actionBtnText = "✅ Báo Xong Món (Gọi Phục Vụ)";
+          actionBtnCls = "bg-emerald-600 hover:bg-emerald-500 text-white";
+        } else if (tk.status === "ready") {
+          headerCls = "bg-emerald-600 text-white";
+          statusText = "✅ ĐÃ XONG — CHỜ BƯNG RA BÀN";
+          actionBtnText = "🍽️ Đã Bưng Ra Bàn (Served)";
+          actionBtnCls = "bg-stone-800 hover:bg-stone-700 text-white";
+        }
+
+        const itemsHtml = tk.items.map((it, idx) => {
+          const dish = appState.menu.find(m => m.id === it.dishId);
+          const vr = dish ? (dish.variants[it.variantIdx] || dish.variants[0]) : { l: "" };
+          return `
+            <div data-kds-toggle-item="${tk.id}" data-item-idx="${idx}" class="py-2.5 border-b border-stone-200 last:border-0 cursor-pointer select-none ${it.done ? "opacity-45 line-through" : ""}">
+              <div class="flex items-baseline justify-between gap-2">
+                <div class="font-extrabold text-base text-stone-900">
+                  <span class="inline-block ${it.done ? "bg-emerald-700 text-white" : "bg-stone-900 text-[#DFB758]"} px-2 py-0.5 rounded-lg mr-1.5">${it.done ? "✓" : it.qty + "x"}</span>
+                  ${dish ? dish.vi : it.dishId}
+                </div>
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-stone-200 text-stone-800">${vr.l}</span>
+              </div>
+              <div class="text-xs text-stone-600 font-semibold mt-0.5">${dish ? `${dish.cz} • ${dish.de}` : ""}</div>
+              ${it.note ? `<div class="mt-1 text-xs font-extrabold text-[#B42318] bg-red-50 px-2 py-1 rounded-lg border border-red-200">📝 ${it.note}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article class="bg-[#FDFBF5] rounded-2xl shadow-md border-2 ${isLate ? "border-red-600 urgent-pulse" : "border-[#DFD1B0]"} overflow-hidden flex flex-col">
+            <div class="${headerCls} px-4 py-3 flex items-center justify-between">
+              <div>
+                <div class="font-extrabold text-lg">${tableName(tk.tableId)} • #${tk.id}</div>
+                <div class="text-xs font-bold opacity-95">${statusText} • 👤 ${tk.staffName || "NV"}</div>
+              </div>
+              <div class="text-right">
+                <div class="font-mono font-black text-base ${isLate ? "underline" : ""}">${mins} phút</div>
+                <div class="text-[11px] opacity-90">Lúc ${timeStr}</div>
+              </div>
+            </div>
+            <div class="p-4 flex-1">
+              ${tk.note ? `<div class="mb-2.5 p-2 rounded-xl bg-amber-100 border border-amber-400 text-amber-950 font-extrabold text-xs">⚠️ Ghi chú bàn: ${tk.note}</div>` : ""}
+              ${itemsHtml}
+            </div>
+            <div class="p-3 bg-stone-100 border-t border-stone-200">
+              <button type="button" data-kds-advance="${tk.id}" class="w-full py-3 rounded-xl font-extrabold text-sm shadow ${actionBtnCls}">
+                ${actionBtnText}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    /* ---------------- TAB 3: RENDER CASHIER & CARD TERMINAL ---------------- */
+    function renderCashier() {
+      const paidSum = appState.receipts.reduce((s, r) => s + r.totalCzk, 0);
+      const cardReceipts = appState.receipts.filter(r => r.payMethod === "card_terminal");
+      const cardSum = cardReceipts.reduce((s, r) => s + r.totalCzk, 0);
+      const openTableIds = [...new Set(appState.kitchen_tickets.filter(t => t.status !== "paid").map(t => t.tableId))];
+      const openSum = openTableIds.reduce((s, id) => s + getTableBillItems(id).reduce((a, b) => a + b.price * b.qty, 0), 0);
+
+      document.getElementById("stat-rev-czk").textContent = czk(paidSum);
+      document.getElementById("stat-rev-eur").textContent = eur(paidSum);
+      document.getElementById("stat-card-czk").textContent = czk(cardSum);
+      document.getElementById("stat-card-count").textContent = `${cardReceipts.length} giao dịch thẻ`;
+      document.getElementById("stat-open-tables").textContent = openTableIds.length;
+      document.getElementById("stat-open-val").textContent = czk(openSum);
+      document.getElementById("terminal-model-lbl").textContent = `${appState.settings.readerType} • EET`;
+      document.getElementById("pos-active-reader-name").textContent = `${appState.settings.readerType} (TID: ${appState.settings.tid})`;
+
+      const fGrid = document.getElementById("cashier-floor-grid");
+      fGrid.innerHTML = TABLES.map(tb => {
+        const items = getTableBillItems(tb.id);
+        const total = items.reduce((s, it) => s + it.price * it.qty, 0);
+        const tks = getTableActiveTickets(tb.id);
+        const hasReady = tks.some(t => t.status === "ready");
+        const isOpen = items.length > 0;
+        const isSelected = cashierTable === tb.id;
+
+        let cardCls = "bg-white border-stone-200 text-stone-700";
+        if (hasReady) cardCls = "bg-emerald-50 border-emerald-500 text-emerald-950";
+        else if (isOpen) cardCls = "bg-amber-50 border-amber-400 text-amber-950";
+        if (isSelected) cardCls += " ring-2 ring-[#B42318]";
+
+        return `
+          <button type="button" data-cashier-table="${tb.id}" class="p-3 rounded-2xl border-2 text-left transition ${cardCls}">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-sm">${tb.name[lang]}</span>
+              <span class="text-xs">${hasReady ? "✅" : (isOpen ? "🍽️" : "⚪")}</span>
+            </div>
+            <div class="text-[11px] opacity-75 mb-1">${tb.zone}</div>
+            <div class="font-extrabold text-sm ${isOpen ? "text-[#B42318]" : "text-stone-400"}">
+              ${isOpen ? czk(total) : "Trống"}
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("cashier-table-title").textContent = tableName(cashierTable);
+      const billItems = getTableBillItems(cashierTable);
+      const billContainer = document.getElementById("cashier-bill-items");
+
+      if (billItems.length === 0) {
+        billContainer.innerHTML = `<div class="py-10 text-center text-stone-400 text-xs">Bàn này hiện đang trống.<br>Bấm "+ Thêm món" để gọi món mới.</div>`;
+      } else {
+        billContainer.innerHTML = billItems.map(it => `
+          <div class="py-2 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-extrabold text-stone-900">${it.qty}x ${dishName(it.dish)}</div>
+              <div class="text-stone-500">${it.variant.l} • ${czk(it.price)}</div>
+            </div>
+            <div class="text-right font-extrabold text-stone-900">
+              <div>${czk(it.price * it.qty)}</div>
+              <div class="text-[11px] text-[#134632]">${eur(it.price * it.qty)}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const subtotal = billItems.reduce((s, it) => s + it.price * it.qty, 0);
+      const discVal = Math.round(subtotal * (cashierDiscount / 100));
+      const finalCzk = Math.max(0, subtotal - discVal);
+
+      document.getElementById("bill-subtotal").textContent = czk(subtotal);
+      document.getElementById("bill-discount").textContent = `-${czk(discVal)} (${cashierDiscount}%)`;
+      document.getElementById("bill-total-czk").textContent = czk(finalCzk);
+      document.getElementById("bill-total-eur").textContent = eur(finalCzk);
+
+      document.querySelectorAll(".disc-btn").forEach(b => {
+        const active = Number(b.dataset.disc) === cashierDiscount;
+        b.className = `disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border ${active ? "bg-[#B42318] text-white border-[#B42318]" : "bg-white text-stone-700 border-stone-300"}`;
+      });
+
+      document.querySelectorAll(".pay-btn").forEach(b => {
+        const active = b.dataset.pay === cashierPayMethod;
+        b.className = `pay-btn py-2.5 px-2 rounded-xl border text-xs font-extrabold flex flex-col items-center gap-0.5 ${active ? "bg-[#134632] text-[#DFB758] border-[#0A291D] shadow-sm" : "bg-white text-stone-700 border-stone-300"}`;
+      });
+
+      const pCard = document.getElementById("panel-card-terminal");
+      const pCash = document.getElementById("panel-cash-calc");
+      const pQr = document.getElementById("panel-qr-platba");
+      pCard.classList.toggle("hidden", cashierPayMethod !== "card_terminal");
+      pCash.classList.toggle("hidden", cashierPayMethod !== "cash_czk" && cashierPayMethod !== "cash_eur");
+      pQr.classList.toggle("hidden", cashierPayMethod !== "qr_platba");
+
+      document.querySelectorAll(".term-curr-btn").forEach(b => {
+        const active = b.dataset.termCurr === terminalCurrency;
+        b.className = `term-curr-btn px-2 py-0.5 rounded ${active ? "bg-[#DFB758] text-slate-950" : "text-slate-300"}`;
+      });
+      document.getElementById("pos-terminal-charge-amt").textContent = terminalCurrency === "EUR" ? eur(finalCzk) : czk(finalCzk);
+
+      if (cashierPayMethod === "cash_czk" || cashierPayMethod === "cash_eur") {
+        const isEur = cashierPayMethod === "cash_eur";
+        document.getElementById("cash-given-lbl").textContent = isEur ? "Khách đưa (EUR €):" : "Khách đưa (CZK Kč):";
+        const chipsBox = document.getElementById("quick-cash-chips");
+        const chips = isEur ? [10, 20, 50] : [200, 500, 1000];
+        chipsBox.innerHTML = chips.map(c => `<button type="button" data-quick-cash="${c}" class="px-2 py-1 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-extrabold text-[11px]">${c}</button>`).join("");
+
+        const given = Number(document.getElementById("cash-given-input").value || 0);
+        if (isEur) {
+          const changeEur = Math.max(0, given - finalCzk / rate());
+          document.getElementById("cash-change-val").textContent = `${changeEur.toFixed(2).replace(".", ",")} € (${czk(Math.round(changeEur * rate()))})`;
+        } else {
+          document.getElementById("cash-change-val").textContent = czk(Math.max(0, given - finalCzk));
+        }
+      }
+
+      if (cashierPayMethod === "qr_platba") {
+        const ibanClean = (appState.settings.iban || "CZ6508000000001234567899").replace(/\s+/g, "");
+        document.getElementById("qr-iban-display").textContent = ibanClean;
+        document.getElementById("qr-amt-display").textContent = `${czk(finalCzk)} (${eur(finalCzk)})`;
+        const spdPayload = `SPD*1.0*ACC:${ibanClean}*AM:${finalCzk.toFixed(2)}*CC:CZK*MSG:THIEN LONG ${cashierTable}`;
+        const qrContainer = document.getElementById("qr-platba-canvas");
+        qrContainer.innerHTML = "";
+        if (typeof QRCode !== "undefined") {
+          new QRCode(qrContainer, { text: spdPayload, width: 108, height: 108, colorDark: "#0A291D", colorLight: "#FFFFFF" });
+        }
+      }
+    }
+
+    /* ---------------- TAB 4: RENDER ADMIN & Z-REPORT ---------------- */
+    function renderAdmin() {
+      const allPaid = appState.receipts;
+      const totalRev = allPaid.reduce((s, r) => s + r.totalCzk, 0);
+      const cardRev = allPaid.filter(r => r.payMethod === "card_terminal").reduce((s, r) => s + r.totalCzk, 0);
+      const cashCzkRev = allPaid.filter(r => r.payMethod === "cash_czk").reduce((s, r) => s + r.totalCzk, 0);
+      const cashEurRev = allPaid.filter(r => r.payMethod === "cash_eur").reduce((s, r) => s + r.totalCzk, 0);
+      const qrRev = allPaid.filter(r => r.payMethod === "qr_platba").reduce((s, r) => s + r.totalCzk, 0);
+
+      document.getElementById("admin-zreport-cards").innerHTML = `
+        <div class="bg-[#FDFBF5] p-3.5 rounded-2xl border border-[#DFD1B0] shadow-sm">
+          <div class="text-[11px] font-bold text-stone-500">TỔNG DOANH THU</div>
+          <div class="text-lg font-black text-[#134632]">${czk(totalRev)}</div>
+          <div class="text-xs text-stone-500 font-bold">${eur(totalRev)}</div>
+        </div>
+        <div class="bg-[#FDFBF5] p-3.5 rounded-2xl border border-[#DFD1B0] shadow-sm">
+          <div class="text-[11px] font-bold text-stone-500">💳 THẺ POS TERMINAL</div>
+          <div class="text-lg font-black text-blue-800">${czk(cardRev)}</div>
+          <div class="text-xs text-blue-600 font-bold">${eur(cardRev)}</div>
+        </div>
+        <div class="bg-[#FDFBF5] p-3.5 rounded-2xl border border-[#DFD1B0] shadow-sm">
+          <div class="text-[11px] font-bold text-stone-500">💵 TIỀN MẶT CZK</div>
+          <div class="text-lg font-black text-stone-900">${czk(cashCzkRev)}</div>
+        </div>
+        <div class="bg-[#FDFBF5] p-3.5 rounded-2xl border border-[#DFD1B0] shadow-sm">
+          <div class="text-[11px] font-bold text-stone-500">💶 TIỀN MẶT EUR</div>
+          <div class="text-lg font-black text-emerald-800">${eur(cashEurRev)}</div>
+          <div class="text-xs text-stone-500">${czk(cashEurRev)}</div>
+        </div>
+        <div class="bg-[#FDFBF5] p-3.5 rounded-2xl border border-[#DFD1B0] shadow-sm">
+          <div class="text-[11px] font-bold text-stone-500">📱 QR PLATBA CZ</div>
+          <div class="text-lg font-black text-[#B42318]">${czk(qrRev)}</div>
+        </div>
+      `;
+
+      document.getElementById("admin-table-count").textContent = TABLES.length;
+      document.getElementById("admin-tables-list").innerHTML = TABLES.map(tb => `
+        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-stone-300 text-[11px] font-bold">
+          <span>${tb.name.vi} <span class="text-stone-400">(${tb.zone})</span></span>
+          <button type="button" data-del-table="${tb.id}" class="text-red-600 hover:text-red-800 font-black ml-0.5" title="Xóa bàn">✕</button>
+        </span>
+      `).join("");
+
+      const filterQ = (document.getElementById("admin-menu-filter").value || "").trim().toLowerCase();
+      const filteredMenu = appState.menu.filter(m => !filterQ || `${m.vi} ${m.cz} ${m.de}`.toLowerCase().includes(filterQ));
+      document.getElementById("admin-menu-list").innerHTML = filteredMenu.map(m => {
+        const isOut = appState.sold_out.includes(m.id);
+        const basePrice = m.variants[0].p;
+        return `
+          <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex-1 min-w-[180px]">
+              <div class="font-extrabold ${isOut ? "line-through text-stone-400" : "text-stone-900"}">${m.vi}</div>
+              <div class="text-[11px] text-stone-500">${m.cz} • ${m.de || ""}</div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1">
+                <input type="number" data-edit-price="${m.id}" value="${basePrice}" class="w-16 px-2 py-1 rounded-lg border border-stone-300 text-right font-extrabold bg-white" />
+                <span class="font-bold text-stone-500">Kč</span>
+              </div>
+              <button type="button" data-edit-dish-btn="${m.id}" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold" title="Sửa món">
+                ✏️ Sửa
+              </button>
+              <button type="button" data-toggle-86="${m.id}" class="px-2 py-1 rounded-lg font-extrabold ${isOut ? "bg-red-700 text-white" : "bg-emerald-100 text-emerald-900 border border-emerald-300"}">
+                ${isOut ? "🚫 Hết (86)" : "✅ Còn"}
+              </button>
+              <button type="button" data-del-dish-btn="${m.id}" class="px-2 py-1 rounded-lg bg-stone-200 hover:bg-red-700 hover:text-white text-stone-700 font-bold" title="Xóa món">
+                🗑️
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const tally = {};
+      appState.receipts.forEach(r => {
+        r.items.forEach(it => { tally[it.dishId] = (tally[it.dishId] || 0) + it.qty; });
+      });
+      const sortedTop = Object.entries(tally).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      document.getElementById("admin-bestsellers").innerHTML = sortedTop.length
+        ? sortedTop.map(([id, count], idx) => {
+            const d = appState.menu.find(m => m.id === id);
+            return `<div class="flex justify-between items-center p-2 rounded-xl bg-white border border-stone-200">
+              <span class="font-bold">#${idx + 1} ${d ? d.vi : id}</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 font-extrabold">${count} suất</span>
+            </div>`;
+          }).join("")
+        : `<div class="text-stone-400">Chưa có dữ liệu bán hàng.</div>`;
+
+      document.getElementById("admin-receipts-list").innerHTML = allPaid.map(r => `
+        <div class="p-2.5 rounded-xl bg-white border border-stone-200 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-stone-900">${r.receiptNo} • ${tableName(r.tableId)}</div>
+            <div class="text-[11px] text-stone-500">${new Date(r.paidAt).toLocaleTimeString("cs-CZ")} • ${r.payMethod.toUpperCase()} • 👤 ${r.staffName || "Thu ngân"}</div>
+            ${r.cardMeta ? `<div class="text-[10px] font-mono text-blue-700">${r.cardMeta.cardLabel} | Auth: ${r.cardMeta.authCode}</div>` : ""}
+          </div>
+          <div class="text-right">
+            <div class="font-extrabold text-[#134632]">${czk(r.totalCzk)}</div>
+            <button type="button" data-reprint-receipt="${r.receiptNo}" class="text-[11px] text-[#B42318] font-bold underline">In lại bill</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function buildThermalReceiptHtml(r) {
+      const dt = new Date(r.paidAt || Date.now()).toLocaleString("cs-CZ");
+      const rows = r.items.map(it => {
+        const dish = appState.menu.find(m => m.id === it.dishId);
+        const vr = dish ? (dish.variants[it.variantIdx] || dish.variants[0]) : { l: "" };
+        return `
+          <div style="display:flex; justify-content:space-between; margin-top:4px;">
+            <span>${it.qty}x ${dish ? dish.cz : it.dishId} (${vr.l})</span>
+            <span>${it.price * it.qty} Kč</span>
+          </div>
+        `;
+      }).join("");
+
+      const cardSection = r.cardMeta ? `
+        <div style="border-top:1px dashed #000; margin-top:6px; padding-top:6px; font-size:10px;">
+          <div><strong>PLATBA KARTOU / POS TERMINAL</strong></div>
+          <div>Karta: ${r.cardMeta.cardLabel}</div>
+          <div>TID: ${r.cardMeta.tid} | AUTH: ${r.cardMeta.authCode}</div>
+          <div>AID: A0000000031010 | APPROVED</div>
+        </div>
+      ` : "";
+
+      return `
+        <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+          <div style="font-weight:900; font-size:15px;">THIÊN LONG</div>
+          <div>Vietnamese Restaurant &amp; Bar</div>
+          <div>Náměstí 62, 382 73 Vyšší Brod</div>
+          <div>Provozovatel: TRAN MANH CUONG</div>
+          <div>IČO: 26365260 | Tel: +420 722 286 888</div>
+        </div>
+        <div style="margin-bottom:6px;">
+          <div><strong>ÚČTENKA / HÓA ĐƠN:</strong> ${r.receiptNo}</div>
+          <div><strong>Stůl / Bàn:</strong> ${tableName(r.tableId)}</div>
+          <div><strong>Obsluha / Nhân viên:</strong> ${r.staffName || staffSession.name}</div>
+          <div><strong>Datum:</strong> ${dt}</div>
+        </div>
+        <div style="border-top:1px dashed #000; border-bottom:1px dashed #000; padding:6px 0; margin-bottom:6px;">
+          ${rows}
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span>Mezisoučet / Tạm tính:</span>
+          <span>${r.subtotal} Kč</span>
+        </div>
+        ${r.discountPct > 0 ? `
+        <div style="display:flex; justify-content:space-between;">
+          <span>Sleva / Giảm giá (${r.discountPct}%):</span>
+          <span>-${r.subtotal - r.totalCzk} Kč</span>
+        </div>` : ""}
+        <div style="display:flex; justify-content:space-between; font-weight:900; font-size:13px; margin-top:4px; border-top:1px solid #000; padding-top:4px;">
+          <span>CELKEM / TỔNG:</span>
+          <span>${r.totalCzk} Kč (${eur(r.totalCzk)})</span>
+        </div>
+        ${cardSection}
+        <div style="border-top:1px dashed #000; margin-top:6px; padding-top:5px; font-size:9.5px;">
+          <div>EET: ${appState.settings.eetDic} | Prov: ${appState.settings.eetShop} | Pokl: ${appState.settings.eetPos}</div>
+          <div>Režim: ${appState.settings.eetMode === "production" ? "Běžný / Ostrý" : "Testovací"}</div>
+        </div>
+        <div style="text-align:center; margin-top:8px; border-top:1px dashed #000; padding-top:6px;">
+          <div>Kurz / Tỷ giá: 1 EUR = ${rate()} CZK</div>
+          <div>Děkujeme za návštěvu! • Vielen Dank!</div>
+          <div>www.thienlongrestaurant-vyssibrod.cz</div>
+        </div>
+      `;
+    }
+
+    function finalizePayment(method, cardMeta = null) {
+      const items = getTableBillItems(cashierTable);
+      if (items.length === 0) {
+        toast("⚠️ Bàn trống, không có món để thanh toán!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
+      const totalCzk = subtotal - Math.round(subtotal * (cashierDiscount / 100));
+      const receipt = {
+        receiptNo: "TL-2026-" + String(appState.nextReceiptNum++).padStart(4, "0"),
+        tableId: cashierTable,
+        staffName: staffSession.name,
+        paidAt: Date.now(),
+        subtotal,
+        discountPct: cashierDiscount,
+        totalCzk,
+        payMethod: method,
+        cardMeta,
+        items: items.map(i => ({ dishId: i.dish.id, variantIdx: Math.max(0, i.dish.variants.indexOf(i.variant)), qty: i.qty, price: i.price }))
+      };
+      appState.receipts.unshift(receipt);
+      appState.kitchen_tickets.forEach(tk => {
+        if (tk.tableId === cashierTable && tk.status !== "paid") tk.status = "paid";
+      });
+      cashierDiscount = 0;
+      document.getElementById("cash-given-input").value = "";
+      saveState(true);
+      renderAll();
+      document.getElementById("receipt-print-area").innerHTML = buildThermalReceiptHtml(receipt);
+      document.getElementById("receipt-modal").classList.remove("hidden");
+      toast(`✅ Đã thanh toán ${tableName(receipt.tableId)} (${czk(receipt.totalCzk)})!`);
+    }
+
+    function applyStaffPermissions() {
+      const avatarMap = { waiter: "📱", kitchen: "👨‍🍳", cashier: "💳", admin: "👑" };
+      document.getElementById("staff-avatar-ico").textContent = avatarMap[staffSession.role] || "👤";
+      document.getElementById("staff-badge-name").textContent = staffSession.name;
+
+      document.querySelectorAll(".role-tab").forEach(btn => {
+        const r = btn.dataset.role;
+        let allowed = false;
+        if (staffSession.role === "admin") allowed = true;
+        else if (staffSession.role === "waiter") allowed = (r === "waiter");
+        else if (staffSession.role === "kitchen") allowed = (r === "kitchen");
+        else if (staffSession.role === "cashier") allowed = (r === "cashier" || r === "waiter");
+        btn.classList.toggle("hidden", !allowed);
+      });
+
+      if (staffSession.role === "kitchen" && currentRole !== "kitchen") currentRole = "kitchen";
+      if (staffSession.role === "waiter" && currentRole !== "waiter") currentRole = "waiter";
+      if (staffSession.role === "cashier" && (currentRole === "admin" || currentRole === "kitchen")) currentRole = "cashier";
+    }
+
+    function renderAll() {
+      applyStaffPermissions();
+      document.getElementById("hdr-rate").textContent = rate();
+      document.querySelectorAll(".role-tab").forEach(btn => {
+        const active = btn.dataset.role === currentRole;
+        btn.classList.toggle("bg-[#B42318]", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("shadow", active);
+        btn.classList.toggle("text-amber-100", !active);
+      });
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        const active = btn.dataset.lang === lang;
+        btn.className = `lang-btn px-2 py-1 rounded text-xs font-extrabold ${active ? "bg-[#B42318] text-white" : "text-amber-100"}`;
+      });
+
+      document.getElementById("view-waiter").classList.toggle("hidden", currentRole !== "waiter");
+      document.getElementById("view-kitchen").classList.toggle("hidden", currentRole !== "kitchen");
+      document.getElementById("view-cashier").classList.toggle("hidden", currentRole !== "cashier");
+      document.getElementById("view-admin").classList.toggle("hidden", currentRole !== "admin");
+
+      updateCloudHeaderUI();
+      renderWaiter();
+      renderKitchen();
+      renderCashier();
+      renderAdmin();
+    }
+
+    /* ---------------- EVENT BINDINGS ---------------- */
+    document.querySelectorAll(".role-tab").forEach(b => b.addEventListener("click", () => { currentRole = b.dataset.role; renderAll(); }));
+    document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; renderAll(); }));
+
+    document.getElementById("sound-toggle-btn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("sound-state-lbl").textContent = soundEnabled ? "Bật" : "Tắt";
+      if (soundEnabled) playChime("new");
+    });
+
+    /* Staff Login Modal */
+    document.getElementById("open-staff-login-btn").addEventListener("click", () => {
+      document.getElementById("modal-current-staff-info").textContent = `${staffSession.name} (${staffSession.role.toUpperCase()})`;
+      document.getElementById("staff-login-modal").classList.remove("hidden");
+    });
+    document.getElementById("close-staff-modal-btn").onclick = () => document.getElementById("staff-login-modal").classList.add("hidden");
+
+    document.querySelectorAll(".staff-role-choice").forEach(btn => {
+      btn.addEventListener("click", () => {
+        pickedStaffModalRole = btn.dataset.pickStaffRole;
+        const defaultNames = { waiter: "Phục vụ 1", kitchen: "Bếp / Bar", cashier: "Thu Ngân Ca", admin: "Chủ Nhà Hàng" };
+        document.getElementById("staff-name-input").value = defaultNames[pickedStaffModalRole] || "Nhân viên";
+        document.querySelectorAll(".staff-role-choice").forEach(b => {
+          const isSel = b.dataset.pickStaffRole === pickedStaffModalRole;
+          b.className = `staff-role-choice p-2.5 rounded-xl border-2 text-center font-extrabold ${isSel ? "border-emerald-700 bg-emerald-50" : "border-stone-300 bg-white"}`;
+        });
+      });
+    });
+
+    document.getElementById("confirm-staff-pin-btn").addEventListener("click", () => {
+      const pinVal = document.getElementById("staff-pin-input").value.trim();
+      const nameVal = document.getElementById("staff-name-input").value.trim() || "Nhân viên";
+      const expectedPin = rolePins[pickedStaffModalRole] || adminPin;
+      if (pinVal !== expectedPin && pinVal !== adminPin) {
+        const roleLabels = { waiter: "Phục Vụ", kitchen: "Bếp / Bar", cashier: "Thu Ngân", admin: "Chủ Nhà Hàng" };
+        toast(`❌ Sai mã PIN của bộ phận ${roleLabels[pickedStaffModalRole]}!`, "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      staffSession = { name: nameVal, role: pickedStaffModalRole, email: staffSession.email };
+      localStorage.setItem(STAFF_SESSION_KEY, JSON.stringify(staffSession));
+      currentRole = pickedStaffModalRole;
+      document.getElementById("staff-pin-input").value = "";
+      document.getElementById("staff-login-modal").classList.add("hidden");
+      renderAll();
+      toast(`🔐 Đã vào bộ phận ${nameVal}!`);
+    });
+
+    document.getElementById("fb-email-login-btn").addEventListener("click", async () => {
+      if (!fbAuth) {
+        toast("⚠️ Vui lòng kết nối Firebase Config trước khi đăng nhập Email!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      const email = document.getElementById("fb-login-email").value.trim();
+      const pass = document.getElementById("fb-login-pass").value;
+      if (!email || !pass) {
+        toast("⚠️ Nhập đầy đủ Email và Mật khẩu!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      try {
+        const cred = await signInWithEmailAndPassword(fbAuth, email, pass);
+        let autoRole = "waiter";
+        if (email.includes("bep") || email.includes("kitchen")) autoRole = "kitchen";
+        if (email.includes("thungan") || email.includes("admin") || email.includes("info")) autoRole = "admin";
+        staffSession = { name: email.split("@")[0], role: autoRole, email: cred.user.email };
+        currentRole = autoRole === "admin" ? "cashier" : autoRole;
+        document.getElementById("staff-login-modal").classList.add("hidden");
+        renderAll();
+        toast(`🔐 Đã đăng nhập Cloud: ${cred.user.email}`);
+      } catch (e) {
+        toast("❌ Đăng nhập thất bại: " + e.message, "bg-red-800 border-amber-300 text-white");
+      }
+    });
+
+    document.getElementById("fb-email-logout-btn").addEventListener("click", async () => {
+      if (fbAuth) {
+        await signOut(fbAuth).catch(() => {});
+        await signInAnonymously(fbAuth).catch(() => {});
+        toast("Đã đăng xuất tài khoản Email.");
+      }
+    });
+
+    /* Cloud Hub & PIN Modal */
+    function openCloudHubModal() {
+      document.getElementById("cloud-pin-gate").classList.toggle("hidden", hubUnlocked);
+      document.getElementById("cloud-hub-body").classList.toggle("hidden", !hubUnlocked);
+      document.getElementById("pin-cfg-waiter").value = rolePins.waiter || "1111";
+      document.getElementById("pin-cfg-kitchen").value = rolePins.kitchen || "2222";
+      document.getElementById("pin-cfg-cashier").value = rolePins.cashier || "3333";
+      document.getElementById("pin-cfg-admin").value = rolePins.admin || adminPin;
+      try {
+        const savedCfg = JSON.parse(localStorage.getItem(FB_CFG_KEY) || "null");
+        if (savedCfg) {
+          document.getElementById("fb-cfg-apiKey").value = savedCfg.apiKey || "";
+          document.getElementById("fb-cfg-authDomain").value = savedCfg.authDomain || "";
+          document.getElementById("fb-cfg-databaseURL").value = savedCfg.databaseURL || "";
+          document.getElementById("fb-cfg-projectId").value = savedCfg.projectId || "";
+          document.getElementById("fb-cfg-appId").value = savedCfg.appId || "";
+          document.getElementById("fb-cfg-branch").value = savedCfg.branchPath || "restaurants/thien_long_vyssibrod";
+        }
+      } catch (e) {}
+      updateCloudHeaderUI();
+      document.getElementById("cloud-hub-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("open-cloud-hub-btn").addEventListener("click", openCloudHubModal);
+    document.getElementById("cloud-status-pill").addEventListener("click", openCloudHubModal);
+    document.getElementById("close-cloud-hub-btn").onclick = () => document.getElementById("cloud-hub-modal").classList.add("hidden");
+
+    document.getElementById("unlock-cloud-hub-btn").addEventListener("click", () => {
+      const val = document.getElementById("hub-pin-input").value.trim();
+      if (val === adminPin) {
+        hubUnlocked = true;
+        document.getElementById("hub-pin-input").value = "";
+        openCloudHubModal();
+      } else {
+        toast("❌ Sai mã PIN quản trị!", "bg-red-800 border-amber-300 text-white");
+      }
+    });
+
+    document.getElementById("reset-default-pin-btn").addEventListener("click", () => {
+      rolePins = { waiter: "1111", kitchen: "2222", cashier: "3333", admin: "1234" };
+      adminPin = "1234";
+      localStorage.setItem(PIN_KEY, "1234");
+      localStorage.setItem(ROLE_PINS_KEY, JSON.stringify(rolePins));
+      toast("🔓 Đã đặt lại 4 mã PIN mặc định (1111 / 2222 / 3333 / 1234)!");
+    });
+
+    document.getElementById("save-all-role-pins-btn").addEventListener("click", () => {
+      const pw = document.getElementById("pin-cfg-waiter").value.trim();
+      const pk = document.getElementById("pin-cfg-kitchen").value.trim();
+      const pc = document.getElementById("pin-cfg-cashier").value.trim();
+      const pa = document.getElementById("pin-cfg-admin").value.trim();
+      if (![pw, pk, pc, pa].every(x => /^\d{4,6}$/.test(x))) {
+        toast("⚠️ Tất cả 4 mã PIN phải gồm 4 đến 6 chữ số!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      rolePins = { waiter: pw, kitchen: pk, cashier: pc, admin: pa };
+      adminPin = pa;
+      localStorage.setItem(PIN_KEY, pa);
+      localStorage.setItem(ROLE_PINS_KEY, JSON.stringify(rolePins));
+      appState.role_pins = Object.assign({}, rolePins);
+      saveState(true);
+      toast("🔐 Đã lưu và đồng bộ bộ 4 mã PIN cho từng khâu!");
+    });
+
+    document.getElementById("parse-config-btn").addEventListener("click", () => {
+      const raw = document.getElementById("firebase-config-paste").value;
+      const keys = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"];
+      let found = 0;
+      keys.forEach(k => {
+        const m = raw.match(new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`));
+        if (m && m[1]) {
+          document.getElementById("fb-cfg-" + k).value = m[1].trim();
+          found++;
+        }
+      });
+      if (found > 0) toast(`✅ Đã trích xuất ${found} thông số Firebase!`);
+      else toast("⚠️ Không tìm thấy cấu trúc firebaseConfig trong đoạn dán.", "bg-red-800 border-amber-300 text-white");
+    });
+
+    document.getElementById("save-connect-firebase-btn").addEventListener("click", async () => {
+      if (document.getElementById("firebase-config-paste").value.trim() && !document.getElementById("fb-cfg-apiKey").value.trim()) {
+        document.getElementById("parse-config-btn").click();
+      }
+      const cfg = {
+        apiKey: document.getElementById("fb-cfg-apiKey").value.trim(),
+        authDomain: document.getElementById("fb-cfg-authDomain").value.trim(),
+        databaseURL: document.getElementById("fb-cfg-databaseURL").value.trim(),
+        projectId: document.getElementById("fb-cfg-projectId").value.trim(),
+        appId: document.getElementById("fb-cfg-appId").value.trim(),
+        branchPath: document.getElementById("fb-cfg-branch").value.trim() || "restaurants/thien_long_vyssibrod"
+      };
+      const ok = await connectFirebaseFromConfig(cfg);
+      if (ok) document.getElementById("cloud-hub-modal").classList.add("hidden");
+    });
+
+    document.getElementById("disconnect-firebase-btn").addEventListener("click", async () => {
+      if (fbRootRef) off(fbRootRef);
+      if (fbConnectedRef) off(fbConnectedRef);
+      if (fbApp) await deleteApp(fbApp).catch(() => {});
+      fbApp = null; fbAuth = null; fbDb = null; fbRootRef = null;
+      isFirebaseConfigured = false;
+      isFirebaseOnline = false;
+      localStorage.removeItem(FB_CFG_KEY);
+      updateCloudHeaderUI();
+      updateOfflineQueueUI();
+      toast("🟡 Đã ngắt kết nối Cloud — Chuyển sang chế độ Cục bộ.");
+    });
+
+    /* Waiter Events */
+    document.getElementById("waiter-table-grid").addEventListener("click", e => {
+      const btn = e.target.closest("[data-pick-table]");
+      if (btn) { selectedTable = btn.dataset.pickTable; renderWaiter(); }
+    });
+    document.getElementById("waiter-cats").addEventListener("click", e => {
+      const btn = e.target.closest("[data-pick-cat]");
+      if (btn) { selectedCat = btn.dataset.pickCat; renderWaiter(); }
+    });
+    document.getElementById("waiter-search").addEventListener("input", renderWaiter);
+
+    document.getElementById("waiter-menu-grid").addEventListener("click", e => {
+      const vBtn = e.target.closest("[data-var-dish]");
+      if (vBtn) {
+        selectedVariants[vBtn.dataset.varDish] = Number(vBtn.dataset.varIdx);
+        renderWaiter();
+        return;
+      }
+      const addBtn = e.target.closest("[data-add-draft]");
+      if (addBtn) {
+        const dId = addBtn.dataset.addDraft;
+        const vIdx = selectedVariants[dId] || 0;
+        const dish = appState.menu.find(m => m.id === dId);
+        const price = (dish.variants[vIdx] || dish.variants[0]).p;
+        const existing = draftOrder.find(x => x.dishId === dId && x.variantIdx === vIdx);
+        if (existing) existing.qty += 1;
+        else draftOrder.push({ dishId: dId, variantIdx: vIdx, qty: 1, price, note: "" });
+        renderWaiter();
+      }
+    });
+
+    document.getElementById("waiter-draft-list").addEventListener("click", e => {
+      const btn = e.target.closest("[data-draft-delta]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.draftDelta);
+      draftOrder[idx].qty += Number(btn.dataset.val);
+      if (draftOrder[idx].qty <= 0) draftOrder.splice(idx, 1);
+      renderWaiter();
+    });
+    document.getElementById("waiter-draft-list").addEventListener("input", e => {
+      const inp = e.target.closest("[data-draft-note]");
+      if (inp) draftOrder[Number(inp.dataset.draftNote)].note = inp.value;
+    });
+    document.querySelectorAll(".qnote-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const inp = document.getElementById("waiter-order-note");
+        inp.value = inp.value ? `${inp.value}, ${btn.dataset.quickTableNote}` : btn.dataset.quickTableNote;
+      });
+    });
+    document.getElementById("waiter-clear-draft").addEventListener("click", () => {
+      draftOrder = [];
+      document.getElementById("waiter-order-note").value = "";
+      renderWaiter();
+    });
+    document.getElementById("waiter-go-checkout-btn").addEventListener("click", () => {
+      cashierTable = selectedTable;
+      currentRole = "cashier";
+      renderAll();
+    });
+
+    document.getElementById("send-to-kitchen-btn").addEventListener("click", () => {
+      if (draftOrder.length === 0) {
+        toast("⚠️ Chưa có món nào trong phiếu mới!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      const ticket = {
+        id: "ORD-" + appState.nextOrderNum++,
+        tableId: selectedTable,
+        staffName: staffSession.name,
+        createdAt: Date.now(),
+        status: "new",
+        note: document.getElementById("waiter-order-note").value.trim(),
+        items: draftOrder.map(d => ({ ...d, done: false }))
+      };
+      appState.kitchen_tickets.unshift(ticket);
+      cashierTable = selectedTable;
+      draftOrder = [];
+      document.getElementById("waiter-order-note").value = "";
+      saveState(true);
+      playChime("new");
+      toast(`👨‍🍳 Đã gửi đơn ${ticket.id} (${tableName(ticket.tableId)}) vào Bếp!`);
+      renderAll();
+    });
+
+    /* Transfer / Merge Table */
+    document.getElementById("open-transfer-modal-btn").addEventListener("click", () => {
+      const tks = getTableActiveTickets(selectedTable);
+      if (tks.length === 0) {
+        toast("⚠️ Bàn hiện tại đang trống, chưa có đơn để chuyển!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      document.getElementById("transfer-from-lbl").textContent = tableName(selectedTable);
+      const sel = document.getElementById("transfer-to-select");
+      sel.innerHTML = TABLES.filter(tb => tb.id !== selectedTable).map(tb =>
+        `<option value="${tb.id}">${tb.name[lang]} (${getTableActiveTickets(tb.id).length ? "Gộp vào bàn đang ăn" : "Bàn trống"})</option>`
+      ).join("");
+      document.getElementById("transfer-modal").classList.remove("hidden");
+    });
+    document.getElementById("confirm-transfer-btn").addEventListener("click", () => {
+      const targetId = document.getElementById("transfer-to-select").value;
+      appState.kitchen_tickets.forEach(tk => {
+        if (tk.tableId === selectedTable && tk.status !== "paid") tk.tableId = targetId;
+      });
+      toast(`⇄ Đã chuyển toàn bộ đơn từ ${tableName(selectedTable)} sang ${tableName(targetId)}!`);
+      selectedTable = targetId;
+      cashierTable = targetId;
+      saveState(true);
+      document.getElementById("transfer-modal").classList.add("hidden");
+      renderAll();
+    });
+    document.getElementById("close-transfer-btn").onclick = () => document.getElementById("transfer-modal").classList.add("hidden");
+
+    /* Kitchen KDS Events */
+    document.querySelectorAll(".kds-filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => { kdsFilter = btn.dataset.kdsFilter; renderKitchen(); });
+    });
+
+    document.getElementById("kds-tickets-grid").addEventListener("click", e => {
+      const itemRow = e.target.closest("[data-kds-toggle-item]");
+      if (itemRow) {
+        const tk = appState.kitchen_tickets.find(t => t.id === itemRow.dataset.kdsToggleItem);
+        if (tk) {
+          const it = tk.items[Number(itemRow.dataset.itemIdx)];
+          it.done = !it.done;
+          if (tk.status === "new" && it.done) tk.status = "cooking";
+          saveState(true);
+          renderAll();
+        }
+        return;
+      }
+      const btn = e.target.closest("[data-kds-advance]");
+      if (!btn) return;
+      const tk = appState.kitchen_tickets.find(t => t.id === btn.dataset.kdsAdvance);
+      if (!tk) return;
+      if (tk.status === "new") tk.status = "cooking";
+      else if (tk.status === "cooking") {
+        tk.status = "ready";
+        tk.items.forEach(i => i.done = true);
+        playChime("ready");
+        toast(`✅ ${tableName(tk.tableId)} (#${tk.id}) ĐÃ XONG MÓN — Mời phục vụ!`);
+      } else if (tk.status === "ready") {
+        tk.status = "served";
+      }
+      saveState(true);
+      renderAll();
+    });
+
+    /* Out of Stock (86) */
+    document.getElementById("open-86-modal-btn").addEventListener("click", () => {
+      const list = document.getElementById("kds-86-list");
+      list.innerHTML = appState.menu.map(m => {
+        const isOut = appState.sold_out.includes(m.id);
+        return `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <span class="font-bold ${isOut ? "line-through text-red-600" : "text-stone-900"}">${m.vi}</span>
+            <button type="button" data-kds-86-id="${m.id}" class="px-2.5 py-1 rounded-lg font-extrabold ${isOut ? "bg-red-700 text-white" : "bg-stone-200 text-stone-800"}">
+              ${isOut ? "🚫 Hết món (Bấm mở lại)" : "✅ Đang bán"}
+            </button>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("out-of-stock-modal").classList.remove("hidden");
+    });
+    document.getElementById("kds-86-list").addEventListener("click", e => {
+      const btn = e.target.closest("[data-kds-86-id]");
+      if (!btn) return;
+      const id = btn.dataset.kds86Id;
+      if (appState.sold_out.includes(id)) appState.sold_out = appState.sold_out.filter(x => x !== id);
+      else appState.sold_out.push(id);
+      saveState(true);
+      renderAll();
+      document.getElementById("open-86-modal-btn").click();
+    });
+    document.getElementById("close-86-btn").onclick = () => document.getElementById("out-of-stock-modal").classList.add("hidden");
+
+    /* Cashier & Card Terminal Events */
+    document.getElementById("cashier-floor-grid").addEventListener("click", e => {
+      const btn = e.target.closest("[data-cashier-table]");
+      if (!btn) return;
+      cashierTable = btn.dataset.cashierTable;
+      document.getElementById("cash-given-input").value = "";
+      renderCashier();
+    });
+
+    document.getElementById("cashier-add-more-btn").addEventListener("click", () => {
+      selectedTable = cashierTable;
+      currentRole = "waiter";
+      renderAll();
+    });
+
+    document.querySelectorAll(".disc-btn").forEach(btn => {
+      btn.addEventListener("click", () => { cashierDiscount = Number(btn.dataset.disc); renderCashier(); });
+    });
+    document.querySelectorAll(".pay-btn").forEach(btn => {
+      btn.addEventListener("click", () => { cashierPayMethod = btn.dataset.pay; renderCashier(); });
+    });
+    document.querySelectorAll(".term-curr-btn").forEach(btn => {
+      btn.addEventListener("click", () => { terminalCurrency = btn.dataset.termCurr; renderCashier(); });
+    });
+
+    document.getElementById("cash-given-input").addEventListener("input", renderCashier);
+    document.getElementById("quick-cash-chips").addEventListener("click", e => {
+      const btn = e.target.closest("[data-quick-cash]");
+      if (btn) {
+        document.getElementById("cash-given-input").value = btn.dataset.quickCash;
+        renderCashier();
+      }
+    });
+
+    function resetTerminalStages() {
+      ["term-stage-tap", "term-stage-processing", "term-stage-approved", "term-stage-declined"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== "term-stage-tap");
+      });
+    }
+
+    document.getElementById("launch-card-terminal-btn").addEventListener("click", () => {
+      const items = getTableBillItems(cashierTable);
+      if (items.length === 0) {
+        toast("⚠️ Bàn trống, chưa có số tiền để gửi sang máy quẹt thẻ!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
+      const finalCzk = subtotal - Math.round(subtotal * (cashierDiscount / 100));
+      document.getElementById("term-modal-header").textContent = `${appState.settings.readerType} • TID ${appState.settings.tid}`;
+      document.getElementById("term-modal-table").textContent = tableName(cashierTable);
+      document.getElementById("term-modal-amount").textContent = terminalCurrency === "EUR" ? eur(finalCzk) : czk(finalCzk);
+      document.getElementById("term-modal-subamount").textContent = terminalCurrency === "EUR" ? czk(finalCzk) : eur(finalCzk);
+      resetTerminalStages();
+      document.getElementById("card-terminal-modal").classList.remove("hidden");
+    });
+
+    document.querySelectorAll(".sim-tap-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cardLabel = btn.dataset.simCard;
+        document.getElementById("term-stage-tap").classList.add("hidden");
+        document.getElementById("term-stage-processing").classList.remove("hidden");
+        setTimeout(() => {
+          const authCode = "A" + Math.floor(10000 + Math.random() * 89999);
+          document.getElementById("term-stage-processing").classList.add("hidden");
+          document.getElementById("term-stage-approved").classList.remove("hidden");
+          document.getElementById("term-auth-details").innerHTML = `${cardLabel}<br/>TID: ${appState.settings.tid} | AUTH: ${authCode}`;
+          document.getElementById("pos-last-auth").textContent = `Đã duyệt: ${cardLabel} (AUTH: ${authCode})`;
+          setTimeout(() => {
+            document.getElementById("card-terminal-modal").classList.add("hidden");
+            finalizePayment("card_terminal", {
+              cardLabel,
+              authCode,
+              tid: appState.settings.tid,
+              currency: terminalCurrency
+            });
+          }, 1050);
+        }, 1100);
+      });
+    });
+
+    document.getElementById("term-decline-test-btn").addEventListener("click", () => {
+      document.getElementById("term-stage-tap").classList.add("hidden");
+      document.getElementById("term-stage-processing").classList.remove("hidden");
+      setTimeout(() => {
+        document.getElementById("term-stage-processing").classList.add("hidden");
+        document.getElementById("term-stage-declined").classList.remove("hidden");
+      }, 900);
+    });
+    document.getElementById("term-retry-btn").addEventListener("click", resetTerminalStages);
+    document.getElementById("close-terminal-modal-btn").onclick = () => document.getElementById("card-terminal-modal").classList.add("hidden");
+
+    document.getElementById("complete-checkout-btn").addEventListener("click", () => {
+      if (cashierPayMethod === "card_terminal") {
+        document.getElementById("launch-card-terminal-btn").click();
+        return;
+      }
+      finalizePayment(cashierPayMethod, null);
+    });
+
+    document.getElementById("preview-receipt-btn").addEventListener("click", () => {
+      const items = getTableBillItems(cashierTable);
+      if (items.length === 0) {
+        toast("⚠️ Bàn trống, chưa có món để xem hóa đơn!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
+      const totalCzk = subtotal - Math.round(subtotal * (cashierDiscount / 100));
+      document.getElementById("receipt-print-area").innerHTML = buildThermalReceiptHtml({
+        receiptNo: "TẠM TÍNH / PROFORMA",
+        tableId: cashierTable,
+        staffName: staffSession.name,
+        paidAt: Date.now(),
+        subtotal,
+        discountPct: cashierDiscount,
+        totalCzk,
+        items: items.map(i => ({ dishId: i.dish.id, variantIdx: Math.max(0, i.dish.variants.indexOf(i.variant)), qty: i.qty, price: i.price }))
+      });
+      document.getElementById("receipt-modal").classList.remove("hidden");
+    });
+
+    /* Hardware & EET Config Modal */
+    document.getElementById("open-terminal-config-btn").addEventListener("click", () => {
+      document.getElementById("cfg-reader-type").value = appState.settings.readerType;
+      document.getElementById("cfg-tid").value = appState.settings.tid;
+      document.getElementById("cfg-eur-rate").value = appState.settings.eurRate;
+      document.getElementById("cfg-iban").value = appState.settings.iban;
+      document.getElementById("cfg-eet-dic").value = appState.settings.eetDic || "CZ26365260";
+      document.getElementById("cfg-eet-shop").value = appState.settings.eetShop || "11";
+      document.getElementById("cfg-eet-pos").value = appState.settings.eetPos || "POS-TL62-01";
+      document.getElementById("cfg-eet-mode").value = appState.settings.eetMode || "playground";
+      document.getElementById("cfg-eet-cert-name").textContent = appState.settings.eetCertName ? ("Đã nạp: " + appState.settings.eetCertName) : "Chưa chọn tệp chứng chỉ";
+      document.getElementById("terminal-config-modal").classList.remove("hidden");
+    });
+    document.getElementById("cfg-eet-cert").addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        appState.settings.eetCertName = e.target.files[0].name;
+        document.getElementById("cfg-eet-cert-name").textContent = "Đã nạp: " + appState.settings.eetCertName;
+      }
+    });
+    document.getElementById("save-term-cfg-btn").addEventListener("click", () => {
+      appState.settings.readerType = document.getElementById("cfg-reader-type").value;
+      appState.settings.tid = document.getElementById("cfg-tid").value.trim() || "TL620088";
+      appState.settings.eurRate = Number(document.getElementById("cfg-eur-rate").value) || 24;
+      appState.settings.iban = document.getElementById("cfg-iban").value.trim() || "CZ6508000000001234567899";
+      appState.settings.eetDic = document.getElementById("cfg-eet-dic").value.trim() || "CZ26365260";
+      appState.settings.eetShop = document.getElementById("cfg-eet-shop").value.trim() || "11";
+      appState.settings.eetPos = document.getElementById("cfg-eet-pos").value.trim() || "POS-TL62-01";
+      appState.settings.eetMode = document.getElementById("cfg-eet-mode").value;
+      saveState(true);
+      document.getElementById("terminal-config-modal").classList.add("hidden");
+      renderAll();
+      toast("💾 Đã lưu cấu hình POS, tỷ giá & EET 2.0!");
+    });
+    document.getElementById("close-term-cfg-btn").onclick = () => document.getElementById("terminal-config-modal").classList.add("hidden");
+
+    /* Split Bill */
+    function updateSplitCalc() {
+      const items = getTableBillItems(cashierTable);
+      const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
+      const finalCzk = subtotal - Math.round(subtotal * (cashierDiscount / 100));
+      const ways = Math.max(2, Number(document.getElementById("split-ways-input").value) || 2);
+      const eachCzk = Math.ceil(finalCzk / ways);
+      document.getElementById("split-per-person-val").textContent = `${czk(eachCzk)} / ${eur(eachCzk)}`;
+    }
+    document.getElementById("open-split-bill-btn").addEventListener("click", () => {
+      document.getElementById("split-table-name").textContent = tableName(cashierTable);
+      updateSplitCalc();
+      document.getElementById("split-bill-modal").classList.remove("hidden");
+    });
+    document.getElementById("split-ways-input").addEventListener("input", updateSplitCalc);
+    document.getElementById("close-split-btn").onclick = () => document.getElementById("split-bill-modal").classList.add("hidden");
+    document.getElementById("close-split-btn-2").onclick = () => document.getElementById("split-bill-modal").classList.add("hidden");
+
+    /* Admin Events */
+    document.getElementById("admin-menu-filter").addEventListener("input", renderAdmin);
+    document.getElementById("admin-menu-list").addEventListener("click", e => {
+      const btn = e.target.closest("[data-toggle-86]");
+      if (!btn) return;
+      const id = btn.dataset.toggle86;
+      if (appState.sold_out.includes(id)) appState.sold_out = appState.sold_out.filter(x => x !== id);
+      else appState.sold_out.push(id);
+      saveState(true);
+      renderAll();
+    });
+    document.getElementById("admin-menu-list").addEventListener("change", e => {
+      const inp = e.target.closest("[data-edit-price]");
+      if (!inp) return;
+      const dish = appState.menu.find(m => m.id === inp.dataset.editPrice);
+      const newP = Number(inp.value);
+      if (dish && newP > 0) {
+        dish.variants[0].p = newP;
+        saveState(true);
+        renderAll();
+        toast(`💰 Đã cập nhật giá ${dish.vi}: ${czk(newP)}`);
+      }
+    });
+    document.getElementById("admin-receipts-list").addEventListener("click", e => {
+      const btn = e.target.closest("[data-reprint-receipt]");
+      if (!btn) return;
+      const r = appState.receipts.find(x => x.receiptNo === btn.dataset.reprintReceipt);
+      if (r) {
+        document.getElementById("receipt-print-area").innerHTML = buildThermalReceiptHtml(r);
+        document.getElementById("receipt-modal").classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("print-zreport-btn").addEventListener("click", () => {
+      const allPaid = appState.receipts;
+      const totalRev = allPaid.reduce((s, r) => s + r.totalCzk, 0);
+      const cardRev = allPaid.filter(r => r.payMethod === "card_terminal").reduce((s, r) => s + r.totalCzk, 0);
+      const cashCzk = allPaid.filter(r => r.payMethod === "cash_czk").reduce((s, r) => s + r.totalCzk, 0);
+      const cashEur = allPaid.filter(r => r.payMethod === "cash_eur").reduce((s, r) => s + r.totalCzk, 0);
+      const qrRev = allPaid.filter(r => r.payMethod === "qr_platba").reduce((s, r) => s + r.totalCzk, 0);
+
+      document.getElementById("receipt-print-area").innerHTML = `
+        <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+          <div style="font-weight:900; font-size:14px;">DENNÍ UZÁVĚRKA (Z-REPORT)</div>
+          <div>THIÊN LONG Restaurant &amp; Bar</div>
+          <div>TRAN MANH CUONG | IČO: 26365260</div>
+          <div>Náměstí 62, 382 73 Vyšší Brod</div>
+          <div>${new Date().toLocaleString("cs-CZ")}</div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between;"><span>Počet účtenek / Số đơn:</span><strong>${allPaid.length}</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span>Karta POS / Quẹt thẻ:</span><strong>${cardRev} Kč</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span>Hotovost CZK / Tiền Kč:</span><strong>${cashCzk} Kč</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span>Hotovost EUR / Tiền EUR:</span><strong>${eur(cashEur)}</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span>QR Platba CZ:</span><strong>${qrRev} Kč</strong></div>
+          <div style="display:flex; justify-content:space-between; font-weight:900; font-size:13px; border-top:1px solid #000; margin-top:6px; padding-top:6px;">
+            <span>CELKEM / TỔNG CA:</span>
+            <span>${totalRev} Kč (${eur(totalRev)})</span>
+          </div>
+        </div>
+      `;
+      document.getElementById("receipt-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("export-csv-btn").addEventListener("click", () => {
+      const headers = ["ReceiptNo", "Table", "Staff", "DateTime", "Method", "Subtotal_CZK", "Discount_Pct", "Total_CZK", "Total_EUR"];
+      const lines = appState.receipts.map(r => [
+        r.receiptNo,
+        r.tableId,
+        `"${(r.staffName || "").replace(/"/g, '""')}"`,
+        new Date(r.paidAt).toISOString(),
+        r.payMethod,
+        r.subtotal,
+        r.discountPct,
+        r.totalCzk,
+        (r.totalCzk / rate()).toFixed(2)
+      ].join(","));
+      const csv = "\uFEFF" + [headers.join(","), ...lines].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `THIEN_LONG_ZReport_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("📥 Đã xuất file báo cáo doanh thu CSV!");
+    });
+
+    document.getElementById("reset-demo-btn").addEventListener("click", () => {
+      appState = createInitialState();
+      saveState(true);
+      renderAll();
+      toast("🔄 Đã nạp lại dữ liệu mẫu ban đầu!");
+    });
+
+    document.getElementById("close-receipt-btn").onclick = () => document.getElementById("receipt-modal").classList.add("hidden");
+    document.getElementById("close-receipt-btn-2").onclick = () => document.getElementById("receipt-modal").classList.add("hidden");
+
+    setInterval(() => {
+      if (currentRole === "kitchen") renderKitchen();
+    }, 30000);
+
+    /* Dish & Table CRUD Events in Admin Tab */
+    function resetDishForm() {
+      document.getElementById("edit-dish-id").value = "";
+      document.getElementById("dish-form-title").textContent = "➕ Thêm Món Ăn / Đồ Uống Mới (3 Thứ Tiếng)";
+      document.getElementById("cancel-edit-dish-btn").classList.add("hidden");
+      document.getElementById("dish-vi-input").value = "";
+      document.getElementById("dish-cz-input").value = "";
+      document.getElementById("dish-de-input").value = "";
+      document.getElementById("dish-price-input").value = "";
+      document.getElementById("dish-variant-lbl-input").value = "";
+      document.getElementById("dish-al-input").value = "";
+      document.getElementById("dish-extra-variants-input").value = "";
+    }
+    document.getElementById("cancel-edit-dish-btn").addEventListener("click", resetDishForm);
+
+    document.getElementById("save-new-dish-btn").addEventListener("click", () => {
+      const vi = document.getElementById("dish-vi-input").value.trim();
+      const cz = document.getElementById("dish-cz-input").value.trim() || vi;
+      const de = document.getElementById("dish-de-input").value.trim() || cz;
+      const cat = document.getElementById("dish-cat-select").value;
+      const baseP = Number(document.getElementById("dish-price-input").value);
+      const vLbl = document.getElementById("dish-variant-lbl-input").value.trim() || (cat === "drinks" ? "1 ly / chai" : "1 phần");
+      const al = document.getElementById("dish-al-input").value.trim() || "—";
+      const extraRaw = document.getElementById("dish-extra-variants-input").value.trim();
+
+      if (!vi || !baseP || baseP <= 0) {
+        toast("⚠️ Vui lòng nhập Tên món (Tiếng Việt) và Giá bán hợp lệ!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+
+      let variants = [{ l: vLbl, p: baseP }];
+      if (extraRaw) {
+        const parsed = extraRaw.split(",").map(part => {
+          const [lbl, pr] = part.split(":");
+          const pNum = Number((pr || "").trim());
+          return (lbl && lbl.trim() && pNum > 0) ? { l: lbl.trim(), p: pNum } : null;
+        }).filter(Boolean);
+        if (parsed.length > 0) variants = parsed;
+      }
+
+      const editId = document.getElementById("edit-dish-id").value;
+      if (editId) {
+        const idx = appState.menu.findIndex(m => m.id === editId);
+        if (idx !== -1) {
+          appState.menu[idx] = { id: editId, cat, al, vi, cz, de, variants };
+          toast(`✅ Đã cập nhật món: ${vi}`);
+        }
+      } else {
+        const newId = "custom_" + Date.now().toString(36);
+        appState.menu.unshift({ id: newId, cat, al, vi, cz, de, variants });
+        toast(`🍽️ Đã thêm món mới: ${vi}`);
+      }
+      resetDishForm();
+      saveState(true);
+      renderAll();
+    });
+
+    document.getElementById("admin-menu-list").addEventListener("click", e => {
+      const editBtn = e.target.closest("[data-edit-dish-btn]");
+      if (editBtn) {
+        const m = appState.menu.find(x => x.id === editBtn.dataset.editDishBtn);
+        if (!m) return;
+        document.getElementById("edit-dish-id").value = m.id;
+        document.getElementById("dish-form-title").textContent = "✏️ Đang Sửa Món: " + m.vi;
+        document.getElementById("cancel-edit-dish-btn").classList.remove("hidden");
+        document.getElementById("dish-vi-input").value = m.vi || "";
+        document.getElementById("dish-cz-input").value = m.cz || "";
+        document.getElementById("dish-de-input").value = m.de || "";
+        document.getElementById("dish-cat-select").value = m.cat || "mains";
+        document.getElementById("dish-price-input").value = m.variants[0]?.p || 0;
+        document.getElementById("dish-variant-lbl-input").value = m.variants[0]?.l || "";
+        document.getElementById("dish-al-input").value = m.al || "";
+        document.getElementById("dish-extra-variants-input").value = m.variants.length > 1
+          ? m.variants.map(v => `${v.l}:${v.p}`).join(", ")
+          : "";
+        document.getElementById("view-admin").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      const delBtn = e.target.closest("[data-del-dish-btn]");
+      if (delBtn) {
+        const id = delBtn.dataset.delDishBtn;
+        const m = appState.menu.find(x => x.id === id);
+        if (m && confirm(`Xóa món "${m.vi}" khỏi thực đơn?`)) {
+          appState.menu = appState.menu.filter(x => x.id !== id);
+          appState.sold_out = appState.sold_out.filter(x => x !== id);
+          saveState(true);
+          renderAll();
+          toast(`🗑️ Đã xóa món ${m.vi}`);
+        }
+      }
+    });
+
+    document.getElementById("add-new-table-btn").addEventListener("click", () => {
+      const vi = document.getElementById("new-table-vi").value.trim();
+      const zone = document.getElementById("new-table-zone").value;
+      const cz = document.getElementById("new-table-cz").value.trim() || vi;
+      const de = document.getElementById("new-table-de").value.trim() || vi;
+      if (!vi) {
+        toast("⚠️ Vui lòng nhập tên bàn mới!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      const newTbl = {
+        id: "T_" + Date.now().toString(36).toUpperCase(),
+        name: { vi, cz, de },
+        zone
+      };
+      TABLES.push(newTbl);
+      appState.custom_tables = TABLES;
+      document.getElementById("new-table-vi").value = "";
+      document.getElementById("new-table-cz").value = "";
+      document.getElementById("new-table-de").value = "";
+      saveState(true);
+      renderAll();
+      toast(`🪑 Đã thêm ${vi} (${zone})!`);
+    });
+
+    document.getElementById("admin-tables-list").addEventListener("click", e => {
+      const delBtn = e.target.closest("[data-del-table]");
+      if (!delBtn) return;
+      const tId = delBtn.dataset.delTable;
+      if (TABLES.length <= 1) {
+        toast("⚠️ Cần giữ lại ít nhất 1 bàn!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      if (getTableActiveTickets(tId).length > 0) {
+        toast("⚠️ Bàn đang có khách ăn, hãy thanh toán trước khi xóa!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      TABLES = TABLES.filter(t => t.id !== tId);
+      appState.custom_tables = TABLES;
+      if (selectedTable === tId) selectedTable = TABLES[0].id;
+      if (cashierTable === tId) cashierTable = TABLES[0].id;
+      saveState(true);
+      renderAll();
+      toast("🗑️ Đã xóa bàn!");
+    });
+
+    /* PWA Dynamic Web App Manifest & Install Prompt */
+    let deferredInstallPrompt = null;
+    try {
+      const svgIcon = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0A291D"/><rect x="28" y="28" width="456" height="456" rx="90" fill="none" stroke="#DFB758" stroke-width="18"/><text x="256" y="295" font-size="230" text-anchor="middle">🐉</text><text x="256" y="420" font-size="52" font-family="Arial,sans-serif" font-weight="bold" fill="#DFB758" text-anchor="middle">THIÊN LONG</text></svg>`);
+      const manifestObj = {
+        name: "THIÊN LONG POS — Vyšší Brod",
+        short_name: "THIÊN LONG POS",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0A291D",
+        theme_color: "#0A291D",
+        orientation: "any",
+        icons: [{ src: `data:image/svg+xml,${svgIcon}`, sizes: "512x512", type: "image/svg+xml" }]
+      };
+      const mBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      document.getElementById("pwa-manifest-link").href = URL.createObjectURL(mBlob);
+    } catch (e) {}
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("pwa-native-install-box").classList.remove("hidden");
+    });
+
+    document.getElementById("open-install-app-btn").addEventListener("click", () => {
+      document.getElementById("install-app-modal").classList.remove("hidden");
+    });
+    document.getElementById("close-install-app-btn").onclick = () => document.getElementById("install-app-modal").classList.add("hidden");
+
+    document.getElementById("trigger-pwa-prompt-btn").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("pwa-native-install-box").classList.add("hidden");
+    });
+
+    /* Auto-connect saved Firebase Config if present */
+    try {
+      const savedFbCfg = JSON.parse(localStorage.getItem(FB_CFG_KEY) || "null");
+      if (savedFbCfg && savedFbCfg.apiKey && savedFbCfg.databaseURL) {
+        connectFirebaseFromConfig(savedFbCfg);
+      }
+    } catch (e) {}
+
+    renderAll();
+  </script>
+</body>
+</html>
