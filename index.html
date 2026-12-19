@@ -347,7 +347,7 @@
           <!-- 4 Payment Methods -->
           <div>
             <div class="text-xs font-extrabold text-stone-700 mb-1.5" data-i18n="pay_method">Chọn phương thức thanh toán:</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
               <button type="button" data-pay="card_terminal" class="pay-btn py-2.5 px-2 rounded-xl border text-xs font-extrabold flex flex-col items-center gap-0.5">
                 <span>💳</span><span>Quẹt Thẻ POS</span>
               </button>
@@ -359,6 +359,9 @@
               </button>
               <button type="button" data-pay="qr_platba" class="pay-btn py-2.5 px-2 rounded-xl border text-xs font-extrabold flex flex-col items-center gap-0.5">
                 <span>📱</span><span>QR Platba CZ</span>
+              </button>
+              <button type="button" data-pay="mixed" class="pay-btn py-2.5 px-2 rounded-xl border text-xs font-extrabold flex flex-col items-center gap-0.5 col-span-2 sm:col-span-1">
+                <span>🔀</span><span>Kết Hợp (Gộp)</span>
               </button>
             </div>
           </div>
@@ -421,7 +424,51 @@
             </div>
           </div>
 
-          <!-- Action Buttons -->
+          <!-- PANEL D: MIXED / COMBINED PAYMENT (EUR + CZK + CARD + QR) -->
+          <div id="panel-mixed-pay" class="hidden bg-indigo-50 border-2 border-indigo-300 rounded-xl p-3 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="font-extrabold text-indigo-950">🔀 Thanh Toán Kết Hợp (EUR + CZK + Thẻ PAX + QR)</span>
+              <button type="button" id="mix-clear-btn" class="text-[11px] text-red-700 font-bold underline">Xóa số</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-white p-2 rounded-lg border border-indigo-200">
+                <div class="flex justify-between items-center mb-1">
+                  <label for="mix-eur-input" class="font-bold text-stone-700">💶 Tiền mặt EUR (€)</label>
+                  <button type="button" data-mix-fill="eur" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 font-extrabold">Điền thiếu</button>
+                </div>
+                <input id="mix-eur-input" type="number" min="0" step="0.5" class="w-full px-2 py-1.5 rounded border border-stone-300 font-mono font-extrabold text-right" placeholder="0" />
+                <div id="mix-eur-czk-hint" class="text-[10px] text-emerald-700 font-bold text-right mt-0.5">= 0 Kč</div>
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-indigo-200">
+                <div class="flex justify-between items-center mb-1">
+                  <label for="mix-czk-input" class="font-bold text-stone-700">💵 Tiền mặt CZK</label>
+                  <button type="button" data-mix-fill="czk" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 font-extrabold">Điền thiếu</button>
+                </div>
+                <input id="mix-czk-input" type="number" min="0" step="1" class="w-full px-2 py-1.5 rounded border border-stone-300 font-mono font-extrabold text-right" placeholder="0" />
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-indigo-200">
+                <div class="flex justify-between items-center mb-1">
+                  <label for="mix-card-input" class="font-bold text-stone-700">💳 Thẻ PAX (Kč)</label>
+                  <button type="button" data-mix-fill="card" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 font-extrabold">Điền thiếu</button>
+                </div>
+                <input id="mix-card-input" type="number" min="0" step="1" class="w-full px-2 py-1.5 rounded border border-stone-300 font-mono font-extrabold text-right" placeholder="0" />
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-indigo-200">
+                <div class="flex justify-between items-center mb-1">
+                  <label for="mix-qr-input" class="font-bold text-stone-700">📱 QR Platba (Kč)</label>
+                  <button type="button" data-mix-fill="qr" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 font-extrabold">Điền thiếu</button>
+                </div>
+                <input id="mix-qr-input" type="number" min="0" step="1" class="w-full px-2 py-1.5 rounded border border-stone-300 font-mono font-extrabold text-right" placeholder="0" />
+              </div>
+            </div>
+            <input id="mix-card-auth" type="text" maxlength="16" placeholder="Mã chuẩn chi PAX (tùy chọn nếu có quẹt thẻ)" class="w-full px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white font-mono text-[11px]" />
+            <div class="p-2.5 rounded-lg bg-white border border-indigo-300 flex flex-wrap items-center justify-between gap-2 font-extrabold">
+              <div>Đã nhập: <span id="mix-entered-val" class="text-[#0A291D]">0 Kč</span></div>
+              <div id="mix-status-val" class="text-red-700">Còn thiếu: 0 Kč</div>
+            </div>
+          </div>
+
+                    <!-- Action Buttons -->
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button type="button" id="preview-receipt-btn" class="py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-extrabold text-xs sm:text-sm">
               🖨️ Xem / In Bill 80mm
@@ -451,6 +498,9 @@
         </button>
         <button type="button" id="export-csv-btn" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white font-extrabold text-xs border border-emerald-400">
           📥 Xuất Excel / CSV
+        </button>
+        <button type="button" id="sync-full-menu-btn" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-extrabold text-xs">
+          🍜 Nạp Đủ Thực Đơn Chuẩn
         </button>
         <button type="button" id="reset-demo-btn" class="px-3 py-2 rounded-xl bg-red-800 text-white font-bold text-xs">
           🔄 Reset Dữ Liệu Mẫu
@@ -495,6 +545,8 @@
               <option value="sides">🍚 Đồ Ăn Kèm</option>
               <option value="desserts">🍰 Tráng Miệng</option>
               <option value="drinks">🍺 Đồ Uống &amp; Bar</option>
+              <option value="vn_nhau">🇻🇳 Món Nhậu Việt</option>
+              <option value="hotpot">🍲 Đồ Lẩu Việt</option>
             </select>
           </div>
           <div>
@@ -741,27 +793,107 @@
   <!-- MODAL 3: SPLIT BILL (CHIA HÓA ĐƠN)                        -->
   <!-- ========================================================= -->
   <div id="split-bill-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-[#DFB758]">
-      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border-2 border-[#DFB758] max-h-[92vh] flex flex-col">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between shrink-0">
         <span class="font-extrabold text-sm">✂️ Chia Hóa Đơn (Split Bill) — <span id="split-table-name">Bàn 1</span></span>
         <button type="button" id="close-split-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
       </div>
-      <div class="p-4 space-y-3 text-xs">
-        <div class="bg-amber-50 p-3 rounded-xl border border-amber-300 flex items-center justify-between">
+
+      <!-- Mode Tabs -->
+      <div class="px-4 pt-3 pb-2 bg-stone-100 border-b border-stone-200 flex gap-2 text-xs font-extrabold shrink-0">
+        <button type="button" data-split-tab="items" class="split-tab-btn flex-1 py-2 rounded-xl bg-[#134632] text-[#DFB758] shadow">
+          🍽️ Tách Từng Món (Thu Riêng)
+        </button>
+        <button type="button" data-split-tab="even" class="split-tab-btn flex-1 py-2 rounded-xl bg-white text-stone-700 border border-stone-300">
+          👥 Chia Đều Theo Người
+        </button>
+      </div>
+
+      <div class="p-4 space-y-3 text-xs overflow-y-auto flex-1">
+        <!-- TAB A: SPLIT BY ITEM -->
+        <div id="split-panel-items" class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-stone-700">Chọn món và số lượng khách muốn trả riêng:</span>
+            <div class="flex gap-1.5">
+              <button type="button" id="split-select-all-btn" class="px-2 py-1 rounded bg-amber-100 text-amber-950 font-bold border border-amber-300">Chọn hết</button>
+              <button type="button" id="split-clear-all-btn" class="px-2 py-1 rounded bg-stone-200 text-stone-800 font-bold">Bỏ chọn</button>
+            </div>
+          </div>
+
+          <div id="split-items-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+
+          <div class="bg-amber-50 p-3 rounded-xl border border-amber-300 space-y-1">
+            <div class="flex justify-between text-stone-600">
+              <span>Tạm tính phần tách:</span>
+              <span id="split-sub-val" class="font-bold">0 Kč</span>
+            </div>
+            <div class="flex justify-between text-emerald-700 font-bold">
+              <span>Giảm giá (<span id="split-disc-pct">0</span>%):</span>
+              <span id="split-disc-val">-0 Kč</span>
+            </div>
+            <div class="flex justify-between items-center font-extrabold text-sm pt-1 border-t border-amber-200">
+              <span>CẦN THU PHẦN NÀY:</span>
+              <span id="split-total-val" class="text-base text-[#B42318]">0 Kč (0,00 €)</span>
+            </div>
+          </div>
+
           <div>
-            <div class="font-bold text-amber-950">Chia đều hóa đơn theo số người:</div>
-            <div class="text-[11px] text-stone-600">Tính nhanh mỗi người trả bao nhiêu Kč / €</div>
+            <div class="font-extrabold text-stone-700 mb-1">Phương thức thu cho phần tách:</div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1">
+              <button type="button" data-split-pay="card_terminal" class="split-pay-btn py-1.5 px-1 rounded-lg border font-extrabold bg-[#134632] text-[#DFB758] border-[#0A291D]">💳 Thẻ PAX</button>
+              <button type="button" data-split-pay="cash_czk" class="split-pay-btn py-1.5 px-1 rounded-lg border font-extrabold bg-white text-stone-700 border-stone-300">💵 Kč</button>
+              <button type="button" data-split-pay="cash_eur" class="split-pay-btn py-1.5 px-1 rounded-lg border font-extrabold bg-white text-stone-700 border-stone-300">💶 EUR</button>
+              <button type="button" data-split-pay="qr_platba" class="split-pay-btn py-1.5 px-1 rounded-lg border font-extrabold bg-white text-stone-700 border-stone-300">📱 QR</button>
+              <button type="button" data-split-pay="mixed" class="split-pay-btn py-1.5 px-1 rounded-lg border font-extrabold bg-white text-stone-700 border-stone-300 col-span-2 sm:col-span-1">🔀 Gộp</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <input id="split-ways-input" type="number" min="2" max="20" value="2" class="w-16 px-2 py-1.5 rounded-lg border border-amber-400 font-extrabold text-center bg-white" />
-            <span class="font-bold">người</span>
+
+          <div id="split-mixed-box" class="hidden p-2.5 rounded-xl bg-indigo-50 border border-indigo-300 space-y-2">
+            <div class="grid grid-cols-2 gap-1.5">
+              <div>
+                <label class="font-bold text-stone-700 block mb-0.5">💶 EUR (€)</label>
+                <input id="split-mix-eur" type="number" min="0" step="0.5" placeholder="0" class="w-full px-2 py-1 rounded border border-stone-300 font-mono font-bold text-right bg-white" />
+              </div>
+              <div>
+                <label class="font-bold text-stone-700 block mb-0.5">💵 CZK (Kč)</label>
+                <input id="split-mix-czk" type="number" min="0" step="1" placeholder="0" class="w-full px-2 py-1 rounded border border-stone-300 font-mono font-bold text-right bg-white" />
+              </div>
+              <div>
+                <label class="font-bold text-stone-700 block mb-0.5">💳 Thẻ PAX (Kč)</label>
+                <input id="split-mix-card" type="number" min="0" step="1" placeholder="0" class="w-full px-2 py-1 rounded border border-stone-300 font-mono font-bold text-right bg-white" />
+              </div>
+              <div>
+                <label class="font-bold text-stone-700 block mb-0.5">📱 QR (Kč)</label>
+                <input id="split-mix-qr" type="number" min="0" step="1" placeholder="0" class="w-full px-2 py-1 rounded border border-stone-300 font-mono font-bold text-right bg-white" />
+              </div>
+            </div>
+            <div id="split-mix-status" class="font-extrabold text-right text-red-700">Còn thiếu: 0 Kč</div>
+          </div>
+
+          <button type="button" id="split-pay-selected-btn" class="w-full py-3 rounded-xl bg-[#B42318] hover:bg-[#8C1910] text-white font-extrabold text-sm shadow">
+            ✅ Thanh Toán &amp; In Bill Phần Đã Chọn
+          </button>
+        </div>
+
+        <!-- TAB B: SPLIT EVENLY -->
+        <div id="split-panel-even" class="hidden space-y-3">
+          <div class="bg-amber-50 p-3 rounded-xl border border-amber-300 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-amber-950">Chia đều hóa đơn theo số người:</div>
+              <div class="text-[11px] text-stone-600">Tính nhanh mỗi người trả bao nhiêu Kč / €</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="split-ways-input" type="number" min="2" max="20" value="2" class="w-16 px-2 py-1.5 rounded-lg border border-amber-400 font-extrabold text-center bg-white" />
+              <span class="font-bold">người</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center font-extrabold">
+            <span class="text-emerald-950">Mỗi người thanh toán:</span>
+            <span id="split-per-person-val" class="text-base text-[#B42318]">0 Kč / 0,00 €</span>
           </div>
         </div>
-        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center font-extrabold">
-          <span class="text-emerald-950">Mỗi người thanh toán:</span>
-          <span id="split-per-person-val" class="text-base text-[#B42318]">0 Kč / 0,00 €</span>
-        </div>
-        <button type="button" id="close-split-btn-2" class="w-full py-2.5 rounded-xl bg-[#134632] text-amber-100 font-extrabold text-sm">
+
+        <button type="button" id="close-split-btn-2" class="w-full py-2 rounded-xl bg-stone-200 text-stone-800 font-bold text-xs">
           Đóng
         </button>
       </div>
@@ -1170,43 +1302,82 @@
       { id: "mains", vi: "🍛 Món Chính", cz: "🍛 Hlavní jídla", de: "🍛 Hauptgerichte" },
       { id: "sides", vi: "🍚 Đồ Ăn Kèm", cz: "🍚 Přílohy", de: "🍚 Beilagen" },
       { id: "desserts", vi: "🍰 Tráng Miệng", cz: "🍰 Dezerty", de: "🍰 Desserts" },
-      { id: "drinks", vi: "🍺 Đồ Uống & Bar", cz: "🍺 Nápoje & Bar", de: "🍺 Getränke" }
+      { id: "drinks", vi: "🍺 Đồ Uống & Bar", cz: "🍺 Nápoje & Bar", de: "🍺 Getränke" },
+      { id: "vn_nhau", vi: "🇻🇳 Món Nhậu Việt", cz: "🇻🇳 Vietnamské speciality", de: "🇻🇳 Vietn. Spezialitäten" },
+      { id: "hotpot", vi: "🍲 Đồ Lẩu Việt", cz: "🍲 Hotpot / Lẩu", de: "🍲 Hotpot / Lẩu" }
     ];
 
     const DEFAULT_MENU = [
+      /* 🔥 CHẢO GANG NÓNG */
       { id: "mn10", cat: "hot_skillet", al: "1, 6, 11", vi: "🔥 Chảo Gang Nóng Teriyaki", cz: "Teriyaki v horké litinové pánvi", de: "Teriyaki in heißer Gusseisenpfanne", variants: [{ l: "Vịt / Kachna", p: 349 }, { l: "Tôm / Krevety", p: 289 }, { l: "Bò / Hovězí", p: 279 }, { l: "Gà / Kuřecí", p: 269 }, { l: "Tofu", p: 249 }] },
+
+      /* 🐉 MÓN ĐẶC TRƯNG & COMBO */
       { id: "sl2", cat: "specials", al: "4, 6, 9", vi: "Phở Truyền Thống (24h)", cz: "Tradiční Phở", de: "Traditionelle Phở Suppe", variants: [{ l: "Bò / Hovězí", p: 200 }, { l: "Gà / Kuřecí", p: 200 }] },
       { id: "sl1", cat: "specials", al: "4, 5, 6", vi: "Bún Bò Nam Bộ", cz: "Bún Bò Nam Bộ", de: "Bún Bò Nam Bộ", variants: [{ l: "1 phần", p: 200 }] },
       { id: "sl3", cat: "specials", al: "4, 6, 11", vi: "Bún Chả Hà Nội", cz: "Bún Chả", de: "Bún Chả Hanoi", variants: [{ l: "1 phần", p: 200 }] },
       { id: "sl4", cat: "specials", al: "4, 6, 11", vi: "Bún Chả Lá Lốt", cz: "Bún Chả Lá Lốt", de: "Bún Chả Lá Lốt", variants: [{ l: "1 phần", p: 200 }] },
+      { id: "sl5", cat: "specials", al: "1, 3, 4, 6", vi: "Bún Nem Rán", cz: "Bún Nem", de: "Bún Nem", variants: [{ l: "1 phần", p: 200 }] },
       { id: "sl6", cat: "specials", al: "4, 6, 11", vi: "Bún Ngan Nướng", cz: "Bún Ngan Nướng (Gril. kachna)", de: "Bún Ngan Nướng (Gegrillte Ente)", variants: [{ l: "1 phần", p: 200 }] },
       { id: "sl7", cat: "specials", al: "1, 3, 6", vi: "Cơm Gà Chiên Xù VN", cz: "Kuřecí řízek s rýží", de: "Knuspriges Hähnchen mit Reis", variants: [{ l: "1 phần", p: 189 }] },
-      { id: "c2", cat: "specials", al: "4, 6, 9", vi: "Combo Phở Bò + Coca 0,33l", cz: "Combo Phở Bò + Coca-Cola", de: "Combo Phở Bò + Coca-Cola", variants: [{ l: "Combo", p: 239 }] },
-      { id: "c3", cat: "specials", al: "4, 6, 11", vi: "Combo Bún Chả + Coca 0,33l", cz: "Combo Bún Chả + Coca-Cola", de: "Combo Bún Chả + Coca-Cola", variants: [{ l: "Combo", p: 239 }] },
-      { id: "c4", cat: "specials", al: "4, 6, 11", vi: "Combo Bún Ngan Nướng + Coca 0,33l", cz: "Combo Bún Ngan Nướng + Coca-Cola", de: "Combo Bún Ngan Nướng + Coca-Cola", variants: [{ l: "Combo", p: 249 }] },
+      { id: "sl8", cat: "specials", al: "1, 3, 4, 6, 11", vi: "Combo Bún Chả & Nem Rán", cz: "Bún Chả & Jarní závitky", de: "Bún Chả & Frühlingsrollen Combo", variants: [{ l: "Combo", p: 239 }] },
+      { id: "sl9", cat: "specials", al: "1, 3, 4, 6, 11", vi: "Combo Bún Chả Lá Lốt & Nem", cz: "Bún Chả Lá Lốt & Závitky", de: "Bún Chả Lá Lốt & Frühlingsrollen", variants: [{ l: "Combo", p: 259 }] },
+      { id: "sl10", cat: "specials", al: "1, 3, 4, 5, 6", vi: "Combo Bún Bò Nam Bộ & Nem", cz: "Bún Bò Nam Bộ & Závitky", de: "Bún Bò Nam Bộ & Frühlingsrollen", variants: [{ l: "Combo", p: 249 }] },
+      { id: "sl11", cat: "specials", al: "4, 6, 11", vi: "Bún Thịt Xiên Nướng & Chả Viên", cz: "Nudle se špízy a karbanátky", de: "Reisnudeln mit Schweinespießen & Frikadellen", variants: [{ l: "Combo", p: 299 }] },
+      { id: "sl12", cat: "specials", al: "1, 3, 6, 9", vi: "Mì Gói Trứng", cz: "Instantní nudle s vejcem", de: "Instantnudeln mit Ei", variants: [{ l: "1 bát", p: 229 }] },
+      { id: "c1", cat: "specials", al: "4, 5, 6", vi: "Combo 1: Bún Bò Nam Bộ + Coca 0,33l", cz: "Combo 1: Bún Bò Nam Bộ + Coca-Cola", de: "Combo 1: Bún Bò Nam Bộ + Coca-Cola", variants: [{ l: "Combo", p: 239 }] },
+      { id: "c2", cat: "specials", al: "4, 6, 9", vi: "Combo 2: Phở Bò + Coca 0,33l", cz: "Combo 2: Phở Bò + Coca-Cola", de: "Combo 2: Phở Bò + Coca-Cola", variants: [{ l: "Combo", p: 239 }] },
+      { id: "c3", cat: "specials", al: "4, 6, 11", vi: "Combo 3: Bún Chả + Coca 0,33l", cz: "Combo 3: Bún Chả + Coca-Cola", de: "Combo 3: Bún Chả + Coca-Cola", variants: [{ l: "Combo", p: 239 }] },
+      { id: "c4", cat: "specials", al: "4, 6, 11", vi: "Combo 4: Bún Ngan Nướng + Coca 0,33l", cz: "Combo 4: Bún Ngan Nướng + Coca-Cola", de: "Combo 4: Bún Ngan Nướng + Coca-Cola", variants: [{ l: "Combo", p: 249 }] },
+      { id: "c5", cat: "specials", al: "1, 3, 4, 5, 6", vi: "Combo 5: Nem Rán + Bún Bò Nam Bộ + Coca 0,33l", cz: "Combo 5: Závitky + Bún Bò Nam Bộ + Coca-Cola", de: "Combo 5: Frühlingsrollen + Bún Bò Nam Bộ + Coca-Cola", variants: [{ l: "Combo", p: 269 }] },
+      { id: "c6", cat: "specials", al: "1, 3, 4, 6", vi: "Combo 6: Bún Nem Rán + Coca 0,33l", cz: "Combo 6: Bún Nem Rán + Coca-Cola", de: "Combo 6: Bún Nem Rán + Coca-Cola", variants: [{ l: "Combo", p: 239 }] },
+      { id: "c7", cat: "specials", al: "1, 3, 4, 6, 11", vi: "Combo 7: Bún Chả Lá Lốt + Nem Rán + Coca 0,33l", cz: "Combo 7: Bún Chả Lá Lốt + Závitky + Coca-Cola", de: "Combo 7: Bún Chả Lá Lốt + Frühlingsrollen + Coca-Cola", variants: [{ l: "Combo", p: 279 }] },
+      { id: "c8", cat: "specials", al: "1, 3, 4, 6, 11", vi: "Combo 8: Bún Chả + Nem Rán + Coca 0,33l", cz: "Combo 8: Bún Chả + Závitky + Coca-Cola", de: "Combo 8: Bún Chả + Frühlingsrollen + Coca-Cola", variants: [{ l: "Combo", p: 269 }] },
+
+      /* 🥗 KHAI VỊ */
+      { id: "st1", cat: "starters", al: "1, 4, 6, 11", vi: "Salad Trộn", cz: "Míchaný salát", de: "Gemischter Salat", variants: [{ l: "Chay / Klasik", p: 79 }, { l: "Tofu", p: 89 }, { l: "Gà / Kuřecí", p: 99 }, { l: "Rong biển / Řasy", p: 99 }, { l: "Gà Tempura", p: 129 }, { l: "Tôm / Krevety", p: 129 }] },
       { id: "st2", cat: "starters", al: "1, 3, 4, 6", vi: "Nem Rán Việt Nam (2 cái)", cz: "Smažené závitky (2 ks)", de: "Frühlingsrollen (2 Stk.)", variants: [{ l: "2 cái", p: 99 }] },
       { id: "st3", cat: "starters", al: "4, 5, 6", vi: "Gỏi Cuốn Tươi (2 cái)", cz: "Čerstvé závitky (2 ks)", de: "Sommerrollen (2 Stk.)", variants: [{ l: "Tôm / Krevety", p: 99 }, { l: "Gà / Kuřecí", p: 99 }, { l: "Tofu", p: 89 }] },
       { id: "st4", cat: "starters", al: "1, 2, 3, 6", vi: "Tôm Chiên Xù Giòn", cz: "Křupavé smažené krevety", de: "Knusprige Garnelen", variants: [{ l: "1 phần", p: 99 }] },
+      { id: "st5", cat: "starters", al: "1, 2, 4, 6", vi: "Nem Lưới Rế Giòn", cz: "Křupavé síťované závitky", de: "Knusprige Netzröllchen", variants: [{ l: "1 phần", p: 109 }] },
+      { id: "st6", cat: "starters", al: "1, 6, 11", vi: "Há Cảo Mandu Chiên", cz: "Smažené vepřové mandu", de: "Gebratene Schweinefleisch-Mandu", variants: [{ l: "1 phần", p: 99 }] },
+      { id: "st7", cat: "starters", al: "6, 11", vi: "Thịt Xiên Nướng Hạ Long", cz: "Grilované vepřové špízy Ha Long", de: "Ha Long gegrillte Schweinespieße", variants: [{ l: "1 phần", p: 99 }] },
       { id: "st8", cat: "starters", al: "6, 11", vi: "Salad Rong Biển (Wakame)", cz: "Salát z mořských řas", de: "Algensalat (Wakame)", variants: [{ l: "1 phần", p: 99 }] },
+
+      /* 🥣 SÚP */
       { id: "sp1", cat: "soups", al: "2, 4, 6", vi: "Súp Tom Yum Kem Dừa", cz: "Polévka Tom Yum", de: "Tom Yum Suppe", variants: [{ l: "Gà / Kuřecí", p: 79 }, { l: "Tôm / Krevety", p: 89 }] },
       { id: "sp2", cat: "soups", al: "2, 4, 6", vi: "Súp Tom Kha Nước Cốt Dừa", cz: "Polévka Tom Kha", de: "Tom Kha Kokossuppe", variants: [{ l: "Gà / Kuřecí", p: 79 }, { l: "Tôm / Krevety", p: 89 }] },
-      { id: "mn1", cat: "mains", al: "1, 6, 11", vi: "Sốt Teriyaki Rau Củ", cz: "Teriyaki omáčka se zeleninou", de: "Teriyaki-Sauce mit Gemüse", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà giòn", p: 259 }, { l: "Tofu", p: 209 }] },
+      { id: "sp3", cat: "soups", al: "1, 6, 9, 11", vi: "Súp Mandu Thịt Heo", cz: "Polévka Mandu vepřové", de: "Schweinefleisch-Mandu-Suppe", variants: [{ l: "1 bát", p: 99 }] },
+
+      /* 🍛 MÓN CHÍNH */
+      { id: "mn1", cat: "mains", al: "1, 6, 11", vi: "Sốt Teriyaki Rau Củ", cz: "Teriyaki omáčka se zeleninou", de: "Teriyaki-Sauce mit Gemüse", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà giòn / Řízek", p: 259 }, { l: "Tofu", p: 209 }, { l: "Hải sản / Mořské plody", p: 329 }] },
       { id: "mn2", cat: "mains", al: "2, 4, 6", vi: "Cà Ri Nước Cốt Dừa", cz: "Kari s kokosovým mlékem", de: "Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tofu", p: 209 }] },
-      { id: "mn3", cat: "mains", al: "1, 3, 6", vi: "Mì Xào", cz: "Smažené nudle", de: "Gebratene Nudeln", variants: [{ l: "Gà giòn", p: 239 }, { l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Tofu", p: 199 }] },
-      { id: "mn4", cat: "mains", al: "3, 6", vi: "Cơm Rang", cz: "Smažená rýže", de: "Gebratener Reis", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tofu", p: 199 }] },
+      { id: "mn3", cat: "mains", al: "1, 3, 6", vi: "Mì Xào", cz: "Smažené nudle", de: "Gebratene Nudeln", variants: [{ l: "Gà giòn / Řízek", p: 239 }, { l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Tofu", p: 199 }] },
+      { id: "mn4", cat: "mains", al: "3, 6", vi: "Cơm Rang", cz: "Smažená rýže", de: "Gebratener Reis", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Gà giòn / Řízek", p: 239 }, { l: "Tofu", p: 199 }] },
+      { id: "mn5", cat: "mains", al: "6, 11", vi: "Phở Xào", cz: "Smažené nudle Phở", de: "Gebratene Pho-Nudeln", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà giòn / Řízek", p: 239 }, { l: "Tofu", p: 199 }] },
+      { id: "mn6", cat: "mains", al: "1, 6, 11", vi: "Mì Udon Xào Teriyaki", cz: "Udon nudle Teriyaki", de: "Gebratene Udon Teriyaki", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 229 }, { l: "Bò / Hovězí", p: 219 }, { l: "Gà / Kuřecí", p: 199 }, { l: "Tofu", p: 189 }] },
       { id: "mn7", cat: "mains", al: "3, 4, 5, 6", vi: "Pad Thai Xào", cz: "Smažené nudle Pad Thai", de: "Pad Thai Nudeln", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 219 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tofu", p: 189 }] },
-      { id: "mn8", cat: "mains", al: "1, 6, 7", vi: "Sốt Xoài Nhiệt Đới", cz: "Mangová omáčka", de: "Mangosauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }] },
-      { id: "mn9", cat: "mains", al: "1, 5, 6, 7", vi: "Sốt Lạc (Đậu Phộng)", cz: "Arašídová omáčka", de: "Erdnusssauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }] },
-      { id: "sd3", cat: "sides", al: "—", vi: "Cơm Trắng", cz: "Jasmínová rýže", de: "Jasminreis", variants: [{ l: "1 phần", p: 49 }] },
+      { id: "mn8", cat: "mains", al: "1, 6, 7", vi: "Sốt Xoài Nhiệt Đới", cz: "Mangová omáčka", de: "Mangosauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }, { l: "Gà giòn / Řízek", p: 329 }, { l: "Tofu", p: 249 }] },
+      { id: "mn9", cat: "mains", al: "1, 5, 6, 7", vi: "Sốt Lạc (Đậu Phộng)", cz: "Arašídová omáčka", de: "Erdnusssauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }, { l: "Gà giòn / Řízek", p: 329 }, { l: "Tofu", p: 249 }] },
+
+      /* 🍚 ĐỒ ĂN KÈM */
+      { id: "sd1", cat: "sides", al: "1, 3, 7", vi: "Phô Mai Chiên", cz: "Smažený sýr", de: "Frittierter Käse", variants: [{ l: "1 phần", p: 59 }] },
       { id: "sd2", cat: "sides", al: "—", vi: "Khoai Tây Chiên", cz: "Hranolky", de: "Pommes frites", variants: [{ l: "1 phần", p: 49 }] },
+      { id: "sd3", cat: "sides", al: "—", vi: "Cơm Trắng", cz: "Jasmínová rýže", de: "Jasminreis", variants: [{ l: "1 phần", p: 49 }] },
+      { id: "sd4", cat: "sides", al: "—", vi: "Bún Tươi", cz: "Rýžové nudle", de: "Reisnudeln", variants: [{ l: "1 phần", p: 49 }] },
+      { id: "sd5", cat: "sides", al: "—", vi: "Khoai Lang Chiên", cz: "Sladké brambory", de: "Süßkartoffel-Pommes", variants: [{ l: "1 phần", p: 69 }] },
+
+      /* 🍰 TRÁNG MIỆNG */
       { id: "ds1", cat: "desserts", al: "1, 3, 7", vi: "Bánh Bơ Táo", cz: "Jablečný koláč s drobenkou", de: "Apfel-Streuselkuchen", variants: [{ l: "1 phần", p: 69 }] },
       { id: "ds2", cat: "desserts", al: "6, 7, 8", vi: "Bánh Mochi Nhật Bản", cz: "Japonské Mochi", de: "Japanisches Mochi", variants: [{ l: "1 phần", p: 129 }] },
+
+      /* 🍺 ĐỒ UỐNG & BAR */
       { id: "dr1", cat: "drinks", al: "—", vi: "Nước Ngọt Coca-Cola / Fanta / Sprite", cz: "Coca-Cola / Zero / Fanta / Sprite", de: "Coca-Cola / Zero / Fanta / Sprite", variants: [{ l: "Coca-Cola", p: 50 }, { l: "Coca-Cola Zero", p: 50 }, { l: "Fanta", p: 50 }, { l: "Sprite", p: 50 }] },
       { id: "dr2", cat: "drinks", al: "—", vi: "Nước Ép Trái Cây Capy", cz: "Capy Džus (Jablko, Broskev, Hruška, Jahoda, Borůvka, Pomeranč, Ananas)", de: "Capy Fruchtsaft (Apfel, Pfirsich, Birne, Erdbeere, Heidelbeere, Orange, Ananas)", variants: [{ l: "Táo / Jablko", p: 50 }, { l: "Đào / Broskev", p: 50 }, { l: "Lê / Hruška", p: 50 }, { l: "Dâu / Jahoda", p: 50 }, { l: "Việt quất / Borůvka", p: 50 }, { l: "Cam / Pomeranč", p: 50 }, { l: "Dứa / Ananas", p: 50 }] },
       { id: "dr3", cat: "drinks", al: "—", vi: "Nước Lọc / Nước Ga / Nước Sả", cz: "Voda (Perlivá, Obyčejná, s Citronovou trávou)", de: "Wasser (Sprudelnd, Still, mit Zitronengras)", variants: [{ l: "Nước ga / Perlivá", p: 50 }, { l: "Nước lọc / Obyčejná", p: 50 }, { l: "Nước sả / Citronová tráva", p: 50 }] },
       { id: "dr_rb", cat: "drinks", al: "—", vi: "Nước Tăng Lực Red Bull", cz: "Red Bull", de: "Red Bull", variants: [{ l: "1 lon", p: 65 }] },
       { id: "dr4", cat: "drinks", al: "—", vi: "Mojito Trái Cây Mùa Hè (Không Cồn)", cz: "Letní ovocné Mojito (Bez alkoholu)", de: "Sommerliches Frucht-Mojito (Alkoholfrei)", variants: [{ l: "1 ly", p: 99 }] },
       { id: "dr_ck", cat: "drinks", al: "—", vi: "Cocktail Trái Cây (Không Cồn)", cz: "Cocktail (Bez alkoholu)", de: "Cocktail (Alkoholfrei)", variants: [{ l: "1 ly", p: 99 }] },
+      { id: "dr11", cat: "drinks", al: "—", vi: "Cocktail Có Cồn (Mojito / Aperol / Margarita)", cz: "Koktejly s alkoholem (Mojito, Aperol, Margarita, Moscow Mule)", de: "Cocktails mit Alkohol (Mojito, Aperol, Margarita, Moscow Mule)", variants: [{ l: "Mojito", p: 149 }, { l: "Aperol Spritz", p: 149 }, { l: "Margarita", p: 149 }, { l: "Moscow Mule", p: 149 }] },
       { id: "dr_tea", cat: "drinks", al: "—", vi: "Trà Nóng (Đen / Trái Cây / Xanh / Bạc Hà)", cz: "Horký čaj (Černý, Ovocný, Zelený, Mátový)", de: "Heißer Tee (Schwarz-, Früchte-, Grün-, Pfefferminztee)", variants: [{ l: "Trà đen / Černý", p: 49 }, { l: "Trà trái cây / Ovocný", p: 49 }, { l: "Trà xanh / Zelený", p: 49 }, { l: "Trà bạc hà / Mátový", p: 49 }] },
       { id: "dr_li", cat: "drinks", al: "—", vi: "Trà Đá Long Island", cz: "Ledový čaj z Long Islandu", de: "Long Island Eistee", variants: [{ l: "1 ly", p: 199 }] },
       { id: "dr5", cat: "drinks", al: "7", vi: "Cà Phê Việt Nam & Ý (Espresso / Sữa Đá)", cz: "Káva (Espresso, Lungo, Cappuccino, Latté, Vietnamská)", de: "Kaffee (Espresso, Lungo, Cappuccino, Latte, Vietnamesisch)", variants: [{ l: "Cà phê sữa đá VN", p: 75 }, { l: "Cà phê đen đá / Ledová", p: 75 }, { l: "Cà phê phin VN / Filtrovaná", p: 75 }, { l: "Double Espresso", p: 75 }, { l: "Café Latte", p: 70 }, { l: "Espresso", p: 50 }, { l: "Lungo", p: 50 }, { l: "Cappuccino", p: 50 }] },
@@ -1216,7 +1387,47 @@
       { id: "dr_wine", cat: "drinks", al: "12", vi: "Rượu Vang Trắng / Đỏ (Bílé / Červené Víno)", cz: "Bílé & Červené víno (0,2l / 0,3l)", de: "Weißwein & Rotwein (0,2l / 0,3l)", variants: [{ l: "Vang trắng 0,2l", p: 79 }, { l: "Vang trắng 0,3l", p: 99 }, { l: "Vang đỏ 0,2l", p: 79 }, { l: "Vang đỏ 0,3l", p: 99 }] },
       { id: "dr_vod", cat: "drinks", al: "—", vi: "Vodka & Rum (0,04l)", cz: "Vodka & Rum 0,04l (Absolut, Finlandia, Božkov, Bacardi, Havana, Captain Morgan)", de: "Wodka & Rum 0,04l (Absolut, Finlandia, Božkov, Bacardi, Havana, Captain Morgan)", variants: [{ l: "Absolut Vodka 0,04l", p: 45 }, { l: "Finlandia Vodka 0,04l", p: 45 }, { l: "Božkov Vodka 0,04l", p: 45 }, { l: "Bacardi Rum 0,04l", p: 45 }, { l: "Havana Club 0,04l", p: 45 }, { l: "Captain Morgan 0,04l", p: 45 }] },
       { id: "dr_lik", cat: "drinks", al: "7", vi: "Rượu Mùi / Likéry (0,04l)", cz: "Likéry 0,04l (Tequila, Becherovka, Jägermeister, Baileys, Aperol, Zezl zlato)", de: "Liköre 0,04l (Tequila, Becherovka, Jägermeister, Baileys, Aperol, Zezl zlato)", variants: [{ l: "Tequila Reposado 0,04l", p: 65 }, { l: "Tequila Blanco 0,04l", p: 65 }, { l: "Becherovka 0,04l", p: 65 }, { l: "Jägermeister 0,04l", p: 65 }, { l: "Baileys 0,04l", p: 65 }, { l: "Aperol 0,04l", p: 65 }, { l: "Zezl zlato 0,04l", p: 65 }] },
-      { id: "dr_whi", cat: "drinks", al: "—", vi: "Whisky (0,04l)", cz: "Whisky 0,04l (J.Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", de: "Whisky 0,04l (Johnnie Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", variants: [{ l: "J.Walker Red Label", p: 79 }, { l: "J.Walker Double Black", p: 79 }, { l: "Chivas Regal", p: 79 }, { l: "Jameson", p: 79 }, { l: "Ballantine's Finest", p: 79 }, { l: "Tullamore Dew", p: 79 }, { l: "Jack Daniel's", p: 79 }, { l: "Jim Beam White", p: 79 }] }
+      { id: "dr_whi", cat: "drinks", al: "—", vi: "Whisky (0,04l)", cz: "Whisky 0,04l (J.Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", de: "Whisky 0,04l (Johnnie Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", variants: [{ l: "J.Walker Red Label", p: 79 }, { l: "J.Walker Double Black", p: 79 }, { l: "Chivas Regal", p: 79 }, { l: "Jameson", p: 79 }, { l: "Ballantine's Finest", p: 79 }, { l: "Tullamore Dew", p: 79 }, { l: "Jack Daniel's", p: 79 }, { l: "Jim Beam White", p: 79 }] },
+
+      /* 🇻🇳 MÓN NHẬU VIỆT & ĐẶC SẢN QUÁN (THEO MENU A5 MÓN VIỆT) */
+      { id: "vn_bundau", cat: "vn_nhau", al: "4, 5, 6", vi: "Mẹt Bún Đậu Thập Cẩm", cz: "Mẹt Bún Đậu Thập Cẩm", de: "Mẹt Bún Đậu Thập Cẩm", variants: [{ l: "1 mẹt", p: 2500 }] },
+      { id: "vn_be_hap", cat: "vn_nhau", al: "4, 6", vi: "Bê Hấp Tía Tô", cz: "Bê hấp tía tô", de: "Bê hấp tía tô", variants: [{ l: "1 đĩa", p: 500 }] },
+      { id: "vn_be_xao", cat: "vn_nhau", al: "4, 6", vi: "Bê Xào Sả Ớt", cz: "Bê xào sả ớt", de: "Bê xào sả ớt", variants: [{ l: "1 đĩa", p: 500 }] },
+      { id: "vn_thu_lon", cat: "vn_nhau", al: "4, 6", vi: "Thủ Lợn Chiên Giòn", cz: "Thủ lợn chiên giòn", de: "Thủ lợn chiên giòn", variants: [{ l: "1 đĩa", p: 500 }] },
+      { id: "vn_ma_dao", cat: "vn_nhau", al: "4, 6", vi: "Má Đào Rang Muối", cz: "Má đào rang muối", de: "Má đào rang muối", variants: [{ l: "1 đĩa", p: 400 }] },
+      { id: "vn_luoi_bo", cat: "vn_nhau", al: "4, 6", vi: "Lưỡi Bò Xào Hành Răm", cz: "Lưỡi bò xào hành răm", de: "Lưỡi bò xào hành răm", variants: [{ l: "1 đĩa", p: 400 }] },
+      { id: "vn_bap_cuon", cat: "vn_nhau", al: "4, 6, 10", vi: "Bắp Bò Cuốn Cải Xanh Mù Tạt", cz: "Bắp bò cuốn cải xanh mù tạt", de: "Bắp bò cuốn cải xanh mù tạt", variants: [{ l: "1 đĩa", p: 400 }] },
+      { id: "vn_khau_duoi_cg", cat: "vn_nhau", al: "4, 6", vi: "Khẩu Đuôi Chiên Chảo Gang", cz: "Khẩu đuôi chiên chảo gang", de: "Khẩu đuôi chiên chảo gang", variants: [{ l: "1 đĩa", p: 400 }] },
+      { id: "vn_khau_duoi_dc", cat: "vn_nhau", al: "4, 6", vi: "Khẩu Đuôi Xào Dưa Chua", cz: "Khẩu đuôi xào dưa chua", de: "Khẩu đuôi xào dưa chua", variants: [{ l: "1 đĩa", p: 300 }] },
+      { id: "vn_long_doi", cat: "vn_nhau", al: "4, 6", vi: "Lòng Dồi Chiên Giòn", cz: "Lòng dồi chiên giòn", de: "Lòng dồi chiên giòn", variants: [{ l: "1 đĩa", p: 400 }] },
+      { id: "vn_xach_bo", cat: "vn_nhau", al: "4, 6", vi: "Xách Bò Xào Dứa", cz: "Xách bò xào dứa", de: "Xách bò xào dứa", variants: [{ l: "1 đĩa", p: 350 }] },
+      { id: "vn_ngan_rieng", cat: "vn_nhau", al: "4, 6", vi: "Ngan Chiên Riềng", cz: "Ngan chiên riềng", de: "Ngan chiên riềng", variants: [{ l: "Đĩa to", p: 500 }, { l: "Đĩa nhỏ", p: 400 }] },
+      { id: "vn_ca_xao", cat: "vn_nhau", al: "4, 6, 9", vi: "Cá Xào Cần", cz: "Cá xào cần", de: "Cá xào cần", variants: [{ l: "1 đĩa", p: 400 }] },
+      { id: "vn_muc_xao", cat: "vn_nhau", al: "6, 14", vi: "Mực Xào", cz: "Mực xào", de: "Mực xào", variants: [{ l: "1 đĩa", p: 400 }] },
+      { id: "vn_gau_tran", cat: "vn_nhau", al: "4, 6", vi: "Gầu Bò Trần", cz: "Gầu bò trần", de: "Gầu bò trần", variants: [{ l: "1 đĩa", p: 400 }] },
+      { id: "vn_bap_xao", cat: "vn_nhau", al: "4, 6, 9", vi: "Bắp Bò Xào Giá / Cải / Cần", cz: "Bắp bò xào Giá/Cải/Cần", de: "Bắp bò xào Giá/Cải/Cần", variants: [{ l: "1 đĩa", p: 400 }] },
+      { id: "vn_bap_tran", cat: "vn_nhau", al: "4, 6", vi: "Bắp Bò Trần", cz: "Bắp bò trần", de: "Bắp bò trần", variants: [{ l: "Xuất to", p: 400 }, { l: "Xuất nhỏ", p: 300 }] },
+      { id: "vn_canh_ga", cat: "vn_nhau", al: "1, 4, 6", vi: "Cánh Gà Chiên Mắm / Rang Muối / Tẩm Bột", cz: "Kuřecí křídla (Mắm / Muối / Bột)", de: "Hähnchenflügel (Fischsoße / Salz / Panade)", variants: [{ l: "Chiên mắm", p: 400 }, { l: "Rang muối", p: 400 }, { l: "Tẩm bột chiên", p: 400 }] },
+      { id: "vn_dua_top", cat: "vn_nhau", al: "4, 6", vi: "Dưa Chua Tóp Mỡ", cz: "Dưa chua tóp mỡ", de: "Dưa chua tóp mỡ", variants: [{ l: "1 đĩa", p: 300 }] },
+      { id: "vn_dau_chien", cat: "vn_nhau", al: "6", vi: "Đậu Phụ Chiên", cz: "Smažené tofu", de: "Frittierter Tofu", variants: [{ l: "1 đĩa", p: 200 }] },
+      { id: "vn_rau_muong", cat: "vn_nhau", al: "6", vi: "Rau Muống Xào Tỏi", cz: "Rau muống xào tỏi", de: "Wasserspinat mit Knoblauch", variants: [{ l: "1 đĩa", p: 200 }] },
+      { id: "vn_ga_luoc", cat: "vn_nhau", al: "—", vi: "Gà Luộc", cz: "Gà luộc", de: "Gà luộc", variants: [{ l: "1 đĩa", p: 400 }] },
+      { id: "vn_ngan_luoc", cat: "vn_nhau", al: "—", vi: "Ngan Luộc", cz: "Ngan luộc", de: "Ngan luộc", variants: [{ l: "1 đĩa", p: 500 }] },
+      { id: "vn_rau_luoc", cat: "vn_nhau", al: "—", vi: "Rau Luộc", cz: "Vařená zelenina", de: "Gekochtes Gemüse", variants: [{ l: "1 đĩa", p: 200 }] },
+      { id: "vn_dau_luoc", cat: "vn_nhau", al: "6", vi: "Đậu Phụ Luộc", cz: "Vařené tofu", de: "Gekochter Tofu", variants: [{ l: "1 đĩa", p: 200 }] },
+      { id: "vn_pho_special", cat: "vn_nhau", al: "4, 6, 9", vi: "Phở Ngầu Bò / Phở Mix + Turbo", cz: "Phở đặc biệt", de: "Phở Spezial", variants: [{ l: "Phở ngầu bò", p: 250 }, { l: "Phở mix + Phở turbo", p: 300 }] },
+      { id: "vn_xao_xuat", cat: "vn_nhau", al: "1, 2, 3, 6", vi: "Cơm Rang / Mì / Phở Xào Xuất Việt", cz: "Vietnamské rýže / nudle (To/Nhỏ)", de: "Vietn. Reis / Nudeln (Groß/Klein)", variants: [{ l: "Phở xào HS (To)", p: 500 }, { l: "Phở xào HS (Nhỏ)", p: 250 }, { l: "Mì xào HS (To)", p: 500 }, { l: "Mì xào HS (Nhỏ)", p: 250 }, { l: "Phở xào bò (To)", p: 500 }, { l: "Phở xào bò (Nhỏ)", p: 300 }, { l: "Mì xào bò (To)", p: 500 }, { l: "Mì xào bò (Nhỏ)", p: 250 }, { l: "Cơm rang dưa bò (To)", p: 500 }, { l: "Cơm rang dưa bò (Nhỏ)", p: 250 }, { l: "Cơm rang HS (To)", p: 500 }, { l: "Cơm rang HS (Nhỏ)", p: 250 }, { l: "Cơm rang trứng", p: 250 }] },
+      { id: "vn_an_kem", cat: "vn_nhau", al: "—", vi: "Đồ Ăn Kèm Việt (Khoai lắc sỹ / Rau / Ớt)", cz: "Přílohy VN", de: "Beilagen VN", variants: [{ l: "Khoai tây chiên lắc sỹ", p: 125 }, { l: "Rau thơm", p: 50 }, { l: "Giá trần", p: 25 }, { l: "Đĩa ớt nhỏ", p: 20 }] },
+
+      /* 🍲 ĐỒ LẨU VIỆT (ĐẶT TRƯỚC) */
+      { id: "hp_rieu", cat: "hotpot", al: "2, 4, 6", vi: "Lẩu Riêu Cua Bắp Bò", cz: "Lẩu riêu cua bắp bò", de: "Lẩu riêu cua bắp bò", variants: [{ l: "1 nồi", p: 3000 }] },
+      { id: "hp_bo", cat: "hotpot", al: "4, 6", vi: "Lẩu Bò (Có sẵn)", cz: "Lẩu bò", de: "Lẩu bò", variants: [{ l: "1 nồi", p: 3500 }] },
+      { id: "hp_chao", cat: "hotpot", al: "4, 6", vi: "Lẩu Cháo", cz: "Lẩu cháo", de: "Lẩu cháo", variants: [{ l: "1 nồi", p: 3500 }] },
+      { id: "hp_haisan", cat: "hotpot", al: "2, 4, 6, 14", vi: "Lẩu Hải Sản", cz: "Lẩu hải sản", de: "Lẩu hải sản", variants: [{ l: "1 nồi", p: 4000 }] },
+      { id: "hp_thapcam", cat: "hotpot", al: "2, 4, 6, 14", vi: "Lẩu Thập Cẩm", cz: "Lẩu thập cẩm", de: "Lẩu thập cẩm", variants: [{ l: "1 nồi", p: 4000 }] },
+      { id: "hp_ga", cat: "hotpot", al: "4, 6", vi: "Lẩu Gà", cz: "Lẩu gà", de: "Lẩu gà", variants: [{ l: "1 nồi", p: 4000 }] },
+      { id: "hp_catam", cat: "hotpot", al: "4, 6", vi: "Lẩu Cá Tầm", cz: "Lẩu cá tầm", de: "Lẩu cá tầm", variants: [{ l: "1 nồi", p: 5000 }] },
+      { id: "hp_topping", cat: "hotpot", al: "2, 6, 14", vi: "Thêm Vị Nồi Lẩu", cz: "Přílohy k Lẩu", de: "Hotpot-Beilagen", variants: [{ l: "Thịt bò", p: 300 }, { l: "Tôm tươi", p: 400 }, { l: "Mực tươi", p: 400 }, { l: "Nấm tổng hợp", p: 300 }, { l: "Rau & đậu phụ", p: 350 }, { l: "Mì / bún thêm", p: 150 }] }
     ];
 
     function createInitialState() {
@@ -1323,12 +1534,45 @@
       }));
     }
 
-    function normalizeMenu(rawMenu, fallbackMenu) {
+    function mergeMissingDefaultMenu(existingList, deletedIds) {
+      const delSet = new Set(toArray(deletedIds));
+      const result = existingList.map(m => ({ ...m, variants: toArray(m.variants) }));
+      const byId = new Map(result.map(m => [m.id, m]));
+      let addedCount = 0;
+
+      DEFAULT_MENU.forEach(defDish => {
+        if (delSet.has(defDish.id)) return;
+        const found = byId.get(defDish.id);
+        if (!found) {
+          const clone = JSON.parse(JSON.stringify(defDish));
+          result.push(clone);
+          byId.set(clone.id, clone);
+          addedCount++;
+        } else {
+          // Append any missing variants (e.g. Hải sản on Teriyaki, Tofu on Xoài/Lạc) without altering existing prices
+          const existingLabels = new Set(found.variants.map(v => String(v.l || "").toLowerCase().trim()));
+          defDish.variants.forEach(dv => {
+            const key = String(dv.l || "").toLowerCase().trim();
+            const shortKey = key.split("/")[0].trim();
+            const hasSimilar = [...existingLabels].some(el => el === key || el.split("/")[0].trim() === shortKey);
+            if (!hasSimilar) {
+              found.variants.push({ ...dv });
+              existingLabels.add(key);
+              addedCount++;
+            }
+          });
+        }
+      });
+      return { menu: result, addedCount };
+    }
+
+    function normalizeMenu(rawMenu, fallbackMenu, deletedIds) {
       const arr = toArray(rawMenu).map(m => ({
         ...m,
         variants: toArray(m.variants)
       })).filter(m => m.id && m.variants.length > 0);
-      return arr.length ? arr : fallbackMenu;
+      if (!arr.length) return fallbackMenu;
+      return mergeMissingDefaultMenu(arr, deletedIds).menu;
     }
 
     function normalizeState(raw) {
@@ -1347,7 +1591,8 @@
       const rawReceipts = raw.receipts !== undefined ? raw.receipts : raw.paidReceipts;
       const rawSoldOut = raw.sold_out !== undefined ? raw.sold_out : raw.outOfStockIds;
       return {
-        menu: normalizeMenu(raw.menu, base.menu),
+        deleted_dish_ids: toArray(raw.deleted_dish_ids),
+        menu: normalizeMenu(raw.menu, base.menu, raw.deleted_dish_ids),
         custom_tables: tbls,
         role_pins: Object.assign({}, rolePins),
         sold_out: toArray(rawSoldOut),
@@ -1444,6 +1689,7 @@
         shift_reconciliations: mergedRecons,
         settings: useLocalMeta ? localPayload.settings : (remoteRaw.settings || localPayload.settings),
         menu: useLocalMeta ? toArray(localPayload.menu) : (toArray(remoteRaw.menu).length ? toArray(remoteRaw.menu) : toArray(localPayload.menu)),
+        deleted_dish_ids: useLocalMeta ? toArray(localPayload.deleted_dish_ids) : toArray(remoteRaw.deleted_dish_ids),
         custom_tables: mergedTablesList,
         role_pins: useLocalMeta ? localPayload.role_pins : (remoteRaw.role_pins || localPayload.role_pins),
         nextOrderNum: Math.max(Number(remoteRaw.nextOrderNum) || 103, Number(localPayload.nextOrderNum) || 103),
@@ -1499,6 +1745,7 @@
           shift_reconciliations: Array.isArray(appState.shift_reconciliations) ? appState.shift_reconciliations : [],
           settings: appState.settings,
           menu: appState.menu,
+          deleted_dish_ids: Array.isArray(appState.deleted_dish_ids) ? appState.deleted_dish_ids : [],
           custom_tables: appState.custom_tables,
           role_pins: rolePins,
           nextOrderNum: appState.nextOrderNum,
@@ -1692,14 +1939,80 @@
       const tks = getTableActiveTickets(tId);
       const list = [];
       tks.forEach(tk => {
-        tk.items.forEach(it => {
+        (tk.items || []).forEach((it, itemIdx) => {
           const dish = appState.menu.find(m => m.id === it.dishId);
           if (!dish) return;
           const variant = dish.variants[it.variantIdx] || dish.variants[0];
-          list.push({ ticketId: tk.id, status: tk.status, dish, variant, qty: it.qty, price: it.price, note: it.note || "" });
+          list.push({ ticketId: tk.id, itemIdx, status: tk.status, dish, variant, qty: it.qty, price: it.price, note: it.note || "" });
         });
       });
       return list;
+    }
+
+    function getRevenueBreakdown(receiptsList) {
+      const list = Array.isArray(receiptsList) ? receiptsList : [];
+      let totalRev = 0, cardRev = 0, cardCount = 0, cashCzkRev = 0, cashEurRev = 0, qrRev = 0;
+      list.forEach(r => {
+        const amt = Number(r.totalCzk || 0);
+        totalRev += amt;
+        if (r.payMethod === "mixed" && r.mixedBreakdown) {
+          const mb = r.mixedBreakdown;
+          cashCzkRev += Number(mb.cash_czk || 0);
+          cashEurRev += Number(mb.cash_eur_czk || 0);
+          const cAmt = Number(mb.card_terminal || 0);
+          cardRev += cAmt;
+          if (cAmt > 0) cardCount += 1;
+          qrRev += Number(mb.qr_platba || 0);
+        } else if (r.payMethod === "card_terminal") {
+          cardRev += amt;
+          cardCount += 1;
+        } else if (r.payMethod === "cash_czk") {
+          cashCzkRev += amt;
+        } else if (r.payMethod === "cash_eur") {
+          cashEurRev += amt;
+        } else if (r.payMethod === "qr_platba") {
+          qrRev += amt;
+        }
+      });
+      return { totalRev, cardRev, cardCount, cashCzkRev, cashEurRev, qrRev };
+    }
+
+    function computeMixedPayment(targetCzk, eurGiven, czkGiven, cardAmt, qrAmt) {
+      const eurCzkRaw = Math.round(Math.max(0, Number(eurGiven || 0)) * rate());
+      const czkRaw = Math.round(Math.max(0, Number(czkGiven || 0)));
+      const cardRaw = Math.round(Math.max(0, Number(cardAmt || 0)));
+      const qrRaw = Math.round(Math.max(0, Number(qrAmt || 0)));
+      const enteredCzk = eurCzkRaw + czkRaw + cardRaw + qrRaw;
+      const remainingCzk = Math.max(0, targetCzk - enteredCzk);
+      const changeCzk = Math.max(0, enteredCzk - targetCzk);
+
+      // Net drawer attribution: deduct change from CZK cash first, then EUR cash
+      let netCzk = czkRaw;
+      let netEurCzk = eurCzkRaw;
+      let remChange = changeCzk;
+      if (remChange > 0) {
+        const takeFromCzk = Math.min(netCzk, remChange);
+        netCzk -= takeFromCzk;
+        remChange -= takeFromCzk;
+      }
+      if (remChange > 0) {
+        const takeFromEur = Math.min(netEurCzk, remChange);
+        netEurCzk -= takeFromEur;
+      }
+
+      return {
+        enteredCzk,
+        remainingCzk,
+        changeCzk,
+        breakdown: {
+          cash_eur_orig: Math.max(0, Number(eurGiven || 0)),
+          cash_eur_czk: netEurCzk,
+          cash_czk: netCzk,
+          card_terminal: cardRaw,
+          qr_platba: qrRaw,
+          changeCzk
+        }
+      };
     }
 
     /* ---------------- TAB 1: RENDER WAITER ---------------- */
@@ -1956,16 +2269,16 @@
 
     /* ---------------- TAB 3: RENDER CASHIER & CARD TERMINAL ---------------- */
     function renderCashier() {
-      const paidSum = appState.receipts.reduce((s, r) => s + r.totalCzk, 0);
-      const cardReceipts = appState.receipts.filter(r => r.payMethod === "card_terminal");
-      const cardSum = cardReceipts.reduce((s, r) => s + r.totalCzk, 0);
+      const revStats = getRevenueBreakdown(appState.receipts);
+      const paidSum = revStats.totalRev;
+      const cardSum = revStats.cardRev;
       const openTableIds = [...new Set(appState.kitchen_tickets.filter(t => t.status !== "paid" && t.status !== "void").map(t => t.tableId))];
       const openSum = openTableIds.reduce((s, id) => s + getTableBillItems(id).reduce((a, b) => a + b.price * b.qty, 0), 0);
 
       document.getElementById("stat-rev-czk").textContent = czk(paidSum);
       document.getElementById("stat-rev-eur").textContent = eur(paidSum);
       document.getElementById("stat-card-czk").textContent = czk(cardSum);
-      document.getElementById("stat-card-count").textContent = `${cardReceipts.length} giao dịch thẻ`;
+      document.getElementById("stat-card-count").textContent = `${revStats.cardCount} giao dịch thẻ`;
       document.getElementById("stat-open-tables").textContent = openTableIds.length;
       document.getElementById("stat-open-val").textContent = czk(openSum);
       document.getElementById("terminal-model-lbl").textContent = `${appState.settings.readerType} • EET`;
@@ -2042,9 +2355,11 @@
       const pCard = document.getElementById("panel-card-terminal");
       const pCash = document.getElementById("panel-cash-calc");
       const pQr = document.getElementById("panel-qr-platba");
+      const pMix = document.getElementById("panel-mixed-pay");
       pCard.classList.toggle("hidden", cashierPayMethod !== "card_terminal");
       pCash.classList.toggle("hidden", cashierPayMethod !== "cash_czk" && cashierPayMethod !== "cash_eur");
       pQr.classList.toggle("hidden", cashierPayMethod !== "qr_platba");
+      if (pMix) pMix.classList.toggle("hidden", cashierPayMethod !== "mixed");
 
       document.querySelectorAll(".term-curr-btn").forEach(b => {
         const active = b.dataset.termCurr === terminalCurrency;
@@ -2079,16 +2394,32 @@
           new QRCode(qrContainer, { text: spdPayload, width: 108, height: 108, colorDark: "#0A291D", colorLight: "#FFFFFF" });
         }
       }
+
+      if (cashierPayMethod === "mixed") {
+        const eurVal = Number(document.getElementById("mix-eur-input")?.value || 0);
+        const czkVal = Number(document.getElementById("mix-czk-input")?.value || 0);
+        const cardVal = Number(document.getElementById("mix-card-input")?.value || 0);
+        const qrVal = Number(document.getElementById("mix-qr-input")?.value || 0);
+        const res = computeMixedPayment(finalCzk, eurVal, czkVal, cardVal, qrVal);
+        document.getElementById("mix-eur-czk-hint").textContent = `= ${czk(Math.round(eurVal * rate()))}`;
+        document.getElementById("mix-entered-val").textContent = czk(res.enteredCzk);
+        const stEl = document.getElementById("mix-status-val");
+        if (res.remainingCzk > 0) {
+          stEl.className = "text-red-700";
+          stEl.textContent = `Còn thiếu: ${czk(res.remainingCzk)} (${eur(res.remainingCzk)})`;
+        } else {
+          stEl.className = "text-emerald-700";
+          stEl.textContent = res.changeCzk > 0
+            ? `Đủ tiền • Thối lại: ${czk(res.changeCzk)} (${eur(res.changeCzk)})`
+            : "✅ Đã khớp đủ 100%!";
+        }
+      }
     }
 
     /* ---------------- TAB 4: RENDER ADMIN & Z-REPORT ---------------- */
     function renderAdmin() {
       const allPaid = appState.receipts;
-      const totalRev = allPaid.reduce((s, r) => s + r.totalCzk, 0);
-      const cardRev = allPaid.filter(r => r.payMethod === "card_terminal").reduce((s, r) => s + r.totalCzk, 0);
-      const cashCzkRev = allPaid.filter(r => r.payMethod === "cash_czk").reduce((s, r) => s + r.totalCzk, 0);
-      const cashEurRev = allPaid.filter(r => r.payMethod === "cash_eur").reduce((s, r) => s + r.totalCzk, 0);
-      const qrRev = allPaid.filter(r => r.payMethod === "qr_platba").reduce((s, r) => s + r.totalCzk, 0);
+      const { totalRev, cardRev, cashCzkRev, cashEurRev, qrRev } = getRevenueBreakdown(allPaid);
 
       document.getElementById("admin-zreport-cards").innerHTML = `
         <div class="bg-[#FDFBF5] p-3.5 rounded-2xl border border-[#DFD1B0] shadow-sm">
@@ -2172,8 +2503,8 @@
       document.getElementById("admin-receipts-list").innerHTML = allPaid.map(r => `
         <div class="p-2.5 rounded-xl bg-white border border-stone-200 flex items-center justify-between gap-2">
           <div>
-            <div class="font-extrabold text-stone-900">${r.receiptNo} • ${tableName(r.tableId)}</div>
-            <div class="text-[11px] text-stone-500">${new Date(r.paidAt).toLocaleTimeString("cs-CZ")} • ${r.payMethod.toUpperCase()} • 👤 ${r.staffName || "Thu ngân"}</div>
+            <div class="font-extrabold text-stone-900">${r.receiptNo} • ${tableName(r.tableId)}${r.isSplit ? ` <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">CHIA BILL</span>` : ""}</div>
+            <div class="text-[11px] text-stone-500">${new Date(r.paidAt).toLocaleTimeString("cs-CZ")} • ${r.payMethod === "mixed" ? "KẾT HỢP (MIXED)" : r.payMethod.toUpperCase()} • 👤 ${r.staffName || "Thu ngân"}</div>
             ${r.cardMeta ? `<div class="text-[10px] font-mono text-blue-700">${r.cardMeta.cardLabel} | Auth: ${r.cardMeta.authCode}</div>` : ""}
           </div>
           <div class="text-right">
@@ -2197,6 +2528,17 @@
         `;
       }).join("");
 
+      const mixedSection = (r.payMethod === "mixed" && r.mixedBreakdown) ? `
+        <div style="border-top:1px dashed #000; margin-top:6px; padding-top:6px; font-size:10px;">
+          <div><strong>PLATBA KOMBINOVANÁ / TRẢ KẾT HỢP</strong></div>
+          ${r.mixedBreakdown.cash_eur_orig > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Hotovost EUR:</span><span>${r.mixedBreakdown.cash_eur_orig} € (${r.mixedBreakdown.cash_eur_czk} Kč)</span></div>` : ""}
+          ${r.mixedBreakdown.cash_czk > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Hotovost CZK:</span><span>${r.mixedBreakdown.cash_czk} Kč</span></div>` : ""}
+          ${r.mixedBreakdown.card_terminal > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Karta PAX:</span><span>${r.mixedBreakdown.card_terminal} Kč</span></div>` : ""}
+          ${r.mixedBreakdown.qr_platba > 0 ? `<div style="display:flex; justify-content:space-between;"><span>QR Platba:</span><span>${r.mixedBreakdown.qr_platba} Kč</span></div>` : ""}
+          ${r.mixedBreakdown.changeCzk > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Vrátit / Thối lại:</span><span>${r.mixedBreakdown.changeCzk} Kč</span></div>` : ""}
+        </div>
+      ` : "";
+
       const cardSection = r.cardMeta ? `
         <div style="border-top:1px dashed #000; margin-top:6px; padding-top:6px; font-size:10px;">
           <div><strong>PLATBA KARTOU / POS TERMINAL</strong></div>
@@ -2215,7 +2557,7 @@
           <div>IČO: 26365260 | Tel: +420 722 286 888</div>
         </div>
         <div style="margin-bottom:6px;">
-          <div><strong>ÚČTENKA / HÓA ĐƠN:</strong> ${r.receiptNo}</div>
+          <div><strong>ÚČTENKA / HÓA ĐƠN:</strong> ${r.receiptNo}${r.isSplit ? " (DĚLENÝ / CHIA BILL)" : ""}</div>
           <div><strong>Stůl / Bàn:</strong> ${tableName(r.tableId)}</div>
           <div><strong>Obsluha / Nhân viên:</strong> ${r.staffName || staffSession.name}</div>
           <div><strong>Datum:</strong> ${dt}</div>
@@ -2236,6 +2578,7 @@
           <span>CELKEM / TỔNG:</span>
           <span>${r.totalCzk} Kč (${eur(r.totalCzk)})</span>
         </div>
+        ${mixedSection}
         ${cardSection}
         <div style="border-top:1px dashed #000; margin-top:6px; padding-top:5px; font-size:9.5px;">
           <div>EET: ${appState.settings.eetDic} | Prov: ${appState.settings.eetShop} | Pokl: ${appState.settings.eetPos}</div>
@@ -2249,7 +2592,7 @@
       `;
     }
 
-    function finalizePayment(method, cardMeta = null) {
+    function finalizePayment(method, cardMeta = null, mixedBreakdown = null) {
       const items = getTableBillItems(cashierTable);
       if (items.length === 0) {
         toast("⚠️ Bàn trống, không có món để thanh toán!", "bg-red-800 border-amber-300 text-white");
@@ -2267,6 +2610,7 @@
         totalCzk,
         payMethod: method,
         cardMeta,
+        mixedBreakdown,
         items: items.map(i => ({ dishId: i.dish.id, variantIdx: Math.max(0, i.dish.variants.indexOf(i.variant)), qty: i.qty, price: i.price }))
       };
       appState.receipts.unshift(receipt);
@@ -2275,6 +2619,10 @@
       });
       cashierDiscount = 0;
       document.getElementById("cash-given-input").value = "";
+      ["mix-eur-input", "mix-czk-input", "mix-card-input", "mix-qr-input", "mix-card-auth"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
       saveState(true);
       renderAll();
       document.getElementById("receipt-print-area").innerHTML = buildThermalReceiptHtml(receipt);
@@ -2818,12 +3166,71 @@
       });
     });
 
+    ["mix-eur-input", "mix-czk-input", "mix-card-input", "mix-qr-input"].forEach(id => {
+      document.getElementById(id)?.addEventListener("input", renderCashier);
+    });
+
+    document.getElementById("mix-clear-btn")?.addEventListener("click", () => {
+      ["mix-eur-input", "mix-czk-input", "mix-card-input", "mix-qr-input", "mix-card-auth"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      renderCashier();
+    });
+
+    document.querySelectorAll("[data-mix-fill]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const items = getTableBillItems(cashierTable);
+        const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
+        const finalCzk = Math.max(0, subtotal - Math.round(subtotal * (cashierDiscount / 100)));
+        const field = btn.dataset.mixFill;
+        const eurVal = field === "eur" ? 0 : Number(document.getElementById("mix-eur-input").value || 0);
+        const czkVal = field === "czk" ? 0 : Number(document.getElementById("mix-czk-input").value || 0);
+        const cardVal = field === "card" ? 0 : Number(document.getElementById("mix-card-input").value || 0);
+        const qrVal = field === "qr" ? 0 : Number(document.getElementById("mix-qr-input").value || 0);
+        const already = Math.round(eurVal * rate()) + czkVal + cardVal + qrVal;
+        const rem = Math.max(0, finalCzk - already);
+        if (field === "eur") document.getElementById("mix-eur-input").value = (rem / rate()).toFixed(2);
+        else if (field === "czk") document.getElementById("mix-czk-input").value = rem;
+        else if (field === "card") document.getElementById("mix-card-input").value = rem;
+        else if (field === "qr") document.getElementById("mix-qr-input").value = rem;
+        renderCashier();
+      });
+    });
+
     document.getElementById("complete-checkout-btn").addEventListener("click", () => {
       if (cashierPayMethod === "card_terminal") {
         document.getElementById("confirm-pax-real-btn").click();
         return;
       }
-      finalizePayment(cashierPayMethod, null);
+      if (cashierPayMethod === "mixed") {
+        const items = getTableBillItems(cashierTable);
+        if (items.length === 0) {
+          toast("⚠️ Bàn trống, không có món để thanh toán!", "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+        const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
+        const finalCzk = Math.max(0, subtotal - Math.round(subtotal * (cashierDiscount / 100)));
+        const eurVal = Number(document.getElementById("mix-eur-input").value || 0);
+        const czkVal = Number(document.getElementById("mix-czk-input").value || 0);
+        const cardVal = Number(document.getElementById("mix-card-input").value || 0);
+        const qrVal = Number(document.getElementById("mix-qr-input").value || 0);
+        const res = computeMixedPayment(finalCzk, eurVal, czkVal, cardVal, qrVal);
+        if (res.remainingCzk > 0) {
+          toast(`⚠️ Số tiền kết hợp còn thiếu ${czk(res.remainingCzk)}!`, "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+        const rawAuth = (document.getElementById("mix-card-auth")?.value || "").trim();
+        const cardMeta = res.breakdown.card_terminal > 0 ? {
+          cardLabel: appState.settings.readerType || "PAX A8900 / Global Payments",
+          authCode: rawAuth || ("PAX" + String(Date.now()).slice(-5)),
+          tid: appState.settings.tid || "TL620088",
+          currency: "CZK"
+        } : null;
+        finalizePayment("mixed", cardMeta, res.breakdown);
+        return;
+      }
+      finalizePayment(cashierPayMethod, null, null);
     });
 
     document.getElementById("preview-receipt-btn").addEventListener("click", () => {
@@ -2882,7 +3289,15 @@
     });
     document.getElementById("close-term-cfg-btn").onclick = () => document.getElementById("terminal-config-modal").classList.add("hidden");
 
-    /* Split Bill */
+    /* Split Bill (Tách Từng Món + Chia Đều Theo Người) */
+    let splitTabMode = "items";
+    let splitSelectedQty = {};
+    let splitPayMethod = "card_terminal";
+
+    function getSplitItemKey(it) {
+      return `${it.ticketId}::${it.itemIdx}`;
+    }
+
     function updateSplitCalc() {
       const items = getTableBillItems(cashierTable);
       const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
@@ -2891,11 +3306,229 @@
       const eachCzk = Math.ceil(finalCzk / ways);
       document.getElementById("split-per-person-val").textContent = `${czk(eachCzk)} / ${eur(eachCzk)}`;
     }
+
+    function renderSplitItemsModal() {
+      const items = getTableBillItems(cashierTable);
+      const listEl = document.getElementById("split-items-list");
+      let splitSub = 0;
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="py-6 text-center text-stone-400">Bàn hiện đang trống.</div>`;
+      } else {
+        listEl.innerHTML = items.map(it => {
+          const key = getSplitItemKey(it);
+          const sel = Math.min(it.qty, Math.max(0, Number(splitSelectedQty[key] || 0)));
+          splitSelectedQty[key] = sel;
+          splitSub += sel * it.price;
+          return `
+            <div class="p-2 rounded-xl border ${sel > 0 ? "bg-emerald-50 border-emerald-400" : "bg-white border-stone-200"} flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="font-extrabold text-stone-900 truncate">${dishName(it.dish)}</div>
+                <div class="text-[11px] text-stone-500">${it.variant.l} • ${czk(it.price)} (Còn ${it.qty})</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-split-dec="${key}" class="w-7 h-7 rounded-lg bg-stone-200 hover:bg-stone-300 font-extrabold">−</button>
+                <span class="w-10 text-center font-mono font-extrabold">${sel}/${it.qty}</span>
+                <button type="button" data-split-inc="${key}" class="w-7 h-7 rounded-lg bg-[#134632] text-amber-200 font-extrabold">+</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const discVal = Math.round(splitSub * (cashierDiscount / 100));
+      const splitTotal = Math.max(0, splitSub - discVal);
+      document.getElementById("split-sub-val").textContent = czk(splitSub);
+      document.getElementById("split-disc-pct").textContent = cashierDiscount;
+      document.getElementById("split-disc-val").textContent = `-${czk(discVal)}`;
+      document.getElementById("split-total-val").textContent = `${czk(splitTotal)} (${eur(splitTotal)})`;
+
+      document.querySelectorAll(".split-pay-btn").forEach(b => {
+        const active = b.dataset.splitPay === splitPayMethod;
+        b.className = `split-pay-btn py-1.5 px-1 rounded-lg border font-extrabold ${active ? "bg-[#134632] text-[#DFB758] border-[#0A291D]" : "bg-white text-stone-700 border-stone-300"} ${b.dataset.splitPay === "mixed" ? "col-span-2 sm:col-span-1" : ""}`;
+      });
+
+      const mixBox = document.getElementById("split-mixed-box");
+      mixBox.classList.toggle("hidden", splitPayMethod !== "mixed");
+      if (splitPayMethod === "mixed") {
+        const res = computeMixedPayment(
+          splitTotal,
+          document.getElementById("split-mix-eur").value,
+          document.getElementById("split-mix-czk").value,
+          document.getElementById("split-mix-card").value,
+          document.getElementById("split-mix-qr").value
+        );
+        const st = document.getElementById("split-mix-status");
+        if (res.remainingCzk > 0) {
+          st.className = "font-extrabold text-right text-red-700";
+          st.textContent = `Còn thiếu: ${czk(res.remainingCzk)} (${eur(res.remainingCzk)})`;
+        } else {
+          st.className = "font-extrabold text-right text-emerald-700";
+          st.textContent = res.changeCzk > 0 ? `Đủ tiền • Thối lại: ${czk(res.changeCzk)}` : "✅ Đã khớp đủ!";
+        }
+      }
+    }
+
+    document.querySelectorAll(".split-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        splitTabMode = btn.dataset.splitTab;
+        document.querySelectorAll(".split-tab-btn").forEach(b => {
+          const active = b.dataset.splitTab === splitTabMode;
+          b.className = `split-tab-btn flex-1 py-2 rounded-xl ${active ? "bg-[#134632] text-[#DFB758] shadow" : "bg-white text-stone-700 border border-stone-300"}`;
+        });
+        document.getElementById("split-panel-items").classList.toggle("hidden", splitTabMode !== "items");
+        document.getElementById("split-panel-even").classList.toggle("hidden", splitTabMode !== "even");
+      });
+    });
+
     document.getElementById("open-split-bill-btn").addEventListener("click", () => {
+      splitSelectedQty = {};
+      splitPayMethod = "card_terminal";
+      ["split-mix-eur", "split-mix-czk", "split-mix-card", "split-mix-qr"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
       document.getElementById("split-table-name").textContent = tableName(cashierTable);
       updateSplitCalc();
+      renderSplitItemsModal();
       document.getElementById("split-bill-modal").classList.remove("hidden");
     });
+
+    document.getElementById("split-items-list").addEventListener("click", e => {
+      const incBtn = e.target.closest("[data-split-inc]");
+      const decBtn = e.target.closest("[data-split-dec]");
+      const items = getTableBillItems(cashierTable);
+      if (incBtn) {
+        const key = incBtn.dataset.splitInc;
+        const found = items.find(it => getSplitItemKey(it) === key);
+        if (found) {
+          splitSelectedQty[key] = Math.min(found.qty, (splitSelectedQty[key] || 0) + 1);
+          renderSplitItemsModal();
+        }
+      } else if (decBtn) {
+        const key = decBtn.dataset.splitDec;
+        splitSelectedQty[key] = Math.max(0, (splitSelectedQty[key] || 0) - 1);
+        renderSplitItemsModal();
+      }
+    });
+
+    document.getElementById("split-select-all-btn").addEventListener("click", () => {
+      getTableBillItems(cashierTable).forEach(it => { splitSelectedQty[getSplitItemKey(it)] = it.qty; });
+      renderSplitItemsModal();
+    });
+    document.getElementById("split-clear-all-btn").addEventListener("click", () => {
+      splitSelectedQty = {};
+      renderSplitItemsModal();
+    });
+
+    document.querySelectorAll(".split-pay-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        splitPayMethod = btn.dataset.splitPay;
+        renderSplitItemsModal();
+      });
+    });
+
+    ["split-mix-eur", "split-mix-czk", "split-mix-card", "split-mix-qr"].forEach(id => {
+      document.getElementById(id)?.addEventListener("input", renderSplitItemsModal);
+    });
+
+    document.getElementById("split-pay-selected-btn").addEventListener("click", () => {
+      const items = getTableBillItems(cashierTable);
+      const picked = items
+        .map(it => ({ it, payQty: Math.min(it.qty, Math.max(0, Number(splitSelectedQty[getSplitItemKey(it)] || 0))) }))
+        .filter(x => x.payQty > 0);
+
+      if (!picked.length) {
+        toast("⚠️ Hãy bấm dấu + chọn ít nhất 1 món để tách bill!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+
+      const subtotal = picked.reduce((s, x) => s + x.it.price * x.payQty, 0);
+      const totalCzk = Math.max(0, subtotal - Math.round(subtotal * (cashierDiscount / 100)));
+
+      let cardMeta = null;
+      let mixedBreakdown = null;
+      if (splitPayMethod === "card_terminal") {
+        cardMeta = {
+          cardLabel: appState.settings.readerType || "PAX A8900 / Global Payments",
+          authCode: "PAX" + String(Date.now()).slice(-5),
+          tid: appState.settings.tid || "TL620088",
+          currency: terminalCurrency
+        };
+      } else if (splitPayMethod === "mixed") {
+        const res = computeMixedPayment(
+          totalCzk,
+          document.getElementById("split-mix-eur").value,
+          document.getElementById("split-mix-czk").value,
+          document.getElementById("split-mix-card").value,
+          document.getElementById("split-mix-qr").value
+        );
+        if (res.remainingCzk > 0) {
+          toast(`⚠️ Số tiền kết hợp còn thiếu ${czk(res.remainingCzk)}!`, "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+        mixedBreakdown = res.breakdown;
+        if (mixedBreakdown.card_terminal > 0) {
+          cardMeta = {
+            cardLabel: appState.settings.readerType || "PAX A8900 / Global Payments",
+            authCode: "PAX" + String(Date.now()).slice(-5),
+            tid: appState.settings.tid || "TL620088",
+            currency: "CZK"
+          };
+        }
+      }
+
+      // Create partial receipt
+      const receipt = {
+        receiptNo: "TL-2026-" + String(appState.nextReceiptNum++).padStart(4, "0"),
+        tableId: cashierTable,
+        staffName: staffSession.name,
+        paidAt: Date.now(),
+        isSplit: true,
+        subtotal,
+        discountPct: cashierDiscount,
+        totalCzk,
+        payMethod: splitPayMethod,
+        cardMeta,
+        mixedBreakdown,
+        items: picked.map(x => ({
+          dishId: x.it.dish.id,
+          variantIdx: Math.max(0, x.it.dish.variants.indexOf(x.it.variant)),
+          qty: x.payQty,
+          price: x.it.price
+        }))
+      };
+      appState.receipts.unshift(receipt);
+
+      // Deduct paid quantities from kitchen_tickets (reverse index order per ticket)
+      const byTicket = new Map();
+      picked.forEach(x => {
+        if (!byTicket.has(x.it.ticketId)) byTicket.set(x.it.ticketId, []);
+        byTicket.get(x.it.ticketId).push({ itemIdx: x.it.itemIdx, payQty: x.payQty });
+      });
+
+      byTicket.forEach((deducts, tkId) => {
+        const tk = appState.kitchen_tickets.find(t => t.id === tkId);
+        if (!tk || !Array.isArray(tk.items)) return;
+        deducts.sort((a, b) => b.itemIdx - a.itemIdx).forEach(({ itemIdx, payQty }) => {
+          const item = tk.items[itemIdx];
+          if (!item) return;
+          if (item.qty > payQty) item.qty -= payQty;
+          else tk.items.splice(itemIdx, 1);
+        });
+        if (tk.items.length === 0) tk.status = "paid";
+        tk.updatedAt = Date.now();
+      });
+
+      splitSelectedQty = {};
+      saveState(true);
+      document.getElementById("split-bill-modal").classList.add("hidden");
+      renderAll();
+      document.getElementById("receipt-print-area").innerHTML = buildThermalReceiptHtml(receipt);
+      document.getElementById("receipt-modal").classList.remove("hidden");
+      toast(`✂️ Đã tách & thu bill ${receipt.receiptNo} (${czk(receipt.totalCzk)})!`);
+    });
+
     document.getElementById("split-ways-input").addEventListener("input", updateSplitCalc);
     document.getElementById("close-split-btn").onclick = () => document.getElementById("split-bill-modal").classList.add("hidden");
     document.getElementById("close-split-btn-2").onclick = () => document.getElementById("split-bill-modal").classList.add("hidden");
@@ -2935,11 +3568,7 @@
 
     document.getElementById("print-zreport-btn").addEventListener("click", () => {
       const allPaid = appState.receipts;
-      const totalRev = allPaid.reduce((s, r) => s + r.totalCzk, 0);
-      const cardRev = allPaid.filter(r => r.payMethod === "card_terminal").reduce((s, r) => s + r.totalCzk, 0);
-      const cashCzk = allPaid.filter(r => r.payMethod === "cash_czk").reduce((s, r) => s + r.totalCzk, 0);
-      const cashEur = allPaid.filter(r => r.payMethod === "cash_eur").reduce((s, r) => s + r.totalCzk, 0);
-      const qrRev = allPaid.filter(r => r.payMethod === "qr_platba").reduce((s, r) => s + r.totalCzk, 0);
+      const { totalRev, cardRev, cashCzkRev: cashCzk, cashEurRev: cashEur, qrRev } = getRevenueBreakdown(allPaid);
 
       document.getElementById("receipt-print-area").innerHTML = `
         <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
@@ -2988,7 +3617,16 @@
       toast("📥 Đã xuất file báo cáo doanh thu CSV!");
     });
 
-    document.getElementById("reset-demo-btn").addEventListener("click", () => {
+    document.getElementById("sync-full-menu-btn")?.addEventListener("click", () => {
+      appState.deleted_dish_ids = [];
+      const merged = mergeMissingDefaultMenu(appState.menu, []);
+      appState.menu = merged.menu;
+      saveState(true, true);
+      renderAll();
+      toast(`🍜 Đã cập nhật đủ ${appState.menu.length} món thực đơn & đồng bộ Cloud!`);
+    });
+
+        document.getElementById("reset-demo-btn").addEventListener("click", () => {
       appState = createInitialState();
       appState.resetAt = Date.now();
       appState.metaUpdatedAt = Date.now();
@@ -3089,6 +3727,8 @@
         if (m && confirm(`Xóa món "${m.vi}" khỏi thực đơn?`)) {
           appState.menu = appState.menu.filter(x => x.id !== id);
           appState.sold_out = appState.sold_out.filter(x => x !== id);
+          appState.deleted_dish_ids = Array.isArray(appState.deleted_dish_ids) ? appState.deleted_dish_ids : [];
+          if (!appState.deleted_dish_ids.includes(id)) appState.deleted_dish_ids.push(id);
           saveState(true, true);
           renderAll();
           toast(`🗑️ Đã xóa món ${m.vi}`);
@@ -3258,10 +3898,7 @@
         const receipts = Array.isArray(appState.receipts) ? appState.receipts : [];
         const voids = Array.isArray(appState.void_receipts) ? appState.void_receipts : [];
 
-        const sysCashCzk = receipts.filter(r => r.payMethod === "cash_czk").reduce((s, r) => s + Number(r.totalCzk || 0), 0);
-        const sysCashEurCzk = receipts.filter(r => r.payMethod === "cash_eur").reduce((s, r) => s + Number(r.totalCzk || 0), 0);
-        const sysCardCzk = receipts.filter(r => r.payMethod === "card_terminal").reduce((s, r) => s + Number(r.totalCzk || 0), 0);
-        const sysQrCzk = receipts.filter(r => r.payMethod === "qr_platba").reduce((s, r) => s + Number(r.totalCzk || 0), 0);
+        const { cashCzkRev: sysCashCzk, cashEurRev: sysCashEurCzk, cardRev: sysCardCzk, qrRev: sysQrCzk } = getRevenueBreakdown(receipts);
         const cashRefundCzk = voids
           .filter(v => v.kind === "refund" && (v.payMethod === "cash_czk" || v.payMethod === "cash_eur"))
           .reduce((s, v) => s + Number(v.amountCzk || 0), 0);
