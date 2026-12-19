@@ -224,14 +224,21 @@
         </h2>
         <p class="text-xs text-emerald-200 mt-0.5" data-i18n="kds_sub">Chạm vào từng món để gạch xong, hoặc bấm nút trạng thái phiếu để báo phục vụ. Thời gian chờ tự động đổi màu cảnh báo.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
-        <button type="button" data-kds-filter="all" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-[#DFB758] text-stone-950">Tất cả (<span id="kds-count-all">0</span>)</button>
-        <button type="button" data-kds-filter="new" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-red-600 text-white">🆕 Chờ nấu (<span id="kds-count-new">0</span>)</button>
-        <button type="button" data-kds-filter="cooking" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-amber-500 text-stone-950">🍳 Đang nấu (<span id="kds-count-cooking">0</span>)</button>
-        <button type="button" data-kds-filter="ready" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white">✅ Xong món (<span id="kds-count-ready">0</span>)</button>
-        <button type="button" id="open-86-modal-btn" class="px-3 py-1.5 rounded-xl bg-stone-800 border border-red-400 text-red-200 hover:bg-red-900">
-          🚫 Báo Hết Món (86)
-        </button>
+      <div class="flex flex-col items-end gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold bg-[#061A12] p-1 rounded-xl border border-[#DFB758]/40">
+          <button type="button" data-kds-station="all" class="kds-station-btn px-3 py-1.5 rounded-lg bg-[#DFB758] text-stone-950">📋 Tất cả trạm (<span id="kds-st-all">0</span>)</button>
+          <button type="button" data-kds-station="kitchen" class="kds-station-btn px-3 py-1.5 rounded-lg text-amber-100 hover:bg-emerald-900">🔥 Bếp nấu (<span id="kds-st-kitchen">0</span>)</button>
+          <button type="button" data-kds-station="bar" class="kds-station-btn px-3 py-1.5 rounded-lg text-amber-100 hover:bg-emerald-900">🍺 Quầy Bar (<span id="kds-st-bar">0</span>)</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+          <button type="button" data-kds-filter="all" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-[#DFB758] text-stone-950">Tất cả (<span id="kds-count-all">0</span>)</button>
+          <button type="button" data-kds-filter="new" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-red-600 text-white">🆕 Chờ nấu (<span id="kds-count-new">0</span>)</button>
+          <button type="button" data-kds-filter="cooking" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-amber-500 text-stone-950">🍳 Đang nấu (<span id="kds-count-cooking">0</span>)</button>
+          <button type="button" data-kds-filter="ready" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white">✅ Xong món (<span id="kds-count-ready">0</span>)</button>
+          <button type="button" id="open-86-modal-btn" class="px-3 py-1.5 rounded-xl bg-stone-800 border border-red-400 text-red-200 hover:bg-red-900">
+            🚫 Báo Hết Món (86)
+          </button>
+        </div>
       </div>
     </div>
 
@@ -375,8 +382,14 @@
               </div>
               <div id="pos-terminal-charge-amt" class="text-lg font-black text-amber-300 font-mono">0 Kč</div>
             </div>
-            <button type="button" id="launch-card-terminal-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
-              <span>📡</span><span>GỬI SỐ TIỀN SANG MÁY QUẸT THẺ</span>
+            <div class="flex items-center gap-2">
+              <input id="pax-auth-code-input" type="text" maxlength="16" placeholder="Mã chuẩn chi / 4 số cuối thẻ (tùy chọn)" class="flex-1 px-2.5 py-2 rounded-lg bg-slate-800 border border-slate-600 text-xs text-white placeholder-slate-400 font-mono" />
+            </div>
+            <button type="button" id="confirm-pax-real-btn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
+              <span>✅</span><span>ĐÃ QUẸT THẺ XONG TRÊN PAX A8900 (Chốt Bill Ngay)</span>
+            </button>
+            <button type="button" id="launch-card-terminal-btn" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-600 font-bold text-xs flex items-center justify-center gap-1.5">
+              <span>📡</span><span>Mở màn hình mô phỏng / hiển thị số tiền cho khách</span>
             </button>
           </div>
 
@@ -657,6 +670,7 @@
           <div>
             <label class="font-bold text-stone-700 block mb-1">Loại đầu đọc thẻ đang dùng tại quán:</label>
             <select id="cfg-reader-type" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white">
+              <option value="PAX A8900 / Global Payments">PAX A8900 / Global Payments (Máy thực tế)</option>
               <option value="SumUp / GP tom NFC">SumUp Air / Solo / GP tom (Android NFC)</option>
               <option value="Comgate / ČSOB POS Terminal">Comgate / ČSOB / KB POS Terminal</option>
               <option value="Nexgo / Pax A920 Smart POS">Nexgo / PAX A920 Smart POS</option>
@@ -1075,7 +1089,7 @@
   <script type="module">
     import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getDatabase, ref, set, update, onValue, off } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getDatabase, ref, set, update, onValue, off, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const STORAGE_KEY = "thien_long_pos_cloud_v3";
     const FB_CFG_KEY = "thien_long_firebase_cfg_v1";
@@ -1214,7 +1228,7 @@
         sold_out: [],
         settings: {
           eurRate: 24,
-          readerType: "SumUp / GP tom NFC",
+          readerType: "PAX A8900 / Global Payments",
           tid: "TL620088",
           iban: "CZ6508000000001234567899",
           eetDic: "CZ26365260",
@@ -1281,16 +1295,47 @@
     let selectedVariants = {};
     let draftOrder = [];
     let kdsFilter = "all";
+    let kdsStation = localStorage.getItem("thien_long_kds_station_v1") || "all";
     let cashierTable = "B2";
     let cashierDiscount = 0;
     let cashierPayMethod = "card_terminal";
     let terminalCurrency = "CZK";
     let soundEnabled = true;
 
+    const uiRefreshHooks = [];
+    function runUiRefreshHooks() {
+      uiRefreshHooks.forEach(fn => {
+        try { fn(); } catch (e) {}
+      });
+    }
+
+    function toArray(val) {
+      if (Array.isArray(val)) return val.filter(x => x !== null && x !== undefined);
+      if (val && typeof val === "object") return Object.values(val).filter(x => x !== null && x !== undefined);
+      return [];
+    }
+
+    function normalizeTickets(rawList) {
+      return toArray(rawList).map(tk => ({
+        ...tk,
+        updatedAt: Number(tk.updatedAt || tk.createdAt || 0),
+        items: toArray(tk.items)
+      }));
+    }
+
+    function normalizeMenu(rawMenu, fallbackMenu) {
+      const arr = toArray(rawMenu).map(m => ({
+        ...m,
+        variants: toArray(m.variants)
+      })).filter(m => m.id && m.variants.length > 0);
+      return arr.length ? arr : fallbackMenu;
+    }
+
     function normalizeState(raw) {
       const base = createInitialState();
       if (!raw || typeof raw !== "object") return base;
-      const tbls = Array.isArray(raw.custom_tables) && raw.custom_tables.length ? raw.custom_tables : base.custom_tables;
+      const tblArr = toArray(raw.custom_tables);
+      const tbls = tblArr.length ? tblArr : base.custom_tables;
       TABLES = tbls;
       if (raw.role_pins && typeof raw.role_pins === "object") {
         rolePins = Object.assign({}, DEFAULT_ROLE_PINS, raw.role_pins);
@@ -1298,16 +1343,23 @@
         localStorage.setItem(ROLE_PINS_KEY, JSON.stringify(rolePins));
         localStorage.setItem(PIN_KEY, adminPin);
       }
+      const rawTickets = raw.kitchen_tickets !== undefined ? raw.kitchen_tickets : raw.tickets;
+      const rawReceipts = raw.receipts !== undefined ? raw.receipts : raw.paidReceipts;
+      const rawSoldOut = raw.sold_out !== undefined ? raw.sold_out : raw.outOfStockIds;
       return {
-        menu: Array.isArray(raw.menu) && raw.menu.length ? raw.menu : base.menu,
+        menu: normalizeMenu(raw.menu, base.menu),
         custom_tables: tbls,
         role_pins: Object.assign({}, rolePins),
-        sold_out: Array.isArray(raw.sold_out) ? raw.sold_out : (Array.isArray(raw.outOfStockIds) ? raw.outOfStockIds : []),
+        sold_out: toArray(rawSoldOut),
         settings: Object.assign({}, base.settings, raw.settings || {}),
-        kitchen_tickets: Array.isArray(raw.kitchen_tickets) ? raw.kitchen_tickets : (Array.isArray(raw.tickets) ? raw.tickets : []),
-        receipts: Array.isArray(raw.receipts) ? raw.receipts : (Array.isArray(raw.paidReceipts) ? raw.paidReceipts : []),
+        kitchen_tickets: normalizeTickets(rawTickets),
+        receipts: toArray(rawReceipts).map(r => ({ ...r, items: toArray(r.items) })),
+        void_receipts: toArray(raw.void_receipts),
+        shift_reconciliations: toArray(raw.shift_reconciliations),
         nextOrderNum: Number(raw.nextOrderNum) || 103,
-        nextReceiptNum: Number(raw.nextReceiptNum) || 2
+        nextReceiptNum: Number(raw.nextReceiptNum) || 2,
+        metaUpdatedAt: Number(raw.metaUpdatedAt) || 0,
+        resetAt: Number(raw.resetAt) || 0
       };
     }
 
@@ -1319,11 +1371,13 @@
       return createInitialState();
     }
 
-    function buildTablesSnapshot() {
+    function buildTablesSnapshot(ticketsArg, tablesArg) {
+      const tksSource = Array.isArray(ticketsArg) ? ticketsArg : appState.kitchen_tickets;
+      const tblsSource = Array.isArray(tablesArg) ? tablesArg : TABLES;
       const map = {};
-      TABLES.forEach(tb => {
-        const activeTks = appState.kitchen_tickets.filter(t => t.tableId === tb.id && t.status !== "paid");
-        const totalCzk = activeTks.reduce((sum, tk) => sum + tk.items.reduce((s, i) => s + i.price * i.qty, 0), 0);
+      tblsSource.forEach(tb => {
+        const activeTks = tksSource.filter(t => t.tableId === tb.id && t.status !== "paid" && t.status !== "void");
+        const totalCzk = activeTks.reduce((sum, tk) => sum + toArray(tk.items).reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 0), 0), 0);
         map[tb.id] = {
           id: tb.id,
           status: activeTks.some(t => t.status === "ready") ? "ready" : (activeTks.length ? "occupied" : "free"),
@@ -1332,6 +1386,73 @@
         };
       });
       return map;
+    }
+
+    function mergeById(remoteArr, localArr, idKey, tsKey, fallbackTsKey) {
+      const map = new Map();
+      toArray(remoteArr).forEach(item => {
+        if (item && item[idKey]) map.set(String(item[idKey]), item);
+      });
+      toArray(localArr).forEach(item => {
+        if (!item || !item[idKey]) return;
+        const k = String(item[idKey]);
+        const prev = map.get(k);
+        if (!prev) {
+          map.set(k, item);
+        } else {
+          const prevTs = Number(prev[tsKey] || (fallbackTsKey ? prev[fallbackTsKey] : 0) || 0);
+          const nextTs = Number(item[tsKey] || (fallbackTsKey ? item[fallbackTsKey] : 0) || 0);
+          if (nextTs >= prevTs) map.set(k, item);
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => {
+        const aTs = Number(a[fallbackTsKey || tsKey] || a[tsKey] || 0);
+        const bTs = Number(b[fallbackTsKey || tsKey] || b[tsKey] || 0);
+        return bTs - aTs;
+      });
+    }
+
+    function mergeCloudStates(remoteRaw, localPayload) {
+      if (!remoteRaw || typeof remoteRaw !== "object") return localPayload;
+      const remoteResetAt = Number(remoteRaw.resetAt || 0);
+      const localResetAt = Number(localPayload.resetAt || 0);
+      if (localResetAt > remoteResetAt) return localPayload;
+      if (remoteResetAt > localResetAt) return remoteRaw;
+
+      const mergedTickets = mergeById(
+        normalizeTickets(remoteRaw.kitchen_tickets),
+        normalizeTickets(localPayload.kitchen_tickets),
+        "id",
+        "updatedAt",
+        "createdAt"
+      );
+      const mergedReceipts = mergeById(remoteRaw.receipts, localPayload.receipts, "receiptNo", "paidAt", "paidAt");
+      const mergedVoids = mergeById(remoteRaw.void_receipts, localPayload.void_receipts, "voidNo", "at", "at").slice(0, 200);
+      const mergedRecons = mergeById(remoteRaw.shift_reconciliations, localPayload.shift_reconciliations, "id", "savedAt", "savedAt").slice(0, 60);
+
+      const useLocalMeta = Number(localPayload.metaUpdatedAt || 0) >= Number(remoteRaw.metaUpdatedAt || 0);
+      const mergedTablesList = useLocalMeta
+        ? toArray(localPayload.custom_tables)
+        : (toArray(remoteRaw.custom_tables).length ? toArray(remoteRaw.custom_tables) : toArray(localPayload.custom_tables));
+
+      return {
+        tables: buildTablesSnapshot(mergedTickets, mergedTablesList),
+        kitchen_tickets: mergedTickets,
+        sold_out: useLocalMeta ? toArray(localPayload.sold_out) : toArray(remoteRaw.sold_out),
+        receipts: mergedReceipts,
+        void_receipts: mergedVoids,
+        shift_reconciliations: mergedRecons,
+        settings: useLocalMeta ? localPayload.settings : (remoteRaw.settings || localPayload.settings),
+        menu: useLocalMeta ? toArray(localPayload.menu) : (toArray(remoteRaw.menu).length ? toArray(remoteRaw.menu) : toArray(localPayload.menu)),
+        custom_tables: mergedTablesList,
+        role_pins: useLocalMeta ? localPayload.role_pins : (remoteRaw.role_pins || localPayload.role_pins),
+        nextOrderNum: Math.max(Number(remoteRaw.nextOrderNum) || 103, Number(localPayload.nextOrderNum) || 103),
+        nextReceiptNum: Math.max(Number(remoteRaw.nextReceiptNum) || 2, Number(localPayload.nextReceiptNum) || 2),
+        metaUpdatedAt: Math.max(Number(remoteRaw.metaUpdatedAt) || 0, Number(localPayload.metaUpdatedAt) || 0),
+        resetAt: Math.max(remoteResetAt, localResetAt),
+        updatedAt: Date.now(),
+        updatedBy: localPayload.updatedBy || staffSession.name
+      };
     }
 
     function updateOfflineQueueUI() {
@@ -1348,7 +1469,7 @@
     function flushOfflineQueue() {
       if (!fbDb || !fbRootRef || !isFirebaseOnline || offlineQueue.length === 0) return;
       const latest = offlineQueue[offlineQueue.length - 1];
-      set(fbRootRef, latest).then(() => {
+      runTransaction(fbRootRef, (remote) => mergeCloudStates(remote, latest)).then(() => {
         offlineQueue = [];
         localStorage.setItem(QUEUE_KEY, "[]");
         lastSyncTimestamp = Date.now();
@@ -1358,7 +1479,10 @@
       }).catch(() => {});
     }
 
-    function saveState(broadcast = true) {
+    function saveState(broadcast = true, isMetaChange = false) {
+      if (isMetaChange) {
+        appState.metaUpdatedAt = Date.now();
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {}
@@ -1371,17 +1495,21 @@
           kitchen_tickets: appState.kitchen_tickets,
           sold_out: appState.sold_out,
           receipts: appState.receipts,
+          void_receipts: Array.isArray(appState.void_receipts) ? appState.void_receipts : [],
+          shift_reconciliations: Array.isArray(appState.shift_reconciliations) ? appState.shift_reconciliations : [],
           settings: appState.settings,
           menu: appState.menu,
           custom_tables: appState.custom_tables,
           role_pins: rolePins,
           nextOrderNum: appState.nextOrderNum,
           nextReceiptNum: appState.nextReceiptNum,
+          metaUpdatedAt: Number(appState.metaUpdatedAt) || 0,
+          resetAt: Number(appState.resetAt) || 0,
           updatedAt: Date.now(),
           updatedBy: staffSession.name
         };
         if (isFirebaseOnline) {
-          set(fbRootRef, cloudPayload).then(() => {
+          runTransaction(fbRootRef, (remote) => mergeCloudStates(remote, cloudPayload)).then(() => {
             lastSyncTimestamp = Date.now();
             updateCloudHeaderUI();
           }).catch(() => {
@@ -1404,6 +1532,14 @@
         }
       };
     }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === STORAGE_KEY && ev.newValue) {
+        try {
+          applyIncomingState(JSON.parse(ev.newValue));
+        } catch (e) {}
+      }
+    });
 
     function applyIncomingState(incoming) {
       const prevNew = appState.kitchen_tickets.filter(t => t.status === "new").length;
@@ -1549,7 +1685,7 @@
     }
 
     function getTableActiveTickets(tId) {
-      return appState.kitchen_tickets.filter(t => t.tableId === tId && t.status !== "paid");
+      return appState.kitchen_tickets.filter(t => t.tableId === tId && t.status !== "paid" && t.status !== "void");
     }
 
     function getTableBillItems(tId) {
@@ -1674,11 +1810,11 @@
       const goCheckoutBtn = document.getElementById("waiter-go-checkout-btn");
       if (existing.length > 0) {
         exBox.classList.remove("hidden");
-        goCheckoutBtn.classList.toggle("hidden", staffSession.role !== "admin");
+        goCheckoutBtn.classList.toggle("hidden", !["admin", "cashier"].includes(staffSession.role));
         const exTotal = existing.reduce((s, it) => s + it.price * it.qty, 0);
         document.getElementById("waiter-existing-total").textContent = czk(exTotal);
         document.getElementById("waiter-existing-items").innerHTML = existing.map(e =>
-          `<div>• ${e.qty}x ${dishName(e.dish)} (${e.status === "ready" ? "✅ Xong" : (e.status === "cooking" ? "🍳 Đang nấu" : "🆕 Chờ bếp")})</div>`
+          `<div>• ${e.qty}x ${dishName(e.dish)} (${e.status === "served" ? "🍽️ Đã ra món" : (e.status === "ready" ? "✅ Xong" : (e.status === "cooking" ? "🍳 Đang nấu" : "🆕 Chờ bếp"))})</div>`
         ).join("");
       } else {
         exBox.classList.add("hidden");
@@ -1687,27 +1823,53 @@
     }
 
     /* ---------------- TAB 2: RENDER KITCHEN KDS ---------------- */
+    function isBarItem(it) {
+      const dish = appState.menu.find(m => m.id === it.dishId);
+      return !!(dish && dish.cat === "drinks");
+    }
+
+    function getTicketStationItems(tk, station) {
+      const tagged = (tk.items || []).map((it, origIdx) => ({ it, origIdx }));
+      if (station === "kitchen") return tagged.filter(x => !isBarItem(x.it));
+      if (station === "bar") return tagged.filter(x => isBarItem(x.it));
+      return tagged;
+    }
+
     function renderKitchen() {
       const allActive = appState.kitchen_tickets.filter(t => ["new", "cooking", "ready"].includes(t.status));
-      const newCount = allActive.filter(t => t.status === "new").length;
-      const cookCount = allActive.filter(t => t.status === "cooking").length;
-      const readyCount = allActive.filter(t => t.status === "ready").length;
+      const kitchenTickets = allActive.filter(t => getTicketStationItems(t, "kitchen").length > 0);
+      const barTickets = allActive.filter(t => getTicketStationItems(t, "bar").length > 0);
 
-      document.getElementById("kds-badge").textContent = newCount + cookCount;
-      document.getElementById("kds-count-all").textContent = allActive.length;
+      document.getElementById("kds-st-all").textContent = allActive.length;
+      document.getElementById("kds-st-kitchen").textContent = kitchenTickets.length;
+      document.getElementById("kds-st-bar").textContent = barTickets.length;
+
+      document.querySelectorAll(".kds-station-btn").forEach(btn => {
+        const active = btn.dataset.kdsStation === kdsStation;
+        btn.className = `kds-station-btn px-3 py-1.5 rounded-lg transition ${active ? "bg-[#DFB758] text-stone-950 shadow" : "text-amber-100 hover:bg-emerald-900"}`;
+      });
+
+      const stationActive = kdsStation === "kitchen" ? kitchenTickets : (kdsStation === "bar" ? barTickets : allActive);
+      const newCount = stationActive.filter(t => t.status === "new").length;
+      const cookCount = stationActive.filter(t => t.status === "cooking").length;
+      const readyCount = stationActive.filter(t => t.status === "ready").length;
+
+      document.getElementById("kds-badge").textContent = allActive.filter(t => t.status === "new" || t.status === "cooking").length;
+      document.getElementById("kds-count-all").textContent = stationActive.length;
       document.getElementById("kds-count-new").textContent = newCount;
       document.getElementById("kds-count-cooking").textContent = cookCount;
       document.getElementById("kds-count-ready").textContent = readyCount;
 
+      const totalReadyAll = allActive.filter(t => t.status === "ready").length;
       const readyBadge = document.getElementById("waiter-ready-badge");
-      if (readyCount > 0) {
-        readyBadge.textContent = readyCount;
+      if (totalReadyAll > 0) {
+        readyBadge.textContent = totalReadyAll;
         readyBadge.classList.remove("hidden");
       } else {
         readyBadge.classList.add("hidden");
       }
 
-      const shown = kdsFilter === "all" ? allActive : allActive.filter(t => t.status === kdsFilter);
+      const shown = kdsFilter === "all" ? stationActive : stationActive.filter(t => t.status === kdsFilter);
       const grid = document.getElementById("kds-tickets-grid");
       const empty = document.getElementById("kds-empty");
 
@@ -1740,15 +1902,23 @@
           actionBtnCls = "bg-stone-800 hover:bg-stone-700 text-white";
         }
 
-        const itemsHtml = tk.items.map((it, idx) => {
+        const stationTag = kdsStation === "kitchen"
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-black/25 font-black">🔥 BẾP</span>`
+          : (kdsStation === "bar" ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-black/25 font-black">🍺 BAR</span>` : "");
+
+        const visibleItems = getTicketStationItems(tk, kdsStation);
+        const itemsHtml = visibleItems.map(({ it, origIdx }) => {
           const dish = appState.menu.find(m => m.id === it.dishId);
           const vr = dish ? (dish.variants[it.variantIdx] || dish.variants[0]) : { l: "" };
+          const barPill = (kdsStation === "all" && dish && dish.cat === "drinks")
+            ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-extrabold">🍺 Bar</span>`
+            : "";
           return `
-            <div data-kds-toggle-item="${tk.id}" data-item-idx="${idx}" class="py-2.5 border-b border-stone-200 last:border-0 cursor-pointer select-none ${it.done ? "opacity-45 line-through" : ""}">
+            <div data-kds-toggle-item="${tk.id}" data-item-idx="${origIdx}" class="py-2.5 border-b border-stone-200 last:border-0 cursor-pointer select-none ${it.done ? "opacity-45 line-through" : ""}">
               <div class="flex items-baseline justify-between gap-2">
                 <div class="font-extrabold text-base text-stone-900">
                   <span class="inline-block ${it.done ? "bg-emerald-700 text-white" : "bg-stone-900 text-[#DFB758]"} px-2 py-0.5 rounded-lg mr-1.5">${it.done ? "✓" : it.qty + "x"}</span>
-                  ${dish ? dish.vi : it.dishId}
+                  ${dish ? dish.vi : it.dishId}${barPill}
                 </div>
                 <span class="text-xs font-bold px-2 py-0.5 rounded bg-stone-200 text-stone-800">${vr.l}</span>
               </div>
@@ -1762,7 +1932,7 @@
           <article class="bg-[#FDFBF5] rounded-2xl shadow-md border-2 ${isLate ? "border-red-600 urgent-pulse" : "border-[#DFD1B0]"} overflow-hidden flex flex-col">
             <div class="${headerCls} px-4 py-3 flex items-center justify-between">
               <div>
-                <div class="font-extrabold text-lg">${tableName(tk.tableId)} • #${tk.id}</div>
+                <div class="font-extrabold text-lg flex items-center gap-1.5">${tableName(tk.tableId)} • #${tk.id} ${stationTag}</div>
                 <div class="text-xs font-bold opacity-95">${statusText} • 👤 ${tk.staffName || "NV"}</div>
               </div>
               <div class="text-right">
@@ -1789,7 +1959,7 @@
       const paidSum = appState.receipts.reduce((s, r) => s + r.totalCzk, 0);
       const cardReceipts = appState.receipts.filter(r => r.payMethod === "card_terminal");
       const cardSum = cardReceipts.reduce((s, r) => s + r.totalCzk, 0);
-      const openTableIds = [...new Set(appState.kitchen_tickets.filter(t => t.status !== "paid").map(t => t.tableId))];
+      const openTableIds = [...new Set(appState.kitchen_tickets.filter(t => t.status !== "paid" && t.status !== "void").map(t => t.tableId))];
       const openSum = openTableIds.reduce((s, id) => s + getTableBillItems(id).reduce((a, b) => a + b.price * b.qty, 0), 0);
 
       document.getElementById("stat-rev-czk").textContent = czk(paidSum);
@@ -2101,7 +2271,7 @@
       };
       appState.receipts.unshift(receipt);
       appState.kitchen_tickets.forEach(tk => {
-        if (tk.tableId === cashierTable && tk.status !== "paid") tk.status = "paid";
+        if (tk.tableId === cashierTable && tk.status !== "paid" && tk.status !== "void") { tk.status = "paid"; tk.updatedAt = Date.now(); }
       });
       cashierDiscount = 0;
       document.getElementById("cash-given-input").value = "";
@@ -2157,6 +2327,7 @@
       renderKitchen();
       renderCashier();
       renderAdmin();
+      runUiRefreshHooks();
     }
 
     /* ---------------- EVENT BINDINGS ---------------- */
@@ -2223,6 +2394,7 @@
         if (email.includes("bep") || email.includes("kitchen")) autoRole = "kitchen";
         if (email.includes("thungan") || email.includes("admin") || email.includes("info")) autoRole = "admin";
         staffSession = { name: email.split("@")[0], role: autoRole, email: cred.user.email };
+        localStorage.setItem(STAFF_SESSION_KEY, JSON.stringify(staffSession));
         currentRole = autoRole === "admin" ? "cashier" : autoRole;
         document.getElementById("staff-login-modal").classList.add("hidden");
         renderAll();
@@ -2300,7 +2472,7 @@
       localStorage.setItem(PIN_KEY, pa);
       localStorage.setItem(ROLE_PINS_KEY, JSON.stringify(rolePins));
       appState.role_pins = Object.assign({}, rolePins);
-      saveState(true);
+      saveState(true, true);
       toast("🔐 Đã lưu và đồng bộ bộ 4 mã PIN cho từng khâu!");
     });
 
@@ -2351,7 +2523,7 @@
     /* Waiter Events */
     document.getElementById("waiter-table-grid").addEventListener("click", e => {
       const btn = e.target.closest("[data-pick-table]");
-      if (btn) { selectedTable = btn.dataset.pickTable; renderWaiter(); }
+      if (btn) { selectedTable = btn.dataset.pickTable; cashierTable = selectedTable; renderWaiter(); runUiRefreshHooks(); }
     });
     document.getElementById("waiter-cats").addEventListener("click", e => {
       const btn = e.target.closest("[data-pick-cat]");
@@ -2418,6 +2590,7 @@
         tableId: selectedTable,
         staffName: staffSession.name,
         createdAt: Date.now(),
+        updatedAt: Date.now(),
         status: "new",
         note: document.getElementById("waiter-order-note").value.trim(),
         items: draftOrder.map(d => ({ ...d, done: false }))
@@ -2449,7 +2622,7 @@
     document.getElementById("confirm-transfer-btn").addEventListener("click", () => {
       const targetId = document.getElementById("transfer-to-select").value;
       appState.kitchen_tickets.forEach(tk => {
-        if (tk.tableId === selectedTable && tk.status !== "paid") tk.tableId = targetId;
+        if (tk.tableId === selectedTable && tk.status !== "paid" && tk.status !== "void") { tk.tableId = targetId; tk.updatedAt = Date.now(); }
       });
       toast(`⇄ Đã chuyển toàn bộ đơn từ ${tableName(selectedTable)} sang ${tableName(targetId)}!`);
       selectedTable = targetId;
@@ -2461,6 +2634,14 @@
     document.getElementById("close-transfer-btn").onclick = () => document.getElementById("transfer-modal").classList.add("hidden");
 
     /* Kitchen KDS Events */
+    document.querySelectorAll(".kds-station-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        kdsStation = btn.dataset.kdsStation;
+        localStorage.setItem("thien_long_kds_station_v1", kdsStation);
+        renderKitchen();
+      });
+    });
+
     document.querySelectorAll(".kds-filter-btn").forEach(btn => {
       btn.addEventListener("click", () => { kdsFilter = btn.dataset.kdsFilter; renderKitchen(); });
     });
@@ -2473,6 +2654,7 @@
           const it = tk.items[Number(itemRow.dataset.itemIdx)];
           it.done = !it.done;
           if (tk.status === "new" && it.done) tk.status = "cooking";
+          tk.updatedAt = Date.now();
           saveState(true);
           renderAll();
         }
@@ -2491,6 +2673,7 @@
       } else if (tk.status === "ready") {
         tk.status = "served";
       }
+      tk.updatedAt = Date.now();
       saveState(true);
       renderAll();
     });
@@ -2517,7 +2700,7 @@
       const id = btn.dataset.kds86Id;
       if (appState.sold_out.includes(id)) appState.sold_out = appState.sold_out.filter(x => x !== id);
       else appState.sold_out.push(id);
-      saveState(true);
+      saveState(true, true);
       renderAll();
       document.getElementById("open-86-modal-btn").click();
     });
@@ -2528,6 +2711,7 @@
       const btn = e.target.closest("[data-cashier-table]");
       if (!btn) return;
       cashierTable = btn.dataset.cashierTable;
+      selectedTable = cashierTable;
       document.getElementById("cash-given-input").value = "";
       renderCashier();
     });
@@ -2614,9 +2798,29 @@
     document.getElementById("term-retry-btn").addEventListener("click", resetTerminalStages);
     document.getElementById("close-terminal-modal-btn").onclick = () => document.getElementById("card-terminal-modal").classList.add("hidden");
 
+    document.getElementById("confirm-pax-real-btn").addEventListener("click", () => {
+      const items = getTableBillItems(cashierTable);
+      if (items.length === 0) {
+        toast("⚠️ Bàn trống, chưa có món để chốt thanh toán thẻ!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      const authInp = document.getElementById("pax-auth-code-input");
+      const rawAuth = (authInp?.value || "").trim();
+      const authCode = rawAuth || ("PAX" + String(Date.now()).slice(-5));
+      const readerLabel = appState.settings.readerType || "PAX A8900 / Global Payments";
+      document.getElementById("pos-last-auth").textContent = `Đã xác nhận ${readerLabel} (AUTH: ${authCode})`;
+      if (authInp) authInp.value = "";
+      finalizePayment("card_terminal", {
+        cardLabel: readerLabel,
+        authCode,
+        tid: appState.settings.tid || "TL620088",
+        currency: terminalCurrency
+      });
+    });
+
     document.getElementById("complete-checkout-btn").addEventListener("click", () => {
       if (cashierPayMethod === "card_terminal") {
-        document.getElementById("launch-card-terminal-btn").click();
+        document.getElementById("confirm-pax-real-btn").click();
         return;
       }
       finalizePayment(cashierPayMethod, null);
@@ -2671,7 +2875,7 @@
       appState.settings.eetShop = document.getElementById("cfg-eet-shop").value.trim() || "11";
       appState.settings.eetPos = document.getElementById("cfg-eet-pos").value.trim() || "POS-TL62-01";
       appState.settings.eetMode = document.getElementById("cfg-eet-mode").value;
-      saveState(true);
+      saveState(true, true);
       document.getElementById("terminal-config-modal").classList.add("hidden");
       renderAll();
       toast("💾 Đã lưu cấu hình POS, tỷ giá & EET 2.0!");
@@ -2704,7 +2908,7 @@
       const id = btn.dataset.toggle86;
       if (appState.sold_out.includes(id)) appState.sold_out = appState.sold_out.filter(x => x !== id);
       else appState.sold_out.push(id);
-      saveState(true);
+      saveState(true, true);
       renderAll();
     });
     document.getElementById("admin-menu-list").addEventListener("change", e => {
@@ -2714,7 +2918,7 @@
       const newP = Number(inp.value);
       if (dish && newP > 0) {
         dish.variants[0].p = newP;
-        saveState(true);
+        saveState(true, true);
         renderAll();
         toast(`💰 Đã cập nhật giá ${dish.vi}: ${czk(newP)}`);
       }
@@ -2786,7 +2990,9 @@
 
     document.getElementById("reset-demo-btn").addEventListener("click", () => {
       appState = createInitialState();
-      saveState(true);
+      appState.resetAt = Date.now();
+      appState.metaUpdatedAt = Date.now();
+      saveState(true, true);
       renderAll();
       toast("🔄 Đã nạp lại dữ liệu mẫu ban đầu!");
     });
@@ -2851,7 +3057,7 @@
         toast(`🍽️ Đã thêm món mới: ${vi}`);
       }
       resetDishForm();
-      saveState(true);
+      saveState(true, true);
       renderAll();
     });
 
@@ -2883,7 +3089,7 @@
         if (m && confirm(`Xóa món "${m.vi}" khỏi thực đơn?`)) {
           appState.menu = appState.menu.filter(x => x.id !== id);
           appState.sold_out = appState.sold_out.filter(x => x !== id);
-          saveState(true);
+          saveState(true, true);
           renderAll();
           toast(`🗑️ Đã xóa món ${m.vi}`);
         }
@@ -2909,7 +3115,7 @@
       document.getElementById("new-table-vi").value = "";
       document.getElementById("new-table-cz").value = "";
       document.getElementById("new-table-de").value = "";
-      saveState(true);
+      saveState(true, true);
       renderAll();
       toast(`🪑 Đã thêm ${vi} (${zone})!`);
     });
@@ -2930,7 +3136,7 @@
       appState.custom_tables = TABLES;
       if (selectedTable === tId) selectedTable = TABLES[0].id;
       if (cashierTable === tId) cashierTable = TABLES[0].id;
-      saveState(true);
+      saveState(true, true);
       renderAll();
       toast("🗑️ Đã xóa bàn!");
     });
@@ -2979,6 +3185,170 @@
         connectFirebaseFromConfig(savedFbCfg);
       }
     } catch (e) {}
+
+
+    (function initShiftReconciliation() {
+      const RECON_KEY = "thien_long_shift_reconciliations_v1";
+      const FLOAT_KEY = "thien_long_shift_float_v1";
+      const rateNow = () => Number(appState?.settings?.eurRate) || 24;
+      const fmtCzk = (n) => Number(n || 0).toLocaleString("cs-CZ") + " Kč";
+
+      appState.shift_reconciliations = Array.isArray(appState.shift_reconciliations) && appState.shift_reconciliations.length
+        ? appState.shift_reconciliations
+        : JSON.parse(localStorage.getItem(RECON_KEY) || "[]");
+      appState.void_receipts = Array.isArray(appState.void_receipts) ? appState.void_receipts : [];
+
+      let savedFloat = { czk: 0, eur: 0 };
+      try {
+        const sf = JSON.parse(localStorage.getItem(FLOAT_KEY) || "null");
+        if (sf && typeof sf === "object") savedFloat = { czk: Number(sf.czk || 0), eur: Number(sf.eur || 0) };
+      } catch (e) {}
+
+      const adminSec = document.getElementById("view-admin");
+      if (!adminSec || document.getElementById("tl-shift-recon-panel")) return;
+
+      const panel = document.createElement("div");
+      panel.id = "tl-shift-recon-panel";
+      panel.className = "bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#0A291D] shadow-sm space-y-3 text-xs";
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-base text-[#0A291D]">🧾 Đối Soát Cuối Ca (Quỹ Đầu Ca, Z-Report, PAX A8900 &amp; Hủy Bill)</h3>
+            <p class="text-[11px] text-stone-500">Két phải có = Quỹ tiền lẻ đầu ca + Doanh thu tiền mặt − Hoàn tiền mặt. Tự đồng bộ Cloud.</p>
+          </div>
+          <button type="button" id="tl-save-recon-btn" class="px-3.5 py-2 rounded-xl bg-[#134632] text-amber-200 font-extrabold">
+            💾 Lưu Chốt Ca
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-300">
+            <div class="text-emerald-900 font-extrabold">💰 Quỹ đầu ca (Kč)</div>
+            <input id="tl-float-czk" type="number" min="0" value="${savedFloat.czk || ""}" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-emerald-400 font-mono font-extrabold bg-white" placeholder="0" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-300">
+            <div class="text-emerald-900 font-extrabold">💶 Quỹ đầu ca (EUR)</div>
+            <input id="tl-float-eur" type="number" min="0" step="0.5" value="${savedFloat.eur || ""}" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-emerald-400 font-mono font-extrabold bg-white" placeholder="0" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
+            <div class="text-stone-500 font-bold">Thực đếm két (Kč)</div>
+            <input id="tl-cnt-cash-czk" type="number" min="0" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-stone-300 font-mono font-extrabold" placeholder="0" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
+            <div class="text-stone-500 font-bold">Thực đếm két (EUR)</div>
+            <input id="tl-cnt-cash-eur" type="number" min="0" step="0.5" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-stone-300 font-mono font-extrabold" placeholder="0" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
+            <div class="text-stone-500 font-bold">Batch PAX A8900 (Kč)</div>
+            <input id="tl-cnt-card-czk" type="number" min="0" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-stone-300 font-mono font-extrabold" placeholder="0" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
+            <div class="text-stone-500 font-bold">Cọc khách đã trừ (Kč)</div>
+            <input id="tl-cnt-deposit-czk" type="number" min="0" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-stone-300 font-mono font-extrabold" placeholder="0" />
+          </div>
+        </div>
+
+        <div id="tl-recon-summary" class="p-3 rounded-xl bg-amber-50 border border-amber-300 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-bold"></div>
+        <textarea id="tl-recon-note" rows="2" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white" placeholder="Ghi chú lệch ca, bill hủy/hoàn, voucher, tồn kho cần nhập thêm..."></textarea>
+        <div id="tl-recon-history" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+      `;
+      adminSec.appendChild(panel);
+
+      function calcRecon() {
+        const receipts = Array.isArray(appState.receipts) ? appState.receipts : [];
+        const voids = Array.isArray(appState.void_receipts) ? appState.void_receipts : [];
+
+        const sysCashCzk = receipts.filter(r => r.payMethod === "cash_czk").reduce((s, r) => s + Number(r.totalCzk || 0), 0);
+        const sysCashEurCzk = receipts.filter(r => r.payMethod === "cash_eur").reduce((s, r) => s + Number(r.totalCzk || 0), 0);
+        const sysCardCzk = receipts.filter(r => r.payMethod === "card_terminal").reduce((s, r) => s + Number(r.totalCzk || 0), 0);
+        const sysQrCzk = receipts.filter(r => r.payMethod === "qr_platba").reduce((s, r) => s + Number(r.totalCzk || 0), 0);
+        const cashRefundCzk = voids
+          .filter(v => v.kind === "refund" && (v.payMethod === "cash_czk" || v.payMethod === "cash_eur"))
+          .reduce((s, v) => s + Number(v.amountCzk || 0), 0);
+
+        const floatCzk = Number(document.getElementById("tl-float-czk").value || 0);
+        const floatEur = Number(document.getElementById("tl-float-eur").value || 0);
+        const floatTotalCzk = floatCzk + Math.round(floatEur * rateNow());
+
+        const cntCashCzk = Number(document.getElementById("tl-cnt-cash-czk").value || 0);
+        const cntCashEurCzk = Math.round(Number(document.getElementById("tl-cnt-cash-eur").value || 0) * rateNow());
+        const cntCardCzk = Number(document.getElementById("tl-cnt-card-czk").value || 0);
+        const depCzk = Number(document.getElementById("tl-cnt-deposit-czk").value || 0);
+
+        const expectedCashDrawerCzk = Math.max(0, floatTotalCzk + sysCashCzk + sysCashEurCzk - cashRefundCzk);
+        const diffCash = (cntCashCzk + cntCashEurCzk) - expectedCashDrawerCzk;
+        const diffCard = cntCardCzk - sysCardCzk;
+        const voidCount = voids.length;
+        const soldOutCount = Array.isArray(appState.sold_out) ? appState.sold_out.length : 0;
+
+        document.getElementById("tl-recon-summary").innerHTML = `
+          <div>
+            <div class="text-[10px] text-stone-500">KÉT PHẢI CÓ (Đầu ca + TM − Hoàn)</div>
+            <div class="text-sm font-black text-[#0A291D]">${fmtCzk(expectedCashDrawerCzk)}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-stone-500">LỆCH TIỀN MẶT</div>
+            <div class="text-sm font-black ${diffCash === 0 ? "text-emerald-700" : "text-red-700"}">${diffCash > 0 ? "+" : ""}${fmtCzk(diffCash)}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-stone-500">LỆCH MÁY THẺ (PAX A8900)</div>
+            <div class="text-sm font-black ${diffCard === 0 ? "text-emerald-700" : "text-red-700"}">${diffCard > 0 ? "+" : ""}${fmtCzk(diffCard)}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-stone-500">KHÁC</div>
+            <div class="text-[11px] text-stone-800">QR: ${fmtCzk(sysQrCzk)} • Hủy: ${voidCount} • Hết: ${soldOutCount} • Cọc: -${fmtCzk(depCzk)}</div>
+          </div>
+        `;
+
+        const hist = document.getElementById("tl-recon-history");
+        hist.innerHTML = appState.shift_reconciliations.slice(0, 6).map(x => `
+          <div class="p-2 rounded-xl bg-white border border-stone-200 flex flex-wrap justify-between gap-2">
+            <span><strong>${new Date(x.savedAt).toLocaleString("cs-CZ")}</strong> • ${x.by || "Admin"} ${x.floatTotalCzk ? `(Quỹ ${fmtCzk(x.floatTotalCzk)})` : ""} — ${x.note || "Không ghi chú"}</span>
+            <span class="font-mono font-bold">TM lệch ${fmtCzk(x.diffCash)} | Thẻ lệch ${fmtCzk(x.diffCard)}</span>
+          </div>
+        `).join("") || `<div class="text-stone-400">Chưa có bản chốt ca nào được lưu.</div>`;
+
+        return {
+          floatCzk, floatEur, floatTotalCzk, expectedCashDrawerCzk, cashRefundCzk,
+          sysCashCzk, sysCashEurCzk, sysCardCzk, sysQrCzk,
+          cntCashCzk, cntCashEurCzk, cntCardCzk, depCzk,
+          diffCash, diffCard, voidCount, soldOutCount
+        };
+      }
+
+      ["tl-float-czk", "tl-float-eur"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+          localStorage.setItem(FLOAT_KEY, JSON.stringify({
+            czk: Number(document.getElementById("tl-float-czk").value || 0),
+            eur: Number(document.getElementById("tl-float-eur").value || 0)
+          }));
+          calcRecon();
+        });
+      });
+
+      ["tl-cnt-cash-czk", "tl-cnt-cash-eur", "tl-cnt-card-czk", "tl-cnt-deposit-czk"].forEach(id => {
+        document.getElementById(id).addEventListener("input", calcRecon);
+      });
+
+      document.getElementById("tl-save-recon-btn").addEventListener("click", () => {
+        const snap = calcRecon();
+        const entry = Object.assign({}, snap, {
+          id: "Z-" + Date.now().toString(36).toUpperCase(),
+          savedAt: Date.now(),
+          by: staffSession?.name || "Chủ Nhà Hàng",
+          note: document.getElementById("tl-recon-note").value.trim()
+        });
+        appState.shift_reconciliations.unshift(entry);
+        localStorage.setItem(RECON_KEY, JSON.stringify(appState.shift_reconciliations.slice(0, 60)));
+        if (typeof saveState === "function") saveState(true);
+        document.getElementById("tl-recon-note").value = "";
+        calcRecon();
+        if (typeof toast === "function") toast("💾 Đã lưu đối soát cuối ca!");
+      });
+
+      uiRefreshHooks.push(calcRecon);
+      calcRecon();
+    })();
 
     (function initVoidRefundReceipts() {
   const VOID_KEY = "thien_long_void_receipts_v1";
@@ -3090,7 +3460,7 @@
     // Nếu hủy bàn đang mở thì đóng các phiếu chưa thanh toán của bàn đó
     if (!isRefund && Array.isArray(appState.kitchen_tickets)) {
       appState.kitchen_tickets.forEach(tk => {
-        if (tk.tableId === cashierTable && tk.status !== "paid") tk.status = "void";
+        if (tk.tableId === cashierTable && tk.status !== "paid" && tk.status !== "void") { tk.status = "void"; tk.updatedAt = Date.now(); }
       });
     }
 
@@ -3110,8 +3480,187 @@
     recordVoidOrRefund("refund");
   });
 
+  document.getElementById("tl-cnt-cash-czk")?.addEventListener("input", renderVoidList);
+  document.querySelector('[data-role="admin"]')?.addEventListener("click", renderVoidList);
+  uiRefreshHooks.push(renderVoidList);
   renderVoidList();
 })();
+
+(function initTableOrderDelete() {
+  const VOID_KEY = "thien_long_void_receipts_v1";
+  const host = document.getElementById("view-waiter");
+  if (!host || document.getElementById("tl-table-manage-bar")) return;
+
+  const bar = document.createElement("div");
+  bar.id = "tl-table-manage-bar";
+  bar.className = "px-3 py-2 bg-amber-50 border-t border-amber-300 text-xs space-y-2";
+  bar.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="font-extrabold text-[#0A291D]">✂️ Sửa / Xóa món đã gửi bếp</span>
+      <button type="button" id="tl-clear-table-tickets-btn" class="px-2 py-1 rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold text-[11px]">
+        Xóa hết phiếu bàn
+      </button>
+    </div>
+    <div id="tl-sent-items-list" class="space-y-1 max-h-36 overflow-y-auto"></div>
+  `;
+
+  const existingBox = document.getElementById("waiter-existing-bill");
+  if (existingBox && existingBox.parentElement) {
+    existingBox.insertAdjacentElement("afterend", bar);
+  } else {
+    host.appendChild(bar);
+  }
+
+  function resolveItemLabel(it) {
+    const dish = Array.isArray(appState.menu) ? appState.menu.find(m => m.id === it.dishId) : null;
+    const baseName = dish ? dishName(dish) : (it.name || it.dishId || "Món");
+    const vr = dish && Array.isArray(dish.variants) && dish.variants.length > 1
+      ? (dish.variants[it.variantIdx] || dish.variants[0])
+      : null;
+    return vr && vr.l ? `${baseName} (${vr.l})` : baseName;
+  }
+
+  function renderSentItems() {
+    const listEl = document.getElementById("tl-sent-items-list");
+    if (!listEl) return;
+    const tId = selectedTable;
+    const tickets = Array.isArray(appState.kitchen_tickets) ? appState.kitchen_tickets : [];
+    const rows = [];
+
+    tickets.forEach((tk, tIdx) => {
+      if (tk.tableId !== tId || tk.status === "paid" || tk.status === "void") return;
+      (tk.items || []).forEach((it, iIdx) => {
+        rows.push({
+          tIdx,
+          iIdx,
+          name: resolveItemLabel(it),
+          qty: Number(it.qty || 1),
+          price: Number(it.price || 0)
+        });
+      });
+    });
+
+    if (!rows.length) {
+      bar.classList.add("hidden");
+      listEl.innerHTML = "";
+      return;
+    }
+
+    bar.classList.remove("hidden");
+    listEl.innerHTML = rows.map(r => `
+      <div class="flex items-center justify-between gap-2 bg-white px-2 py-1.5 rounded-lg border border-stone-200">
+        <span class="font-bold truncate">${r.qty}x ${r.name}</span>
+        <div class="flex gap-1 shrink-0">
+          <button type="button" data-dec="${r.tIdx}:${r.iIdx}" class="px-2 py-0.5 rounded bg-stone-200 hover:bg-stone-300 font-extrabold">−1</button>
+          <button type="button" data-del="${r.tIdx}:${r.iIdx}" class="px-2 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-800 font-extrabold">✕</button>
+        </div>
+      </div>
+    `).join("");
+
+    listEl.querySelectorAll("[data-dec]").forEach(btn => {
+      btn.onclick = () => {
+        const [tIdx, iIdx] = btn.dataset.dec.split(":").map(Number);
+        const tk = appState.kitchen_tickets?.[tIdx];
+        const item = tk?.items?.[iIdx];
+        if (!item) return;
+        const label = resolveItemLabel(item);
+        const unitPrice = Number(item.price || 0);
+        if ((item.qty || 1) > 1) {
+          item.qty -= 1;
+        } else {
+          tk.items.splice(iIdx, 1);
+          if (tk.items.length === 0) tk.status = "void";
+        }
+        tk.updatedAt = Date.now();
+        appState.void_receipts = Array.isArray(appState.void_receipts) ? appState.void_receipts : [];
+        appState.void_receipts.unshift({
+          voidNo: "VD-" + Date.now().toString(36).toUpperCase(),
+          kind: "void_item",
+          tableId: tId,
+          amountCzk: unitPrice,
+          amountEur: Number((unitPrice / rate()).toFixed(2)),
+          reason: `Giảm 1x ${label} tại ${tableName(tId)}`,
+          by: staffSession?.name || "Phục Vụ",
+          at: Date.now()
+        });
+        localStorage.setItem(VOID_KEY, JSON.stringify(appState.void_receipts.slice(0, 200)));
+        saveState(true);
+        renderAll();
+        renderSentItems();
+        document.getElementById("tl-cnt-cash-czk")?.dispatchEvent(new Event("input"));
+        toast(`✂️ Đã giảm 1x ${label}`);
+      };
+    });
+
+    listEl.querySelectorAll("[data-del]").forEach(btn => {
+      btn.onclick = () => {
+        const [tIdx, iIdx] = btn.dataset.del.split(":").map(Number);
+        const tk = appState.kitchen_tickets?.[tIdx];
+        const removed = tk?.items?.[iIdx];
+        if (!removed) return;
+        const label = resolveItemLabel(removed);
+        const amt = Number(removed.price || 0) * Number(removed.qty || 1);
+        appState.void_receipts = Array.isArray(appState.void_receipts) ? appState.void_receipts : [];
+        appState.void_receipts.unshift({
+          voidNo: "VD-" + Date.now().toString(36).toUpperCase(),
+          kind: "void_item",
+          tableId: tId,
+          amountCzk: amt,
+          amountEur: Number((amt / rate()).toFixed(2)),
+          reason: `Xóa ${removed.qty || 1}x ${label} tại ${tableName(tId)}`,
+          by: staffSession?.name || "Phục Vụ",
+          at: Date.now()
+        });
+        localStorage.setItem(VOID_KEY, JSON.stringify(appState.void_receipts.slice(0, 200)));
+        tk.items.splice(iIdx, 1);
+        if (tk.items.length === 0) tk.status = "void";
+        tk.updatedAt = Date.now();
+        saveState(true);
+        renderAll();
+        renderSentItems();
+        document.getElementById("tl-cnt-cash-czk")?.dispatchEvent(new Event("input"));
+        toast(`🗑️ Đã xóa ${label} khỏi ${tableName(tId)}`);
+      };
+    });
+  }
+
+  document.getElementById("tl-clear-table-tickets-btn")?.addEventListener("click", () => {
+    const tId = selectedTable;
+    const tLabel = tableName(tId);
+    if (!confirm(`Xóa hết phiếu chưa thanh toán của ${tLabel}?`)) return;
+    let totalVoid = 0;
+    (appState.kitchen_tickets || []).forEach(tk => {
+      if (tk.tableId === tId && tk.status !== "paid" && tk.status !== "void") {
+        totalVoid += (tk.items || []).reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0);
+        tk.status = "void";
+        tk.updatedAt = Date.now();
+      }
+    });
+    if (totalVoid > 0) {
+      appState.void_receipts = Array.isArray(appState.void_receipts) ? appState.void_receipts : [];
+      appState.void_receipts.unshift({
+        voidNo: "VD-" + Date.now().toString(36).toUpperCase(),
+        kind: "void",
+        tableId: tId,
+        amountCzk: totalVoid,
+        amountEur: Number((totalVoid / rate()).toFixed(2)),
+        reason: `Xóa hết phiếu tại ${tLabel}`,
+        by: staffSession?.name || "Phục Vụ",
+        at: Date.now()
+      });
+      localStorage.setItem(VOID_KEY, JSON.stringify(appState.void_receipts.slice(0, 200)));
+    }
+    saveState(true);
+    renderAll();
+    renderSentItems();
+    document.getElementById("tl-cnt-cash-czk")?.dispatchEvent(new Event("input"));
+    toast(`🗑️ Đã xóa toàn bộ phiếu của ${tLabel}!`);
+  });
+
+  uiRefreshHooks.push(renderSentItems);
+  renderSentItems();
+})();
+
 renderAll();
   </script>
 </body>
