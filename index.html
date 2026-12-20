@@ -10,7 +10,9 @@
   <meta name="apple-mobile-web-app-title" content="THIÊN LONG POS" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0A291D" />
-  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="pwa-manifest-link" rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -299,7 +301,10 @@
             <div class="text-[11px] uppercase opacity-80" data-i18n="bill_detail">Hóa Đơn Thanh Toán</div>
             <div id="cashier-table-title" class="font-extrabold text-lg text-[#DFB758]">Bàn 1</div>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="toggle-vat-bill-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-500 text-xs font-extrabold" title="Bật/tắt bảng tách thuế DPH 12%/21% trên hóa đơn 80mm">
+              🧾 Neplátce DPH
+            </button>
             <button type="button" id="open-split-bill-btn" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-amber-100 border border-[#DFB758]/50 text-xs font-extrabold">
               ✂️ Chia Bill
             </button>
@@ -502,9 +507,7 @@
         <button type="button" id="sync-full-menu-btn" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-extrabold text-xs">
           🍜 Nạp Đủ Thực Đơn Chuẩn
         </button>
-        <button type="button" id="reset-demo-btn" class="px-3 py-2 rounded-xl bg-red-800 text-white font-bold text-xs">
-          🔄 Reset Dữ Liệu Mẫu
-        </button>
+
       </div>
     </div>
 
@@ -766,6 +769,22 @@
               <select id="cfg-eet-mode" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 font-bold bg-white">
                 <option value="playground">Testovací (Playground)</option>
                 <option value="production">Ostrý provoz (Chính thức)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Chế độ thuế DPH trên hóa đơn:</label>
+              <select id="cfg-vat-payer" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 font-bold bg-white">
+                <option value="no">Neplátce DPH (In "Nejsem plátce DPH")</option>
+                <option value="yes">Plátce DPH (Tự tách bảng thuế 12% / 21%)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Thuế nước không cồn dùng tại chỗ:</label>
+              <select id="cfg-vat-nonalc" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 font-bold bg-white">
+                <option value="12">12% (Theo luật Séc từ 01/01/2027)</option>
+                <option value="21">21% (Theo quy định năm 2026)</option>
               </select>
             </div>
           </div>
@@ -1192,6 +1211,17 @@
           </button>
         </div>
 
+        <!-- Protected Danger Zone (Hidden from Daily Admin Bar) -->
+        <div class="p-3 rounded-xl bg-red-50 border border-red-300 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-red-900">⚠️ Vùng Nguy Hiểm (Chỉ dành cho Chủ Quán)</div>
+            <div class="text-[11px] text-red-800">Nút đặt lại dữ liệu mẫu đã được ẩn khỏi màn hình Quản Lý để tránh bấm nhầm trong giờ làm.</div>
+          </div>
+          <button type="button" id="reset-demo-btn" class="px-3 py-2 rounded-lg bg-red-800 hover:bg-red-700 text-white font-extrabold text-xs">
+            🔄 Reset Dữ Liệu Mẫu (Cần PIN)
+          </button>
+        </div>
+
         <!-- 4-Step Setup Guide & Security Rules -->
         <details class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-300">
           <summary class="font-extrabold text-[#0A291D] cursor-pointer">📖 Hướng dẫn nhanh 4 bước lấy mã Firebase &amp; mẫu Security Rules</summary>
@@ -1446,7 +1476,9 @@
           eetShop: "11",
           eetPos: "POS-TL62-01",
           eetMode: "playground",
-          eetCertName: ""
+          eetCertName: "",
+          isVatPayer: false,
+          vatNonAlcOnSite: 12
         },
         kitchen_tickets: [
           {
@@ -1833,64 +1865,83 @@
       }
     }
 
+    let fbListenersAttached = false;
+    function detachFirebaseListeners() {
+      if (fbRootRef) off(fbRootRef);
+      if (fbConnectedRef) off(fbConnectedRef);
+      fbListenersAttached = false;
+    }
+
+    function attachFirebaseListeners(branchPath) {
+      if (!fbDb || fbListenersAttached) return;
+      const cleanPath = (branchPath || "restaurants/thien_long_vyssibrod").replace(/^\/+|\/+$/g, "");
+      fbRootRef = ref(fbDb, cleanPath);
+      fbConnectedRef = ref(fbDb, ".info/connected");
+      fbListenersAttached = true;
+
+      onValue(fbConnectedRef, (snap) => {
+        isFirebaseOnline = !!snap.val();
+        updateCloudHeaderUI();
+        updateOfflineQueueUI();
+        if (isFirebaseOnline) flushOfflineQueue();
+      });
+
+      onValue(fbRootRef, (snapshot) => {
+        if (snapshot.exists()) {
+          applyIncomingState(snapshot.val());
+        } else {
+          saveState(true);
+        }
+      }, (err) => {
+        toast("⚠️ Cần đăng nhập Email Cloud trong mục Tài khoản: " + err.message, "bg-red-800 border-amber-300 text-white");
+      });
+    }
+
     async function connectFirebaseFromConfig(cfg) {
       if (!cfg || !cfg.apiKey || !cfg.databaseURL) {
         toast("⚠️ Thiếu apiKey hoặc databaseURL của Firebase!", "bg-red-800 border-amber-300 text-white");
         return false;
       }
       try {
-        if (fbRootRef) off(fbRootRef);
-        if (fbConnectedRef) off(fbConnectedRef);
+        detachFirebaseListeners();
         if (fbApp) await deleteApp(fbApp).catch(() => {});
 
         fbApp = initializeApp(cfg);
         fbAuth = getAuth(fbApp);
         fbDb = getDatabase(fbApp);
         isFirebaseConfigured = true;
+        const branchPath = (cfg.branchPath || "restaurants/thien_long_vyssibrod").replace(/^\/+|\/+$/g, "");
 
         onAuthStateChanged(fbAuth, (user) => {
           const authBadge = document.getElementById("fb-auth-user-badge");
           const logoutBtn = document.getElementById("fb-email-logout-btn");
-          if (user && user.email) {
-            authBadge.textContent = user.email;
-            logoutBtn.classList.remove("hidden");
-          } else if (user) {
-            authBadge.textContent = "Anonymous UID";
-            logoutBtn.classList.add("hidden");
+          if (user) {
+            if (user.email) {
+              authBadge.textContent = user.email;
+              logoutBtn.classList.remove("hidden");
+            } else {
+              authBadge.textContent = "Anonymous UID";
+              logoutBtn.classList.add("hidden");
+            }
+            attachFirebaseListeners(branchPath);
           } else {
-            authBadge.textContent = "Chưa đăng nhập";
+            authBadge.textContent = "Chưa đăng nhập Email";
             logoutBtn.classList.add("hidden");
+            detachFirebaseListeners();
+            isFirebaseOnline = false;
+            updateCloudHeaderUI();
           }
         });
 
         if (!fbAuth.currentUser) {
-          await signInAnonymously(fbAuth).catch(() => {});
+          await signInAnonymously(fbAuth).catch(() => {
+            toast("🔐 Firebase đang khóa bằng Email/Mật khẩu — Bấm tên tài khoản góc trên để đăng nhập!", "bg-amber-900 border-amber-400 text-amber-100");
+          });
         }
-
-        const branchPath = (cfg.branchPath || "restaurants/thien_long_vyssibrod").replace(/^\/+|\/+$/g, "");
-        fbRootRef = ref(fbDb, branchPath);
-        fbConnectedRef = ref(fbDb, ".info/connected");
-
-        onValue(fbConnectedRef, (snap) => {
-          isFirebaseOnline = !!snap.val();
-          updateCloudHeaderUI();
-          updateOfflineQueueUI();
-          if (isFirebaseOnline) flushOfflineQueue();
-        });
-
-        onValue(fbRootRef, (snapshot) => {
-          if (snapshot.exists()) {
-            applyIncomingState(snapshot.val());
-          } else {
-            saveState(true);
-          }
-        }, (err) => {
-          toast("⚠️ Lỗi quyền Firebase Rules: " + err.message, "bg-red-800 border-amber-300 text-white");
-        });
 
         localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
         updateCloudHeaderUI();
-        toast("🟢 Đã kết nối Firebase Real-Time thành công!");
+        if (fbAuth.currentUser) toast("🟢 Đã kết nối Firebase Real-Time thành công!");
         return true;
       } catch (err) {
         toast("❌ Lỗi khởi tạo Firebase: " + err.message, "bg-red-800 border-amber-300 text-white");
@@ -2313,6 +2364,14 @@
       }).join("");
 
       document.getElementById("cashier-table-title").textContent = tableName(cashierTable);
+      const vatBtn = document.getElementById("toggle-vat-bill-btn");
+      if (vatBtn) {
+        const isVat = !!appState.settings.isVatPayer;
+        vatBtn.textContent = isVat ? "🧾 DPH: 12% / 21%" : "🧾 Neplátce DPH";
+        vatBtn.className = isVat
+          ? "px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 border border-amber-200 text-xs font-extrabold shadow"
+          : "px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-500 text-xs font-extrabold";
+      }
       const billItems = getTableBillItems(cashierTable);
       const billContainer = document.getElementById("cashier-bill-items");
 
@@ -2515,7 +2574,61 @@
       `).join("");
     }
 
-    function buildThermalReceiptHtml(r) {
+    const ALCOHOL_DRINK_IDS = new Set(["dr8", "dr_wine", "dr_vod", "dr_lik", "dr_whi", "dr_fri", "dr11", "dr_li"]);
+    function getItemVatRate(dish, tableId) {
+      if (!dish || dish.cat !== "drinks") return 12;
+      const isAlc = ALCOHOL_DRINK_IDS.has(dish.id) || /bia|pivo|vang|víno|vodka|rum|whisky|rượu|có cồn|aperol|margarita/i.test(`${dish.vi} ${dish.cz}`);
+      if (isAlc) return 21;
+      const isTakeAway = String(tableId || "").toUpperCase().startsWith("TA");
+      if (isTakeAway) return 21;
+      return Number(appState.settings.vatNonAlcOnSite) === 21 ? 21 : 12;
+    }
+
+    function buildVatReceiptSection(r) {
+      if (!appState.settings.isVatPayer) {
+        return `<div style="border-top:1px dashed #000; margin-top:6px; padding-top:4px; font-size:10px; text-align:center;"><strong>Nejsem plátce DPH</strong></div>`;
+      }
+      const factor = (r.subtotal && r.subtotal > 0) ? (r.totalCzk / r.subtotal) : 1;
+      const buckets = { 12: 0, 21: 0 };
+      (r.items || []).forEach(it => {
+        const dish = appState.menu.find(m => m.id === it.dishId);
+        const vrRate = getItemVatRate(dish, r.tableId);
+        buckets[vrRate] += Number(it.price || 0) * Number(it.qty || 0) * factor;
+      });
+      let t12 = Math.round(buckets[12]);
+      let t21 = Math.round(buckets[21]);
+      const diff = Number(r.totalCzk || 0) - (t12 + t21);
+      if (diff !== 0) {
+        if (t12 >= t21) t12 += diff;
+        else t21 += diff;
+      }
+      const rows = [12, 21].map(ratePct => {
+        const gross = ratePct === 12 ? t12 : t21;
+        if (gross <= 0) return "";
+        const net = gross / (1 + ratePct / 100);
+        const tax = gross - net;
+        return `
+          <div style="display:flex; justify-content:space-between;">
+            <span style="width:18%;">${ratePct}%</span>
+            <span style="width:28%; text-align:right;">${net.toFixed(2).replace(".", ",")}</span>
+            <span style="width:26%; text-align:right;">${tax.toFixed(2).replace(".", ",")}</span>
+            <span style="width:28%; text-align:right;">${gross.toFixed(2).replace(".", ",")}</span>
+          </div>`;
+      }).join("");
+      return `
+        <div style="border-top:1px dashed #000; margin-top:6px; padding-top:5px; font-size:9.5px;">
+          <div style="font-weight:900; margin-bottom:2px;">REKAPITULACE DPH (Kč)</div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px dotted #000; padding-bottom:2px; margin-bottom:2px; font-weight:700;">
+            <span style="width:18%;">Sazba</span>
+            <span style="width:28%; text-align:right;">Základ</span>
+            <span style="width:26%; text-align:right;">DPH</span>
+            <span style="width:28%; text-align:right;">Celkem</span>
+          </div>
+          ${rows}
+        </div>`;
+    }
+
+        function buildThermalReceiptHtml(r) {
       const dt = new Date(r.paidAt || Date.now()).toLocaleString("cs-CZ");
       const rows = r.items.map(it => {
         const dish = appState.menu.find(m => m.id === it.dishId);
@@ -2578,6 +2691,7 @@
           <span>CELKEM / TỔNG:</span>
           <span>${r.totalCzk} Kč (${eur(r.totalCzk)})</span>
         </div>
+        ${buildVatReceiptSection(r)}
         ${mixedSection}
         ${cardSection}
         <div style="border-top:1px dashed #000; margin-top:6px; padding-top:5px; font-size:9.5px;">
@@ -3264,6 +3378,8 @@
       document.getElementById("cfg-eet-shop").value = appState.settings.eetShop || "11";
       document.getElementById("cfg-eet-pos").value = appState.settings.eetPos || "POS-TL62-01";
       document.getElementById("cfg-eet-mode").value = appState.settings.eetMode || "playground";
+      document.getElementById("cfg-vat-payer").value = appState.settings.isVatPayer ? "yes" : "no";
+      document.getElementById("cfg-vat-nonalc").value = String(appState.settings.vatNonAlcOnSite || 12);
       document.getElementById("cfg-eet-cert-name").textContent = appState.settings.eetCertName ? ("Đã nạp: " + appState.settings.eetCertName) : "Chưa chọn tệp chứng chỉ";
       document.getElementById("terminal-config-modal").classList.remove("hidden");
     });
@@ -3282,6 +3398,8 @@
       appState.settings.eetShop = document.getElementById("cfg-eet-shop").value.trim() || "11";
       appState.settings.eetPos = document.getElementById("cfg-eet-pos").value.trim() || "POS-TL62-01";
       appState.settings.eetMode = document.getElementById("cfg-eet-mode").value;
+      appState.settings.isVatPayer = document.getElementById("cfg-vat-payer").value === "yes";
+      appState.settings.vatNonAlcOnSite = Number(document.getElementById("cfg-vat-nonalc").value) === 21 ? 21 : 12;
       saveState(true, true);
       document.getElementById("terminal-config-modal").classList.add("hidden");
       renderAll();
@@ -3626,11 +3744,32 @@
       toast(`🍜 Đã cập nhật đủ ${appState.menu.length} món thực đơn & đồng bộ Cloud!`);
     });
 
-        document.getElementById("reset-demo-btn").addEventListener("click", () => {
+    document.getElementById("toggle-vat-bill-btn")?.addEventListener("click", () => {
+      appState.settings.isVatPayer = !appState.settings.isVatPayer;
+      saveState(true, true);
+      renderCashier();
+      toast(appState.settings.isVatPayer
+        ? "🧾 Đã BẬT tách bảng thuế DPH 12% / 21% trên hóa đơn 80mm!"
+        : "🧾 Đã chuyển hóa đơn sang chế độ Neplátce DPH!");
+    });
+
+    document.getElementById("reset-demo-btn")?.addEventListener("click", () => {
+      const pinCheck = prompt("🔐 Nhập lại mã PIN Chủ Quán để xác nhận đặt lại dữ liệu mẫu:");
+      if (pinCheck === null) return;
+      if (pinCheck.trim() !== adminPin) {
+        toast("❌ Sai mã PIN Chủ Quán — Đã hủy thao tác Reset!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+      const confirmWord = prompt("⚠️ CẢNH BÁO: Toàn bộ đơn hàng và hóa đơn ca hiện tại sẽ bị xóa về dữ liệu mẫu.\nGõ chính xác chữ RESET để tiếp tục:");
+      if ((confirmWord || "").trim().toUpperCase() !== "RESET") {
+        toast("Đã hủy Reset dữ liệu.");
+        return;
+      }
       appState = createInitialState();
       appState.resetAt = Date.now();
       appState.metaUpdatedAt = Date.now();
       saveState(true, true);
+      document.getElementById("cloud-hub-modal").classList.add("hidden");
       renderAll();
       toast("🔄 Đã nạp lại dữ liệu mẫu ban đầu!");
     });
@@ -3781,23 +3920,13 @@
       toast("🗑️ Đã xóa bàn!");
     });
 
-    /* PWA Dynamic Web App Manifest & Install Prompt */
+    /* PWA Static Manifest + Service Worker Registration & Install Prompt */
     let deferredInstallPrompt = null;
-    try {
-      const svgIcon = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0A291D"/><rect x="28" y="28" width="456" height="456" rx="90" fill="none" stroke="#DFB758" stroke-width="18"/><text x="256" y="295" font-size="230" text-anchor="middle">🐉</text><text x="256" y="420" font-size="52" font-family="Arial,sans-serif" font-weight="bold" fill="#DFB758" text-anchor="middle">THIÊN LONG</text></svg>`);
-      const manifestObj = {
-        name: "THIÊN LONG POS — Vyšší Brod",
-        short_name: "THIÊN LONG POS",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#0A291D",
-        theme_color: "#0A291D",
-        orientation: "any",
-        icons: [{ src: `data:image/svg+xml,${svgIcon}`, sizes: "512x512", type: "image/svg+xml" }]
-      };
-      const mBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      document.getElementById("pwa-manifest-link").href = URL.createObjectURL(mBlob);
-    } catch (e) {}
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();

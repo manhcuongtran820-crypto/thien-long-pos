@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "THIÊN LONG POS — Vyšší Brod",
+  "short_name": "THIÊN LONG POS",
+  "description": "Hệ thống tính tiền, đặt món & màn hình bếp KDS Real-Time — THIÊN LONG Vyšší Brod",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0A291D",
+  "theme_color": "#0A291D",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
