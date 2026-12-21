@@ -34,16 +34,56 @@
     }
     .nfc-ring { animation: nfcWave 1.5s infinite ease-out; }
 
-    /* In hóa đơn nhiệt 80mm / Z-Report */
+    /* In hóa đơn nhiệt 80mm / Z-Report (chỉ in đúng 1 trang, không lặp) */
     @media print {
-      body * { visibility: hidden !important; }
-      #receipt-print-area, #receipt-print-area * { visibility: visible !important; }
-      #receipt-print-area {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
+      @page {
+        size: 80mm auto;
+        margin: 0;
+      }
+      html, body {
         width: 80mm !important;
-        padding: 4mm !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        overflow: visible !important;
+      }
+      body > *:not(#receipt-modal) {
+        display: none !important;
+      }
+      #receipt-modal {
+        position: static !important;
+        display: block !important;
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        inset: auto !important;
+      }
+      #receipt-modal > div {
+        max-width: none !important;
+        width: 80mm !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      #receipt-modal > div > div:first-child,
+      #receipt-modal > div > div:last-child {
+        display: none !important;
+      }
+      #receipt-modal > div > div:nth-child(2) {
+        padding: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: #fff !important;
+        display: block !important;
+      }
+      #receipt-print-area {
+        position: static !important;
+        width: 80mm !important;
+        margin: 0 !important;
+        padding: 2mm 4mm !important;
         background: #fff !important;
         color: #000 !important;
         box-shadow: none !important;
