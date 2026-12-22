@@ -183,6 +183,9 @@
             </span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="open-order-history-btn" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border border-emerald-400 text-xs font-extrabold">
+              📜 Lịch sử đơn
+            </button>
             <button type="button" id="open-transfer-modal-btn" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 text-xs font-extrabold">
               ⇄ Chuyển / Gộp bàn
             </button>
@@ -193,8 +196,18 @@
 
       <!-- Menu Search & Filter -->
       <section class="bg-[#FDFBF5] rounded-2xl p-3.5 shadow-sm border border-[#DFD1B0] flex-1 flex flex-col">
-        <div class="flex flex-col sm:flex-row gap-2 mb-2.5">
-          <input id="waiter-search" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:border-[#134632]" placeholder="Tìm nhanh món (Chảo gang, Phở, Bún Chả, Bún Ngan, Plzeň...)" />
+        <div class="flex flex-col sm:flex-row gap-2 mb-2">
+          <input id="waiter-search" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:border-[#134632]" placeholder="Tìm nhanh theo MÃ MÓN (VD: 101, 201...) hoặc tên món (Phở, Bún Chả, Plzeň...)" />
+          <button type="button" id="open-custom-item-btn" class="px-3.5 py-2 rounded-xl bg-[#0A291D] hover:bg-[#134632] text-[#DFB758] font-extrabold text-xs whitespace-nowrap shadow-sm">
+            ✏️ + Món ngoài menu
+          </button>
+        </div>
+        <!-- Quick Take-away Packaging Bar -->
+        <div id="waiter-takeaway-bar" class="flex flex-wrap items-center gap-1.5 mb-2.5 text-[11px]">
+          <span class="font-extrabold text-stone-600">🥡 Đồ mang về:</span>
+          <button type="button" data-quick-pkg="box" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold">+ Hộp (<span id="pkg-lbl-box">15</span> Kč)</button>
+          <button type="button" data-quick-pkg="bag" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold">+ Túi (<span id="pkg-lbl-bag">5</span> Kč)</button>
+          <button type="button" data-quick-pkg="cutlery" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold">+ Đũa/Thìa (<span id="pkg-lbl-cutlery">5</span> Kč)</button>
         </div>
         <div id="waiter-cats" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3 border-b border-stone-200"></div>
         <div id="waiter-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
@@ -219,26 +232,33 @@
           </div>
         </div>
 
-        <!-- Draft Items List -->
-        <div id="waiter-draft-list" class="p-3 overflow-y-auto flex-1 space-y-2 min-h-[170px]"></div>
+        <!-- Scrollable Middle (Draft + Existing Sent + Locked/Edit Controls) -->
+        <div class="flex-1 overflow-y-auto min-h-0">
+          <!-- Draft Items List -->
+          <div id="waiter-draft-list" class="p-3 space-y-2 min-h-[120px]"></div>
 
-        <!-- Existing Sent Items for This Table -->
-        <div id="waiter-existing-bill" class="px-3 py-2 bg-amber-50 border-t border-amber-300 text-xs hidden">
-          <div class="flex items-center justify-between font-extrabold text-amber-950 mb-1">
-            <span data-i18n="already_sent">Đã gửi bếp trước đó:</span>
-            <span id="waiter-existing-total" class="text-red-700">0 Kč</span>
+          <!-- Existing Sent Items for This Table -->
+          <div id="waiter-existing-bill" class="px-3 py-2 bg-amber-50 border-t border-amber-300 text-xs hidden">
+            <div class="flex items-center justify-between font-extrabold text-amber-950 mb-1">
+              <span data-i18n="already_sent">Đã gửi Bếp / Bar trước đó:</span>
+              <span id="waiter-existing-total" class="text-red-700">0 Kč</span>
+            </div>
+            <div id="waiter-existing-items" class="text-stone-700 max-h-24 overflow-y-auto space-y-0.5"></div>
           </div>
-          <div id="waiter-existing-items" class="text-stone-700 max-h-24 overflow-y-auto space-y-0.5"></div>
         </div>
 
-        <!-- Quick Table Note & Send Button -->
-        <div class="p-3 border-t border-stone-200 bg-stone-100 rounded-b-2xl space-y-2">
+        <!-- Quick Table Note & Send Button (Always pinned at bottom) -->
+        <div class="p-3 border-t border-stone-200 bg-stone-100 rounded-b-2xl space-y-2 shrink-0">
           <div class="flex flex-wrap gap-1">
             <button type="button" data-quick-table-note="Mang về (Take-away)" class="qnote-btn text-[11px] px-2 py-0.5 rounded bg-white border border-stone-300 font-semibold hover:bg-amber-100">🥡 Mang về</button>
             <button type="button" data-quick-table-note="Ra món cùng lúc" class="qnote-btn text-[11px] px-2 py-0.5 rounded bg-white border border-stone-300 font-semibold hover:bg-amber-100">🍽️ Ra cùng lúc</button>
             <button type="button" data-quick-table-note="Khách vội / Ưu tiên" class="qnote-btn text-[11px] px-2 py-0.5 rounded bg-white border border-stone-300 font-semibold hover:bg-amber-100">⚡ Ưu tiên</button>
           </div>
-          <input id="waiter-order-note" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs bg-white" placeholder="Ghi chú chung cho bếp..." />
+          <input id="waiter-order-note" type="text" class="w-full px-3 py-1.5 rounded-xl border border-stone-300 text-xs bg-white" placeholder="Ghi chú chung cho bếp / bar..." />
+          <label class="flex items-center gap-2 text-[11px] font-bold text-[#0A291D] bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-300 cursor-pointer select-none">
+            <input id="auto-lock-kitchen-chk" type="checkbox" checked class="w-4 h-4 accent-[#B42318]" />
+            <span>🔒 Tự động khóa phiếu Bếp sau khi chốt (chống chạm nhầm)</span>
+          </label>
           <div class="flex items-center justify-between text-sm font-extrabold">
             <span data-i18n="draft_total">Tạm tính phiếu mới:</span>
             <div class="text-right">
@@ -246,9 +266,9 @@
               <div id="waiter-draft-eur" class="text-[#134632] text-xs">0,00 €</div>
             </div>
           </div>
-          <button type="button" id="send-to-kitchen-btn" class="w-full py-3.5 rounded-xl bg-[#B42318] hover:bg-[#8C1910] text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <button type="button" id="send-to-kitchen-btn" class="w-full py-3 rounded-xl bg-[#B42318] hover:bg-[#8C1910] text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition active:scale-[0.99]">
             <span>👨‍🍳</span>
-            <span data-i18n="send_kitchen">GỬI BẾP &amp; LƯU BÀN</span>
+            <span data-i18n="send_kitchen">CHỐT GỬI BẾP / BAR &amp; LƯU BÀN</span>
           </button>
         </div>
       </div>
@@ -277,6 +297,12 @@
           <button type="button" data-kds-filter="new" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-red-600 text-white">🆕 Chờ nấu (<span id="kds-count-new">0</span>)</button>
           <button type="button" data-kds-filter="cooking" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-amber-500 text-stone-950">🍳 Đang nấu (<span id="kds-count-cooking">0</span>)</button>
           <button type="button" data-kds-filter="ready" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white">✅ Xong món (<span id="kds-count-ready">0</span>)</button>
+          <button type="button" id="kds-chef-menu-btn" class="px-3 py-1.5 rounded-xl bg-[#DFB758] hover:bg-amber-300 text-stone-950 font-extrabold">
+            👨‍🍳 Bếp Trưởng: Tạo / Sửa Món
+          </button>
+          <button type="button" id="kds-open-history-btn" class="px-3 py-1.5 rounded-xl bg-emerald-800 border border-[#DFB758] text-amber-100 hover:bg-emerald-700">
+            📜 Lịch sử đơn
+          </button>
           <button type="button" id="open-86-modal-btn" class="px-3 py-1.5 rounded-xl bg-stone-800 border border-red-400 text-red-200 hover:bg-red-900">
             🚫 Báo Hết Món (86)
           </button>
@@ -347,6 +373,18 @@
             </button>
             <button type="button" id="open-split-bill-btn" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-amber-100 border border-[#DFB758]/50 text-xs font-extrabold">
               ✂️ Chia Bill
+            </button>
+            <button type="button" id="open-cash-drawer-btn" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-extrabold shadow" title="Mở két tính tiền (ESC p / Ghi nhật ký)">
+              🔓 Mở Két
+            </button>
+            <button type="button" id="open-numpad-btn" class="px-2.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-extrabold" title="Bàn phím số cảm ứng">
+              ⌨️ Phím Số
+            </button>
+            <button type="button" id="open-extra-tip-btn" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-amber-100 text-xs font-extrabold" title="Ghi tiền Bo vật lý ngoài bill">
+              💵 +Bo Ngoài
+            </button>
+            <button type="button" id="cashier-custom-item-btn" class="px-2.5 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-amber-200 text-xs font-extrabold">
+              ✏️ +Ghi Bill
             </button>
             <button type="button" id="cashier-add-more-btn" class="px-2.5 py-1.5 rounded-lg bg-[#DFB758] text-stone-950 text-xs font-extrabold">
               + Thêm món
@@ -513,7 +551,22 @@
             </div>
           </div>
 
-                    <!-- Action Buttons -->
+          <!-- TIP / SPROPITNÉ INPUT (Tách riêng khỏi doanh thu) -->
+          <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="font-extrabold text-emerald-950">🪙 Tiền Bo khách cho (Tip / Spropitné):</div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-quick-tip="20" class="px-2 py-1 rounded bg-white border border-emerald-300 font-extrabold hover:bg-emerald-100">+20</button>
+              <button type="button" data-quick-tip="50" class="px-2 py-1 rounded bg-white border border-emerald-300 font-extrabold hover:bg-emerald-100">+50</button>
+              <button type="button" data-quick-tip="100" class="px-2 py-1 rounded bg-white border border-emerald-300 font-extrabold hover:bg-emerald-100">+100</button>
+              <input id="bill-tip-input" type="number" min="0" step="1" placeholder="0" class="w-20 px-2 py-1 rounded-lg border border-emerald-400 bg-white font-mono font-extrabold text-right" />
+              <select id="bill-tip-curr" class="px-1.5 py-1 rounded-lg border border-emerald-400 bg-white font-bold">
+                <option value="CZK">Kč</option>
+                <option value="EUR">€</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button type="button" id="preview-receipt-btn" class="py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-extrabold text-xs sm:text-sm">
               🖨️ Xem / In Bill 80mm
@@ -551,7 +604,102 @@
       </div>
     </div>
 
-    <div id="admin-zreport-cards" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+    <div id="admin-zreport-cards" class="grid grid-cols-2 md:grid-cols-6 gap-3"></div>
+
+    <!-- GOPOS-STYLE DATE RANGE REPORT (NGÀY / THÁNG / BỘ LỌC) -->
+    <div id="tl-gopos-report-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#0A291D] shadow-sm space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0A291D] text-amber-100 px-3.5 py-2.5 rounded-xl">
+        <div>
+          <div class="font-extrabold text-sm text-[#DFB758]">📅 BẢNG TỔNG KẾT DOANH THU (NGÀY / THÁNG / KHOẢNG NGÀY)</div>
+          <div class="text-[11px] text-emerald-200">Chọn 1 ngày hoặc phạm vi nhiều ngày để lọc doanh thu, thuế DPH, tiền Bo &amp; in báo cáo 80mm.</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="rep-btn-today" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold">Hôm nay</button>
+          <button type="button" id="rep-btn-month" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold">Tháng này</button>
+          <button type="button" id="rep-btn-prev-month" class="px-2.5 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-amber-200 font-extrabold">Quay lại 1 tháng</button>
+          <button type="button" id="rep-print-80mm-btn" class="px-3 py-1.5 rounded-lg bg-[#DFB758] hover:bg-amber-300 text-stone-950 font-extrabold">🖨️ In Báo Cáo 80mm</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-stone-300">
+          <span class="font-bold text-stone-600">Từ ngày:</span>
+          <input id="rep-date-from" type="date" class="font-mono font-bold bg-transparent" />
+          <span class="font-bold text-stone-500">→</span>
+          <span class="font-bold text-stone-600">Đến ngày:</span>
+          <input id="rep-date-to" type="date" class="font-mono font-bold bg-transparent" />
+        </div>
+        <select id="rep-pay-filter" class="px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white font-bold">
+          <option value="all">💳 Tất cả phương thức thanh toán</option>
+          <option value="cash_czk">💵 Tiền mặt CZK</option>
+          <option value="cash_eur">💶 Tiền mặt EUR</option>
+          <option value="card_terminal">💳 Quẹt thẻ POS</option>
+          <option value="qr_platba">📱 QR Platba</option>
+          <option value="mixed">🔀 Kết hợp (Gộp)</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap gap-3 bg-stone-100 p-2.5 rounded-xl border border-stone-200 font-bold text-stone-700">
+        <label class="flex items-center gap-1.5 cursor-pointer"><input id="rep-tog-cats" type="checkbox" checked class="accent-[#134632] w-4 h-4" /> Bao gồm các nhóm hàng</label>
+        <label class="flex items-center gap-1.5 cursor-pointer"><input id="rep-tog-staff" type="checkbox" checked class="accent-[#134632] w-4 h-4" /> Bao gồm các nhân viên</label>
+        <label class="flex items-center gap-1.5 cursor-pointer"><input id="rep-tog-disc" type="checkbox" checked class="accent-[#134632] w-4 h-4" /> Bao gồm giảm giá</label>
+        <label class="flex items-center gap-1.5 cursor-pointer"><input id="rep-tog-tips" type="checkbox" checked class="accent-[#134632] w-4 h-4" /> Bao gồm tiền Bo (Tip)</label>
+        <label class="flex items-center gap-1.5 cursor-pointer"><input id="rep-tog-orders" type="checkbox" checked class="accent-[#134632] w-4 h-4" /> Bao gồm các đơn đặt</label>
+      </div>
+
+      <div id="rep-summary-body" class="grid grid-cols-1 lg:grid-cols-12 gap-3"></div>
+    </div>
+
+    <!-- INVENTORY & RECIPE (QUẢN LÝ KHO & NGUYÊN VẬT LIỆU) + GIÁ ĐỒ MANG VỀ -->
+    <div id="tl-inventory-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#134632] shadow-sm space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-extrabold text-base text-[#0A291D]">📦 Quản Lý Kho Nguyên Vật Liệu &amp; Định Lượng Trừ Kho Tự Động</h3>
+          <p class="text-[11px] text-stone-500">Nhập/xuất kho, cảnh báo sắp hết hàng và gắn định lượng trừ kho khi bán món (đồng bộ Cloud).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 bg-amber-50 px-2.5 py-1.5 rounded-xl border border-amber-300">
+          <span class="font-extrabold text-amber-950">🥡 Giá đồ mang về (Kč):</span>
+          <label class="flex items-center gap-1">Hộp <input id="cfg-pkg-box" type="number" min="0" value="15" class="w-12 px-1.5 py-0.5 rounded border border-amber-400 bg-white font-mono font-bold text-right" /></label>
+          <label class="flex items-center gap-1">Túi <input id="cfg-pkg-bag" type="number" min="0" value="5" class="w-12 px-1.5 py-0.5 rounded border border-amber-400 bg-white font-mono font-bold text-right" /></label>
+          <label class="flex items-center gap-1">Đũa/Thìa <input id="cfg-pkg-cutlery" type="number" min="0" value="5" class="w-12 px-1.5 py-0.5 rounded border border-amber-400 bg-white font-mono font-bold text-right" /></label>
+          <button type="button" id="save-pkg-prices-btn" class="px-2.5 py-1 rounded-lg bg-[#134632] text-amber-200 font-extrabold">Lưu</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <!-- Stock List & Add Stock -->
+        <div class="lg:col-span-7 space-y-2">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-stone-100 p-2 rounded-xl border border-stone-200">
+            <input id="inv-name-input" type="text" placeholder="Tên nguyên liệu (VD: Thịt bò)" class="col-span-2 px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-bold" />
+            <select id="inv-unit-select" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-bold">
+              <option value="kg">kg</option>
+              <option value="lít">lít</option>
+              <option value="chai/lon">chai/lon</option>
+              <option value="cái/hộp">cái/hộp</option>
+              <option value="gói">gói</option>
+            </select>
+            <input id="inv-qty-input" type="number" step="0.1" placeholder="Tồn đầu" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-mono font-bold" />
+            <input id="inv-min-input" type="number" step="0.1" placeholder="Cảnh báo ≤" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-mono font-bold" />
+            <button type="button" id="inv-add-item-btn" class="col-span-2 sm:col-span-5 py-1.5 rounded-lg bg-[#134632] hover:bg-[#0A291D] text-amber-200 font-extrabold">+ Thêm Nguyên Vật Liệu Vào Kho</button>
+          </div>
+          <div id="inv-stock-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Recipe / Auto-Deduct Mapping -->
+        <div class="lg:col-span-5 bg-white p-3 rounded-xl border border-stone-200 space-y-2">
+          <div class="font-extrabold text-[#0A291D]">🔗 Kết Hợp Mặt Hàng (Tự trừ kho khi bán)</div>
+          <div class="space-y-1.5">
+            <select id="rec-dish-select" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 bg-stone-50 font-bold"></select>
+            <div class="flex gap-1.5">
+              <select id="rec-inv-select" class="flex-1 px-2 py-1.5 rounded-lg border border-stone-300 bg-stone-50 font-bold"></select>
+              <input id="rec-qty-input" type="number" step="0.05" min="0.01" value="1" class="w-20 px-2 py-1.5 rounded-lg border border-stone-300 font-mono font-bold text-right" placeholder="SL trừ" />
+              <button type="button" id="rec-add-link-btn" class="px-3 py-1.5 rounded-lg bg-[#B42318] text-white font-extrabold">Gắn</button>
+            </div>
+          </div>
+          <div id="rec-links-list" class="space-y-1 max-h-40 overflow-y-auto pt-1 border-t border-stone-200"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- ADD / EDIT DISH & ADD TABLE MANAGEMENT PANEL -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -576,7 +724,15 @@
             <input id="dish-de-input" type="text" placeholder="VD: Gebratene Rindfleischwürfel" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-semibold" />
           </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+          <div>
+            <label class="font-bold text-[#B42318] block mb-0.5">Mã món (PLU)</label>
+            <input id="dish-code-input" type="text" placeholder="VD: 101 / P1" class="w-full px-2.5 py-2 rounded-xl border border-amber-400 bg-amber-50/40 font-mono font-extrabold" />
+          </div>
+          <div>
+            <label class="font-bold text-[#134632] block mb-0.5">Thứ tự #</label>
+            <input id="dish-order-input" type="number" min="1" step="1" placeholder="1" class="w-full px-2.5 py-2 rounded-xl border border-emerald-400 bg-emerald-50/40 font-mono font-extrabold" />
+          </div>
           <div>
             <label class="font-bold text-stone-700 block mb-0.5">Danh mục *</label>
             <select id="dish-cat-select" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-bold">
@@ -1288,6 +1444,169 @@
     </div>
   </div>
 
+    <!-- ========================================================= -->
+  <!-- MODAL 10: ORDER HISTORY / AUDIT LOG (LỊCH SỬ ĐƠN HÀNG)    -->
+  <!-- ========================================================= -->
+  <div id="order-history-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border-2 border-[#DFB758] max-h-[90vh] flex flex-col">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between shrink-0">
+        <span class="font-extrabold text-sm">📜 Lịch Sử Đơn Hàng (Bếp / Quầy Bar / Khóa &amp; Sửa Bill)</span>
+        <button type="button" id="close-order-history-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-3 bg-stone-100 border-b border-stone-200 flex flex-wrap gap-2 text-xs shrink-0">
+        <select id="hist-filter-station" class="px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white font-bold">
+          <option value="all">📋 Tất cả bộ phận</option>
+          <option value="kitchen">🔥 Chỉ Bếp nấu</option>
+          <option value="bar">🍺 Chỉ Quầy Bar</option>
+          <option value="system">🔐 Khóa / Mở khóa / Sửa</option>
+        </select>
+        <select id="hist-filter-table" class="px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white font-bold">
+          <option value="all">🪑 Tất cả các bàn</option>
+        </select>
+        <input id="hist-search-input" type="text" placeholder="Tìm mã đơn, tên món, nhân viên..." class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl border border-stone-300 bg-white" />
+      </div>
+      <div id="order-history-list" class="p-3.5 space-y-2 overflow-y-auto flex-1 text-xs bg-stone-50"></div>
+    </div>
+  </div>
+
+    <!-- ========================================================= -->
+  <!-- MODAL 11: TOUCH NUMPAD (BÀN PHÍM SỐ CẢM ỨNG GOPOS)        -->
+  <!-- ========================================================= -->
+  <div id="numpad-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full overflow-hidden shadow-2xl border-2 border-[#DFB758]">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between">
+        <span class="font-extrabold text-sm">⌨️ Bàn Phím Số Cảm Ứng</span>
+        <button type="button" id="close-numpad-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-3.5 space-y-2.5">
+        <div class="flex gap-1 text-[11px] font-extrabold">
+          <button type="button" data-np-target="cash" class="np-target-btn flex-1 py-1.5 rounded-lg bg-[#134632] text-[#DFB758]">💵 Khách đưa</button>
+          <button type="button" data-np-target="tip" class="np-target-btn flex-1 py-1.5 rounded-lg bg-stone-100 text-stone-700 border border-stone-300">🪙 Tiền Bo</button>
+        </div>
+        <div id="numpad-display" class="w-full px-3 py-2.5 rounded-xl bg-stone-900 text-amber-300 font-mono font-black text-2xl text-right">0</div>
+        <div class="grid grid-cols-3 gap-2 text-lg font-extrabold">
+          <button type="button" data-np="7" class="np-key py-3 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300">7</button>
+          <button type="button" data-np="8" class="np-key py-3 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300">8</button>
+          <button type="button" data-np="9" class="np-key py-3 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300">9</button>
+          <button type="button" data-np="4" class="np-key py-3 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300">4</button>
+          <button type="button" data-np="5" class="np-key py-3 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300">5</button>
+          <button type="button" data-np="6" class="np-key py-3 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300">6</button>
+          <button type="button" data-np="1" class="np-key py-3 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300">1</button>
+          <button type="button" data-np="2" class="np-key py-3 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300">2</button>
+          <button type="button" data-np="3" class="np-key py-3 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300">3</button>
+          <button type="button" data-np="C" class="np-key py-3 rounded-xl bg-red-100 text-red-800 border border-red-300">C</button>
+          <button type="button" data-np="0" class="np-key py-3 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300">0</button>
+          <button type="button" data-np="00" class="np-key py-3 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300">00</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="numpad-bksp-btn" class="py-2.5 rounded-xl bg-stone-200 text-stone-800 font-extrabold text-sm">⌫ Xóa 1 số</button>
+          <button type="button" id="numpad-apply-btn" class="py-2.5 rounded-xl bg-[#B42318] text-white font-extrabold text-sm">✅ Áp Dụng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 12: CUSTOM / FREEFORM ITEM (GHI THÊM MÓN VÀO BILL)  -->
+  <!-- ========================================================= -->
+  <div id="custom-item-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border-2 border-[#DFB758]">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between">
+        <span class="font-extrabold text-sm">✏️ Ghi Thêm Món Ngoài Menu Vào Bill</span>
+        <button type="button" id="close-custom-item-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-stone-700 block mb-1">Tên món / Phụ thu *</label>
+          <input id="ci-name-input" type="text" placeholder="VD: Món theo yêu cầu / Thêm thịt / Hộp lớn" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Đơn giá (Kč) *</label>
+            <input id="ci-price-input" type="number" min="1" step="1" placeholder="50" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono font-extrabold" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Số lượng</label>
+            <input id="ci-qty-input" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono font-extrabold" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-stone-700 block mb-1">Bộ phận nhận phiếu:</label>
+          <select id="ci-station-select" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white font-bold">
+            <option value="kitchen">🔥 Gửi vào Bếp nấu</option>
+            <option value="bar">🍺 Gửi sang Quầy Bar</option>
+            <option value="bill_only">🧾 Chỉ ghi vào Bill (không báo bếp)</option>
+          </select>
+        </div>
+        <button type="button" id="confirm-custom-item-btn" class="w-full py-3 rounded-xl bg-[#B42318] text-white font-extrabold text-sm shadow">
+          ✅ Thêm Vào Phiếu Bàn
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 13: CHEF MENU CREATOR (BẾP TRƯỞNG TẠO / SỬA MÓN)    -->
+  <!-- ========================================================= -->
+  <div id="chef-menu-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border-2 border-[#DFB758] max-h-[90vh] flex flex-col">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between shrink-0">
+        <span class="font-extrabold text-sm">👨‍🍳 Bếp Trưởng — Tạo / Sửa Món &amp; Mã Số Menu</span>
+        <button type="button" id="close-chef-menu-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs overflow-y-auto">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-[#B42318] block mb-0.5">Mã món (PLU)</label>
+            <input id="chef-code-input" type="text" placeholder="VD: 105" class="w-full px-2.5 py-2 rounded-xl border border-amber-400 font-mono font-extrabold" />
+          </div>
+          <div>
+            <label class="font-bold text-[#134632] block mb-0.5">Thứ tự trong danh mục</label>
+            <input id="chef-order-input" type="number" min="1" value="1" class="w-full px-2.5 py-2 rounded-xl border border-emerald-400 font-mono font-extrabold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Tên Tiếng Việt *</label>
+            <input id="chef-vi-input" type="text" placeholder="VD: Phở Xào Đặc Biệt" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 font-bold" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Tên Tiếng Séc (CZ)</label>
+            <input id="chef-cz-input" type="text" placeholder="Smažené nudle Phở" class="w-full px-2.5 py-2 rounded-xl border border-stone-300" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Tên Tiếng Đức (DE)</label>
+            <input id="chef-de-input" type="text" placeholder="Gebratene Pho" class="w-full px-2.5 py-2 rounded-xl border border-stone-300" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Danh mục *</label>
+            <select id="chef-cat-select" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-bold">
+              <option value="hot_skillet">🔥 Chảo Gang Nóng</option>
+              <option value="specials">🐉 Món Đặc Trưng</option>
+              <option value="starters">🥗 Khai Vị</option>
+              <option value="soups">🥣 Súp</option>
+              <option value="mains" selected>🍛 Món Chính</option>
+              <option value="sides">🍚 Đồ Ăn Kèm</option>
+              <option value="desserts">🍰 Tráng Miệng</option>
+              <option value="drinks">🍺 Đồ Uống &amp; Bar</option>
+              <option value="vn_nhau">🇻🇳 Món Nhậu Việt</option>
+              <option value="hotpot">🍲 Đồ Lẩu Việt</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-0.5">Giá bán (Kč) *</label>
+            <input id="chef-price-input" type="number" min="1" placeholder="229" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 font-mono font-extrabold" />
+          </div>
+        </div>
+        <button type="button" id="chef-save-dish-btn" class="w-full py-2.5 rounded-xl bg-[#134632] text-amber-200 font-extrabold text-sm shadow">
+          💾 Lưu Món Mới Lên Toàn Bộ Máy Order
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -1518,8 +1837,24 @@
           eetMode: "playground",
           eetCertName: "",
           isVatPayer: false,
-          vatNonAlcOnSite: 12
+          vatNonAlcOnSite: 12,
+          pkgBox: 15,
+          pkgBag: 5,
+          pkgCutlery: 5
         },
+        inventory: [
+          { id: "inv_plzen", name: "Bia Tươi Plzeň", unit: "lít", qty: 50, minQty: 10 },
+          { id: "inv_coca", name: "Coca-Cola 0,33l", unit: "chai/lon", qty: 48, minQty: 12 },
+          { id: "inv_beef", name: "Thịt Bò", unit: "kg", qty: 10, minQty: 2 },
+          { id: "inv_duck", name: "Thịt Vịt / Ngan", unit: "kg", qty: 8, minQty: 2 },
+          { id: "inv_box", name: "Hộp mang về", unit: "cái/hộp", qty: 100, minQty: 20 },
+          { id: "inv_bag", name: "Túi xách mang về", unit: "cái/hộp", qty: 100, minQty: 20 }
+        ],
+        recipes: [
+          { id: "rec_1", dishId: "dr8", invId: "inv_plzen", qty: 0.5 },
+          { id: "rec_2", dishId: "dr1", invId: "inv_coca", qty: 1 }
+        ],
+        tips: [],
         kitchen_tickets: [
           {
             id: "ORD-101",
@@ -1638,13 +1973,33 @@
       return { menu: result, addedCount };
     }
 
+    const CAT_CODE_PREFIX = {
+      hot_skillet: 100, specials: 200, starters: 300, soups: 400,
+      mains: 500, sides: 600, desserts: 700, drinks: 800, vn_nhau: 900, hotpot: 950
+    };
+
+    function ensureMenuCodesAndOrder(list) {
+      const catCounters = {};
+      return list.map(m => {
+        const c = m.cat || "mains";
+        catCounters[c] = (catCounters[c] || 0) + 1;
+        const seq = catCounters[c];
+        const defaultCode = String((CAT_CODE_PREFIX[c] || 100) + seq);
+        return {
+          ...m,
+          code: (m.code !== undefined && String(m.code).trim() !== "") ? String(m.code).trim() : defaultCode,
+          order: (Number(m.order) > 0) ? Number(m.order) : seq
+        };
+      });
+    }
+
     function normalizeMenu(rawMenu, fallbackMenu, deletedIds) {
       const arr = toArray(rawMenu).map(m => ({
         ...m,
         variants: toArray(m.variants)
       })).filter(m => m.id && m.variants.length > 0);
-      if (!arr.length) return fallbackMenu;
-      return mergeMissingDefaultMenu(arr, deletedIds).menu;
+      if (!arr.length) return ensureMenuCodesAndOrder(fallbackMenu);
+      return ensureMenuCodesAndOrder(mergeMissingDefaultMenu(arr, deletedIds).menu);
     }
 
     function normalizeState(raw) {
@@ -1671,6 +2026,10 @@
         settings: Object.assign({}, base.settings, raw.settings || {}),
         kitchen_tickets: normalizeTickets(rawTickets),
         receipts: toArray(rawReceipts).map(r => ({ ...r, items: toArray(r.items) })),
+        order_history: toArray(raw.order_history).slice(0, 300),
+        inventory: toArray(raw.inventory).length ? toArray(raw.inventory) : base.inventory,
+        recipes: toArray(raw.recipes).length ? toArray(raw.recipes) : base.recipes,
+        tips: toArray(raw.tips).slice(0, 300),
         void_receipts: toArray(raw.void_receipts),
         shift_reconciliations: toArray(raw.shift_reconciliations),
         nextOrderNum: Number(raw.nextOrderNum) || 103,
@@ -1745,6 +2104,8 @@
       );
       const mergedReceipts = mergeById(remoteRaw.receipts, localPayload.receipts, "receiptNo", "paidAt", "paidAt");
       const mergedVoids = mergeById(remoteRaw.void_receipts, localPayload.void_receipts, "voidNo", "at", "at").slice(0, 200);
+      const mergedHistory = mergeById(remoteRaw.order_history, localPayload.order_history, "id", "at", "at").slice(0, 300);
+      const mergedTips = mergeById(remoteRaw.tips, localPayload.tips, "id", "at", "at").slice(0, 300);
       const mergedRecons = mergeById(remoteRaw.shift_reconciliations, localPayload.shift_reconciliations, "id", "savedAt", "savedAt").slice(0, 60);
 
       const useLocalMeta = Number(localPayload.metaUpdatedAt || 0) >= Number(remoteRaw.metaUpdatedAt || 0);
@@ -1757,6 +2118,10 @@
         kitchen_tickets: mergedTickets,
         sold_out: useLocalMeta ? toArray(localPayload.sold_out) : toArray(remoteRaw.sold_out),
         receipts: mergedReceipts,
+        order_history: mergedHistory,
+        inventory: useLocalMeta ? toArray(localPayload.inventory) : (toArray(remoteRaw.inventory).length ? toArray(remoteRaw.inventory) : toArray(localPayload.inventory)),
+        recipes: useLocalMeta ? toArray(localPayload.recipes) : (toArray(remoteRaw.recipes).length ? toArray(remoteRaw.recipes) : toArray(localPayload.recipes)),
+        tips: mergedTips,
         void_receipts: mergedVoids,
         shift_reconciliations: mergedRecons,
         settings: useLocalMeta ? localPayload.settings : (remoteRaw.settings || localPayload.settings),
@@ -1813,6 +2178,10 @@
           kitchen_tickets: appState.kitchen_tickets,
           sold_out: appState.sold_out,
           receipts: appState.receipts,
+          order_history: Array.isArray(appState.order_history) ? appState.order_history.slice(0, 300) : [],
+          inventory: Array.isArray(appState.inventory) ? appState.inventory : [],
+          recipes: Array.isArray(appState.recipes) ? appState.recipes : [],
+          tips: Array.isArray(appState.tips) ? appState.tips.slice(0, 300) : [],
           void_receipts: Array.isArray(appState.void_receipts) ? appState.void_receipts : [],
           shift_reconciliations: Array.isArray(appState.shift_reconciliations) ? appState.shift_reconciliations : [],
           settings: appState.settings,
@@ -2026,13 +2395,26 @@
       return appState.kitchen_tickets.filter(t => t.tableId === tId && t.status !== "paid" && t.status !== "void");
     }
 
+    function resolveDishObj(it) {
+      const found = appState.menu.find(m => m.id === it.dishId);
+      if (found) return found;
+      return {
+        id: it.dishId || "custom",
+        cat: it.station === "bar" ? "drinks" : "sides",
+        code: it.code || "EXT",
+        vi: it.customName || it.dishId || "Món ngoài menu",
+        cz: it.customName || it.dishId || "Extra položka",
+        de: it.customName || it.dishId || "Extra",
+        variants: [{ l: it.customLabel || "1x", p: Number(it.price || 0) }]
+      };
+    }
+
     function getTableBillItems(tId) {
       const tks = getTableActiveTickets(tId);
       const list = [];
       tks.forEach(tk => {
         (tk.items || []).forEach((it, itemIdx) => {
-          const dish = appState.menu.find(m => m.id === it.dishId);
-          if (!dish) return;
+          const dish = resolveDishObj(it);
           const variant = dish.variants[it.variantIdx] || dish.variants[0];
           list.push({ ticketId: tk.id, itemIdx, status: tk.status, dish, variant, qty: it.qty, price: it.price, note: it.note || "" });
         });
@@ -2135,11 +2517,26 @@
         return `<button type="button" data-pick-cat="${c.id}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border ${active ? "bg-[#134632] text-[#DFB758] border-[#DFB758]" : "bg-white text-stone-700 border-stone-300"}">${c[lang]}</button>`;
       }).join("");
 
+      const pkgBoxEl = document.getElementById("pkg-lbl-box");
+      if (pkgBoxEl) pkgBoxEl.textContent = appState.settings.pkgBox ?? 15;
+      const pkgBagEl = document.getElementById("pkg-lbl-bag");
+      if (pkgBagEl) pkgBagEl.textContent = appState.settings.pkgBag ?? 5;
+      const pkgCutEl = document.getElementById("pkg-lbl-cutlery");
+      if (pkgCutEl) pkgCutEl.textContent = appState.settings.pkgCutlery ?? 5;
+
+      const catRank = {};
+      CATEGORIES.forEach((c, i) => { catRank[c.id] = i; });
       const q = document.getElementById("waiter-search").value.trim().toLowerCase();
       const filtered = appState.menu.filter(m => {
         if (selectedCat !== "all" && m.cat !== selectedCat) return false;
         if (!q) return true;
-        return `${m.vi} ${m.cz} ${m.de}`.toLowerCase().includes(q);
+        return `${m.code || ""} ${m.vi} ${m.cz} ${m.de}`.toLowerCase().includes(q);
+      }).sort((a, b) => {
+        if (selectedCat === "all") {
+          const cd = (catRank[a.cat] || 99) - (catRank[b.cat] || 99);
+          if (cd !== 0) return cd;
+        }
+        return (Number(a.order) || 999) - (Number(b.order) || 999);
       });
 
       const mGrid = document.getElementById("waiter-menu-grid");
@@ -2158,7 +2555,7 @@
           <div class="p-3 rounded-xl border ${isOut ? "opacity-55 bg-stone-200 border-stone-300" : (m.cat === "hot_skillet" ? "border-[#B42318] bg-red-50/40" : "border-stone-200 bg-white")} flex flex-col justify-between">
             <div>
               <div class="flex items-start justify-between gap-1">
-                <div class="font-extrabold text-sm text-[#0A291D] leading-snug">${dishName(m)}</div>
+                <div class="font-extrabold text-sm text-[#0A291D] leading-snug flex items-center gap-1.5 flex-wrap"><span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#0A291D] text-[#DFB758] font-black">#${m.code || m.order || ""}</span><span>${dishName(m)}</span></div>
                 ${isOut ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-red-700 text-white shrink-0">HẾT MÓN</span>` : ""}
               </div>
               <div class="text-[11px] text-stone-500">${m.cz} ${m.al ? `• Alergeny: ${m.al}` : ""}</div>
@@ -2183,9 +2580,9 @@
         dList.innerHTML = `<div class="text-center text-stone-400 text-xs py-10">Chạm "+ Thêm" để chọn món cho ${tableName(selectedTable)}.</div>`;
       } else {
         dList.innerHTML = draftOrder.map((d, idx) => {
-          const dish = appState.menu.find(m => m.id === d.dishId);
+          const dish = resolveDishObj(d);
           const vr = dish.variants[d.variantIdx] || dish.variants[0];
-          const sub = vr.p * d.qty;
+          const sub = Number(d.price || vr.p) * d.qty;
           draftSum += sub;
           return `
             <div class="p-2.5 rounded-xl bg-white border border-stone-200 space-y-1.5 shadow-sm">
@@ -2232,8 +2629,21 @@
       return !!(dish && dish.cat === "drinks");
     }
 
+    function logOrderHistory(entry) {
+      appState.order_history = Array.isArray(appState.order_history) ? appState.order_history : [];
+      appState.order_history.unshift({
+        id: "HIS-" + Date.now().toString(36).toUpperCase() + "-" + Math.floor(Math.random() * 999),
+        at: Date.now(),
+        staffName: staffSession?.name || "Nhân viên",
+        ...entry
+      });
+      if (appState.order_history.length > 300) appState.order_history.length = 300;
+    }
+
     function getTicketStationItems(tk, station) {
       const tagged = (tk.items || []).map((it, origIdx) => ({ it, origIdx }));
+      if (tk.station === "kitchen") return station === "bar" ? [] : tagged;
+      if (tk.station === "bar") return station === "kitchen" ? [] : tagged;
       if (station === "kitchen") return tagged.filter(x => !isBarItem(x.it));
       if (station === "bar") return tagged.filter(x => isBarItem(x.it));
       return tagged;
@@ -2544,6 +2954,11 @@
           <div class="text-[11px] font-bold text-stone-500">📱 QR PLATBA CZ</div>
           <div class="text-lg font-black text-[#B42318]">${czk(qrRev)}</div>
         </div>
+        <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-300 shadow-sm">
+          <div class="text-[11px] font-bold text-emerald-800">🪙 TỔNG TIỀN BO (TIP)</div>
+          <div class="text-lg font-black text-emerald-900">${czk((appState.tips || []).reduce((s, t) => s + Number(t.amountCzk || 0), 0))}</div>
+          <div class="text-xs text-emerald-700 font-bold">${eur((appState.tips || []).reduce((s, t) => s + Number(t.amountCzk || 0), 0))}</div>
+        </div>
       `;
 
       document.getElementById("admin-table-count").textContent = TABLES.length;
@@ -2554,31 +2969,38 @@
         </span>
       `).join("");
 
+      const catRankAdm = {};
+      CATEGORIES.forEach((c, i) => { catRankAdm[c.id] = i; });
       const filterQ = (document.getElementById("admin-menu-filter").value || "").trim().toLowerCase();
-      const filteredMenu = appState.menu.filter(m => !filterQ || `${m.vi} ${m.cz} ${m.de}`.toLowerCase().includes(filterQ));
+      const filteredMenu = appState.menu
+        .filter(m => !filterQ || `${m.code || ""} ${m.vi} ${m.cz} ${m.de}`.toLowerCase().includes(filterQ))
+        .sort((a, b) => {
+          const cd = (catRankAdm[a.cat] || 99) - (catRankAdm[b.cat] || 99);
+          return cd !== 0 ? cd : (Number(a.order) || 999) - (Number(b.order) || 999);
+        });
       document.getElementById("admin-menu-list").innerHTML = filteredMenu.map(m => {
         const isOut = appState.sold_out.includes(m.id);
         const basePrice = m.variants[0].p;
+        const catObj = CATEGORIES.find(c => c.id === m.cat);
         return `
           <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex-1 min-w-[180px]">
-              <div class="font-extrabold ${isOut ? "line-through text-stone-400" : "text-stone-900"}">${m.vi}</div>
-              <div class="text-[11px] text-stone-500">${m.cz} • ${m.de || ""}</div>
-            </div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <div class="flex items-center gap-1">
-                <input type="number" data-edit-price="${m.id}" value="${basePrice}" class="w-16 px-2 py-1 rounded-lg border border-stone-300 text-right font-extrabold bg-white" />
-                <span class="font-bold text-stone-500">Kč</span>
+            <div class="flex-1 min-w-[170px]">
+              <div class="font-extrabold ${isOut ? "line-through text-stone-400" : "text-stone-900"}">
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#0A291D] text-[#DFB758] mr-1">#${m.code || ""}</span>${m.vi}
               </div>
-              <button type="button" data-edit-dish-btn="${m.id}" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold" title="Sửa món">
-                ✏️ Sửa
-              </button>
+              <div class="text-[11px] text-stone-500">${catObj ? catObj.vi : m.cat} • ${m.cz}</div>
+            </div>
+            <div class="flex items-center gap-1 flex-wrap">
+              <input type="text" data-edit-code="${m.id}" value="${m.code || ""}" title="Mã món (PLU)" class="w-12 px-1.5 py-1 rounded-lg border border-amber-400 text-center font-mono font-extrabold bg-amber-50/40" />
+              <input type="number" min="1" data-edit-order="${m.id}" value="${m.order || 1}" title="Thứ tự trong danh mục" class="w-12 px-1 py-1 rounded-lg border border-emerald-400 text-center font-mono font-extrabold bg-emerald-50/40" />
+              <button type="button" data-move-order="${m.id}" data-dir="-1" class="px-1.5 py-1 rounded bg-stone-200 hover:bg-stone-300 font-black" title="Lên">▲</button>
+              <button type="button" data-move-order="${m.id}" data-dir="1" class="px-1.5 py-1 rounded bg-stone-200 hover:bg-stone-300 font-black" title="Xuống">▼</button>
+              <input type="number" data-edit-price="${m.id}" value="${basePrice}" class="w-16 px-1.5 py-1 rounded-lg border border-stone-300 text-right font-extrabold bg-white" />
+              <button type="button" data-edit-dish-btn="${m.id}" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold" title="Sửa món">✏️</button>
               <button type="button" data-toggle-86="${m.id}" class="px-2 py-1 rounded-lg font-extrabold ${isOut ? "bg-red-700 text-white" : "bg-emerald-100 text-emerald-900 border border-emerald-300"}">
-                ${isOut ? "🚫 Hết (86)" : "✅ Còn"}
+                ${isOut ? "🚫 Hết" : "✅ Còn"}
               </button>
-              <button type="button" data-del-dish-btn="${m.id}" class="px-2 py-1 rounded-lg bg-stone-200 hover:bg-red-700 hover:text-white text-stone-700 font-bold" title="Xóa món">
-                🗑️
-              </button>
+              <button type="button" data-del-dish-btn="${m.id}" class="px-1.5 py-1 rounded-lg bg-stone-200 hover:bg-red-700 hover:text-white text-stone-700 font-bold" title="Xóa món">🗑️</button>
             </div>
           </div>
         `;
@@ -2670,7 +3092,7 @@
 
         function buildThermalReceiptHtml(r) {
       const dt = new Date(r.paidAt || Date.now()).toLocaleString("cs-CZ");
-      const rows = r.items.map(it => {
+      const formatBillRow = (it) => {
         const dish = appState.menu.find(m => m.id === it.dishId);
         const vr = dish ? (dish.variants[it.variantIdx] || dish.variants[0]) : { l: "" };
         return `
@@ -2679,7 +3101,20 @@
             <span>${it.price * it.qty} Kč</span>
           </div>
         `;
-      }).join("");
+      };
+      const foodBillItems = (r.items || []).filter(it => !isBarItem(it));
+      const barBillItems = (r.items || []).filter(it => isBarItem(it));
+      let rows = "";
+      if (foodBillItems.length > 0 && barBillItems.length > 0) {
+        rows = `
+          <div style="font-weight:900; font-size:10px; margin-bottom:2px;">[ MÓN ĂN / BẾP ]</div>
+          ${foodBillItems.map(formatBillRow).join("")}
+          <div style="font-weight:900; font-size:10px; margin-top:6px; padding-top:4px; border-top:1px dotted #000;">[ ĐỒ UỐNG / QUẦY BAR ]</div>
+          ${barBillItems.map(formatBillRow).join("")}
+        `;
+      } else {
+        rows = (r.items || []).map(formatBillRow).join("");
+      }
 
       const mixedSection = (r.payMethod === "mixed" && r.mixedBreakdown) ? `
         <div style="border-top:1px dashed #000; margin-top:6px; padding-top:6px; font-size:10px;">
@@ -2767,6 +3202,36 @@
         mixedBreakdown,
         items: items.map(i => ({ dishId: i.dish.id, variantIdx: Math.max(0, i.dish.variants.indexOf(i.variant)), qty: i.qty, price: i.price }))
       };
+      const tipRaw = Number(document.getElementById("bill-tip-input")?.value || 0);
+      const tipCurr = document.getElementById("bill-tip-curr")?.value || "CZK";
+      const tipCzk = tipRaw > 0 ? Math.round(tipCurr === "EUR" ? tipRaw * rate() : tipRaw) : 0;
+      if (tipCzk > 0) {
+        receipt.tipCzk = tipCzk;
+        appState.tips = Array.isArray(appState.tips) ? appState.tips : [];
+        appState.tips.unshift({
+          id: "TIP-" + Date.now().toString(36).toUpperCase(),
+          at: Date.now(),
+          tableId: cashierTable,
+          receiptNo: receipt.receiptNo,
+          amountCzk: tipCzk,
+          origAmount: tipRaw,
+          origCurr: tipCurr,
+          staffName: staffSession.name,
+          note: `Tiền bo kèm bill ${receipt.receiptNo}`
+        });
+      }
+      if (document.getElementById("bill-tip-input")) document.getElementById("bill-tip-input").value = "";
+
+      // Auto-deduct inventory based on recipes
+      (receipt.items || []).forEach(it => {
+        (appState.recipes || []).forEach(rc => {
+          if (rc.dishId === it.dishId) {
+            const inv = (appState.inventory || []).find(x => x.id === rc.invId);
+            if (inv) inv.qty = Math.max(0, Number((Number(inv.qty || 0) - Number(rc.qty || 0) * Number(it.qty || 1)).toFixed(2)));
+          }
+        });
+      });
+
       appState.receipts.unshift(receipt);
       appState.kitchen_tickets.forEach(tk => {
         if (tk.tableId === cashierTable && tk.status !== "paid" && tk.status !== "void") { tk.status = "paid"; tk.updatedAt = Date.now(); }
@@ -3087,23 +3552,72 @@
         toast("⚠️ Chưa có món nào trong phiếu mới!", "bg-red-800 border-amber-300 text-white");
         return;
       }
-      const ticket = {
-        id: "ORD-" + appState.nextOrderNum++,
-        tableId: selectedTable,
-        staffName: staffSession.name,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-        status: "new",
-        note: document.getElementById("waiter-order-note").value.trim(),
-        items: draftOrder.map(d => ({ ...d, done: false }))
-      };
-      appState.kitchen_tickets.unshift(ticket);
+      const orderNote = document.getElementById("waiter-order-note").value.trim();
+      const autoLock = document.getElementById("auto-lock-kitchen-chk")?.checked !== false;
+      const foodItems = draftOrder.filter(d => !isBarItem(d)).map(d => ({ ...d, done: false }));
+      const barItems = draftOrder.filter(d => isBarItem(d)).map(d => ({ ...d, done: false }));
+      const nowTs = Date.now();
+      const createdIds = [];
+
+      const summarizeItems = (arr) => arr.map(it => {
+        const d = appState.menu.find(m => m.id === it.dishId);
+        return `${it.qty}x ${d ? d.vi : it.dishId}`;
+      }).join(", ");
+
+      if (foodItems.length > 0) {
+        const foodTicket = {
+          id: "BEP-" + appState.nextOrderNum++,
+          station: "kitchen",
+          locked: autoLock,
+          tableId: selectedTable,
+          staffName: staffSession.name,
+          createdAt: nowTs,
+          updatedAt: nowTs,
+          status: "new",
+          note: orderNote,
+          items: foodItems
+        };
+        appState.kitchen_tickets.unshift(foodTicket);
+        createdIds.push(`🔥 Bếp ${foodTicket.id}${autoLock ? " (Đã khóa)" : ""}`);
+        logOrderHistory({
+          station: "kitchen",
+          tableId: selectedTable,
+          ticketId: foodTicket.id,
+          action: autoLock ? "Chốt gửi Bếp & Khóa phiếu" : "Chốt gửi Bếp",
+          detail: summarizeItems(foodItems) + (orderNote ? ` • Ghi chú: ${orderNote}` : "")
+        });
+      }
+
+      if (barItems.length > 0) {
+        const barTicket = {
+          id: "BAR-" + appState.nextOrderNum++,
+          station: "bar",
+          locked: false,
+          tableId: selectedTable,
+          staffName: staffSession.name,
+          createdAt: nowTs,
+          updatedAt: nowTs,
+          status: "new",
+          note: orderNote,
+          items: barItems
+        };
+        appState.kitchen_tickets.unshift(barTicket);
+        createdIds.push(`🍺 Quầy Bar ${barTicket.id}`);
+        logOrderHistory({
+          station: "bar",
+          tableId: selectedTable,
+          ticketId: barTicket.id,
+          action: "Chốt gửi Quầy Bar",
+          detail: summarizeItems(barItems) + (orderNote ? ` • Ghi chú: ${orderNote}` : "")
+        });
+      }
+
       cashierTable = selectedTable;
       draftOrder = [];
       document.getElementById("waiter-order-note").value = "";
       saveState(true);
       playChime("new");
-      toast(`👨‍🍳 Đã gửi đơn ${ticket.id} (${tableName(ticket.tableId)}) vào Bếp!`);
+      toast(`✅ Đã tách & gửi: ${createdIds.join(" + ")} (${tableName(selectedTable)})!`);
       renderAll();
     });
 
@@ -3826,6 +4340,8 @@
       document.getElementById("edit-dish-id").value = "";
       document.getElementById("dish-form-title").textContent = "➕ Thêm Món Ăn / Đồ Uống Mới (3 Thứ Tiếng)";
       document.getElementById("cancel-edit-dish-btn").classList.add("hidden");
+      if (document.getElementById("dish-code-input")) document.getElementById("dish-code-input").value = "";
+      if (document.getElementById("dish-order-input")) document.getElementById("dish-order-input").value = "";
       document.getElementById("dish-vi-input").value = "";
       document.getElementById("dish-cz-input").value = "";
       document.getElementById("dish-de-input").value = "";
@@ -3861,17 +4377,23 @@
         if (parsed.length > 0) variants = parsed;
       }
 
+      const codeVal = (document.getElementById("dish-code-input")?.value || "").trim();
+      const orderVal = Number(document.getElementById("dish-order-input")?.value || 0);
+      const sameCatCount = appState.menu.filter(m => m.cat === cat).length;
+      const finalOrder = orderVal > 0 ? orderVal : (sameCatCount + 1);
+      const finalCode = codeVal || String((CAT_CODE_PREFIX[cat] || 100) + finalOrder);
+
       const editId = document.getElementById("edit-dish-id").value;
       if (editId) {
         const idx = appState.menu.findIndex(m => m.id === editId);
         if (idx !== -1) {
-          appState.menu[idx] = { id: editId, cat, al, vi, cz, de, variants };
-          toast(`✅ Đã cập nhật món: ${vi}`);
+          appState.menu[idx] = { id: editId, cat, al, vi, cz, de, code: finalCode, order: finalOrder, variants };
+          toast(`✅ Đã cập nhật món [#${finalCode}]: ${vi}`);
         }
       } else {
         const newId = "custom_" + Date.now().toString(36);
-        appState.menu.unshift({ id: newId, cat, al, vi, cz, de, variants });
-        toast(`🍽️ Đã thêm món mới: ${vi}`);
+        appState.menu.unshift({ id: newId, cat, al, vi, cz, de, code: finalCode, order: finalOrder, variants });
+        toast(`🍽️ Đã thêm món mới [#${finalCode}]: ${vi}`);
       }
       resetDishForm();
       saveState(true, true);
@@ -3886,6 +4408,8 @@
         document.getElementById("edit-dish-id").value = m.id;
         document.getElementById("dish-form-title").textContent = "✏️ Đang Sửa Món: " + m.vi;
         document.getElementById("cancel-edit-dish-btn").classList.remove("hidden");
+        if (document.getElementById("dish-code-input")) document.getElementById("dish-code-input").value = m.code || "";
+        if (document.getElementById("dish-order-input")) document.getElementById("dish-order-input").value = m.order || 1;
         document.getElementById("dish-vi-input").value = m.vi || "";
         document.getElementById("dish-cz-input").value = m.cz || "";
         document.getElementById("dish-de-input").value = m.de || "";
@@ -4339,6 +4863,9 @@
         rows.push({
           tIdx,
           iIdx,
+          ticketId: tk.id,
+          station: tk.station || (isBarItem(it) ? "bar" : "kitchen"),
+          locked: !!tk.locked,
           name: resolveItemLabel(it),
           qty: Number(it.qty || 1),
           price: Number(it.price || 0)
@@ -4354,14 +4881,66 @@
 
     bar.classList.remove("hidden");
     listEl.innerHTML = rows.map(r => `
-      <div class="flex items-center justify-between gap-2 bg-white px-2 py-1.5 rounded-lg border border-stone-200">
-        <span class="font-bold truncate">${r.qty}x ${r.name}</span>
+      <div class="flex items-center justify-between gap-2 ${r.locked ? "bg-amber-100/70 border-amber-400" : "bg-white border-stone-200"} px-2 py-1.5 rounded-lg border">
+        <div class="min-w-0 flex-1">
+          <div class="font-bold truncate">${r.station === "bar" ? "🍺" : "🔥"} ${r.qty}x ${r.name}</div>
+          <div class="text-[10px] text-stone-500 font-mono">${r.ticketId} ${r.locked ? "• 🔒 Đã khóa" : "• 🔓 Mở"}</div>
+        </div>
         <div class="flex gap-1 shrink-0">
-          <button type="button" data-dec="${r.tIdx}:${r.iIdx}" class="px-2 py-0.5 rounded bg-stone-200 hover:bg-stone-300 font-extrabold">−1</button>
-          <button type="button" data-del="${r.tIdx}:${r.iIdx}" class="px-2 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-800 font-extrabold">✕</button>
+          ${r.locked
+            ? `<button type="button" data-unlock-tk="${r.tIdx}" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[10px]">🔓 Mở khóa</button>`
+            : `<button type="button" data-lock-tk="${r.tIdx}" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px]" title="Khóa phiếu này">🔒</button>
+               <button type="button" data-dec="${r.tIdx}:${r.iIdx}" class="px-2 py-0.5 rounded bg-stone-200 hover:bg-stone-300 font-extrabold">−1</button>
+               <button type="button" data-del="${r.tIdx}:${r.iIdx}" class="px-2 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-800 font-extrabold">✕</button>`}
         </div>
       </div>
     `).join("");
+
+    listEl.querySelectorAll("[data-unlock-tk]").forEach(btn => {
+      btn.onclick = () => {
+        const tIdx = Number(btn.dataset.unlockTk);
+        const tk = appState.kitchen_tickets?.[tIdx];
+        if (!tk) return;
+        const pin = prompt(`🔐 Phiếu ${tk.id} đã khóa bếp. Nhập mã PIN Chủ quán / Thu ngân để mở khóa sửa món:`);
+        if (pin === null) return;
+        if (pin.trim() !== adminPin && pin.trim() !== rolePins.cashier) {
+          toast("❌ Sai mã PIN mở khóa!", "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+        tk.locked = false;
+        tk.updatedAt = Date.now();
+        logOrderHistory({
+          station: "system",
+          tableId: tk.tableId,
+          ticketId: tk.id,
+          action: "🔓 Mở khóa phiếu",
+          detail: `Đã mở khóa phiếu ${tk.id} để chỉnh sửa`
+        });
+        saveState(true);
+        renderAll();
+        toast(`🔓 Đã mở khóa phiếu ${tk.id}!`);
+      };
+    });
+
+    listEl.querySelectorAll("[data-lock-tk]").forEach(btn => {
+      btn.onclick = () => {
+        const tIdx = Number(btn.dataset.lockTk);
+        const tk = appState.kitchen_tickets?.[tIdx];
+        if (!tk) return;
+        tk.locked = true;
+        tk.updatedAt = Date.now();
+        logOrderHistory({
+          station: "system",
+          tableId: tk.tableId,
+          ticketId: tk.id,
+          action: "🔒 Khóa phiếu",
+          detail: `Đã khóa phiếu ${tk.id} chống sửa nhầm`
+        });
+        saveState(true);
+        renderAll();
+        toast(`🔒 Đã khóa phiếu ${tk.id}!`);
+      };
+    });
 
     listEl.querySelectorAll("[data-dec]").forEach(btn => {
       btn.onclick = () => {
@@ -4433,6 +5012,15 @@
   document.getElementById("tl-clear-table-tickets-btn")?.addEventListener("click", () => {
     const tId = selectedTable;
     const tLabel = tableName(tId);
+    const hasLocked = (appState.kitchen_tickets || []).some(tk => tk.tableId === tId && tk.status !== "paid" && tk.status !== "void" && tk.locked);
+    if (hasLocked) {
+      const pin = prompt(`🔐 ${tLabel} có phiếu Bếp ĐÃ KHÓA. Nhập mã PIN Chủ quán / Thu ngân để xóa hết phiếu bàn:`);
+      if (pin === null) return;
+      if (pin.trim() !== adminPin && pin.trim() !== rolePins.cashier) {
+        toast("❌ Sai mã PIN — Không thể xóa phiếu đã khóa!", "bg-red-800 border-amber-300 text-white");
+        return;
+      }
+    }
     if (!confirm(`Xóa hết phiếu chưa thanh toán của ${tLabel}?`)) return;
     let totalVoid = 0;
     (appState.kitchen_tickets || []).forEach(tk => {
@@ -4466,6 +5054,575 @@
   uiRefreshHooks.push(renderSentItems);
   renderSentItems();
 })();
+
+    /* Order History Modal Controller */
+    function renderOrderHistoryModal() {
+      const listEl = document.getElementById("order-history-list");
+      const stFilter = document.getElementById("hist-filter-station").value;
+      const tbFilter = document.getElementById("hist-filter-table").value;
+      const q = (document.getElementById("hist-search-input").value || "").trim().toLowerCase();
+
+      const rows = (appState.order_history || []).filter(h => {
+        if (stFilter !== "all" && h.station !== stFilter) return false;
+        if (tbFilter !== "all" && h.tableId !== tbFilter) return false;
+        if (q && !`${h.ticketId || ""} ${h.action || ""} ${h.detail || ""} ${h.staffName || ""} ${tableName(h.tableId || "")}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="py-10 text-center text-stone-400">Chưa có lịch sử đơn hàng nào phù hợp bộ lọc.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = rows.map(h => {
+        const badge = h.station === "kitchen"
+          ? `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 font-extrabold text-[10px]">🔥 BẾP</span>`
+          : (h.station === "bar"
+            ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-extrabold text-[10px]">🍺 BAR</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">🔐 KHÓA/SỬA</span>`);
+        return `
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200 shadow-sm space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 font-extrabold text-stone-900">
+                ${badge}
+                <span>${tableName(h.tableId || "")}</span>
+                ${h.ticketId ? `<span class="font-mono text-stone-500">#${h.ticketId}</span>` : ""}
+              </div>
+              <div class="text-[11px] font-mono text-stone-500">${new Date(h.at).toLocaleString("cs-CZ")}</div>
+            </div>
+            <div class="font-bold text-[#0A291D]">${h.action || ""} <span class="text-stone-500 font-normal">• 👤 ${h.staffName || ""}</span></div>
+            ${h.detail ? `<div class="text-[11px] text-stone-700 bg-stone-50 px-2 py-1 rounded border border-stone-200">${h.detail}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openOrderHistoryModal() {
+      const tbSel = document.getElementById("hist-filter-table");
+      tbSel.innerHTML = `<option value="all">🪑 Tất cả các bàn</option>` + TABLES.map(t => `<option value="${t.id}">${t.name[lang] || t.name.vi}</option>`).join("");
+      renderOrderHistoryModal();
+      document.getElementById("order-history-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("open-order-history-btn")?.addEventListener("click", openOrderHistoryModal);
+    document.getElementById("kds-open-history-btn")?.addEventListener("click", openOrderHistoryModal);
+    document.getElementById("close-order-history-btn")?.addEventListener("click", () => {
+      document.getElementById("order-history-modal").classList.add("hidden");
+    });
+    document.getElementById("hist-filter-station")?.addEventListener("change", renderOrderHistoryModal);
+    document.getElementById("hist-filter-table")?.addEventListener("change", renderOrderHistoryModal);
+    document.getElementById("hist-search-input")?.addEventListener("input", renderOrderHistoryModal);
+
+    /* ========================================================= */
+    /* V3 CONTROLLERS: ORDER/CODE, NUMPAD, DRAWER, TAKEAWAY,     */
+    /* CUSTOM ITEM, CHEF MENU, GOPOS REPORT, INVENTORY & RECIPES */
+    /* ========================================================= */
+    (function initV3Modules() {
+      // A. Inline Code / Order / ▲▼ Reorder in Admin Menu List
+      document.getElementById("admin-menu-list")?.addEventListener("change", e => {
+        const codeInp = e.target.closest("[data-edit-code]");
+        if (codeInp) {
+          const dish = appState.menu.find(m => m.id === codeInp.dataset.editCode);
+          if (dish) {
+            dish.code = codeInp.value.trim() || dish.code;
+            saveState(true, true);
+            renderAll();
+            toast(`🏷️ Đã đổi mã món ${dish.vi} → #${dish.code}`);
+          }
+          return;
+        }
+        const ordInp = e.target.closest("[data-edit-order]");
+        if (ordInp) {
+          const dish = appState.menu.find(m => m.id === ordInp.dataset.editOrder);
+          const v = Number(ordInp.value);
+          if (dish && v > 0) {
+            dish.order = v;
+            saveState(true, true);
+            renderAll();
+            toast(`🔢 Đã đổi thứ tự ${dish.vi} → #${v}`);
+          }
+        }
+      });
+
+      document.getElementById("admin-menu-list")?.addEventListener("click", e => {
+        const mvBtn = e.target.closest("[data-move-order]");
+        if (!mvBtn) return;
+        const id = mvBtn.dataset.moveOrder;
+        const dir = Number(mvBtn.dataset.dir);
+        const dish = appState.menu.find(m => m.id === id);
+        if (!dish) return;
+        const siblings = appState.menu
+          .filter(m => m.cat === dish.cat)
+          .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+        siblings.forEach((s, idx) => { s.order = idx + 1; });
+        const curIdx = siblings.findIndex(s => s.id === id);
+        const swapIdx = curIdx + dir;
+        if (swapIdx >= 0 && swapIdx < siblings.length) {
+          const tmp = siblings[curIdx].order;
+          siblings[curIdx].order = siblings[swapIdx].order;
+          siblings[swapIdx].order = tmp;
+          saveState(true, true);
+          renderAll();
+        }
+      });
+
+      // B. Quick Take-Away Packaging Buttons
+      document.getElementById("waiter-takeaway-bar")?.addEventListener("click", e => {
+        const btn = e.target.closest("[data-quick-pkg]");
+        if (!btn) return;
+        const type = btn.dataset.quickPkg;
+        const cfg = {
+          box: { id: "pkg_box", name: "Hộp mang về / Krabička", price: Number(appState.settings.pkgBox ?? 15) },
+          bag: { id: "pkg_bag", name: "Túi xách / Taška", price: Number(appState.settings.pkgBag ?? 5) },
+          cutlery: { id: "pkg_cutlery", name: "Đũa Thìa Dĩa / Příbor", price: Number(appState.settings.pkgCutlery ?? 5) }
+        }[type];
+        if (!cfg) return;
+        const existing = draftOrder.find(x => x.dishId === cfg.id);
+        if (existing) existing.qty += 1;
+        else draftOrder.push({ dishId: cfg.id, customName: cfg.name, customLabel: "Mang về", variantIdx: 0, qty: 1, price: cfg.price, note: "" });
+        renderWaiter();
+        toast(`🥡 Đã thêm ${cfg.name} (${czk(cfg.price)})`);
+      });
+
+      // C. Custom / Freeform Item Modal (Waiter & Cashier)
+      let customItemMode = "waiter";
+      function openCustomItemModal(mode) {
+        customItemMode = mode;
+        document.getElementById("ci-name-input").value = "";
+        document.getElementById("ci-price-input").value = "";
+        document.getElementById("ci-qty-input").value = "1";
+        document.getElementById("custom-item-modal").classList.remove("hidden");
+      }
+      document.getElementById("open-custom-item-btn")?.addEventListener("click", () => openCustomItemModal("waiter"));
+      document.getElementById("cashier-custom-item-btn")?.addEventListener("click", () => openCustomItemModal("cashier"));
+      document.getElementById("close-custom-item-btn")?.addEventListener("click", () => document.getElementById("custom-item-modal").classList.add("hidden"));
+
+      document.getElementById("confirm-custom-item-btn")?.addEventListener("click", () => {
+        const name = document.getElementById("ci-name-input").value.trim();
+        const price = Number(document.getElementById("ci-price-input").value);
+        const qty = Math.max(1, Number(document.getElementById("ci-qty-input").value) || 1);
+        const station = document.getElementById("ci-station-select").value;
+        if (!name || !price || price <= 0) {
+          toast("⚠️ Nhập tên món và giá tiền hợp lệ!", "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+        const itemObj = {
+          dishId: "ext_" + Date.now().toString(36),
+          customName: name,
+          customLabel: "Ghi thêm",
+          station,
+          variantIdx: 0,
+          qty,
+          price,
+          note: "",
+          done: station === "bill_only"
+        };
+        if (customItemMode === "cashier" || station === "bill_only") {
+          const targetTbl = customItemMode === "cashier" ? cashierTable : selectedTable;
+          const tk = {
+            id: (station === "bar" ? "BAR-" : (station === "kitchen" ? "BEP-" : "EXT-")) + appState.nextOrderNum++,
+            station: station === "bar" ? "bar" : "kitchen",
+            locked: false,
+            tableId: targetTbl,
+            staffName: staffSession.name,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            status: station === "bill_only" ? "served" : "new",
+            note: "Món ghi thêm vào bill",
+            items: [itemObj]
+          };
+          appState.kitchen_tickets.unshift(tk);
+          logOrderHistory({ station: station === "bar" ? "bar" : "kitchen", tableId: targetTbl, ticketId: tk.id, action: "Ghi thêm món ngoài menu", detail: `${qty}x ${name} (${czk(price * qty)})` });
+          saveState(true);
+          renderAll();
+          toast(`✅ Đã ghi ${qty}x ${name} vào ${tableName(targetTbl)}!`);
+        } else {
+          draftOrder.push(itemObj);
+          renderWaiter();
+          toast(`✏️ Đã thêm ${qty}x ${name} vào phiếu nháp!`);
+        }
+        document.getElementById("custom-item-modal").classList.add("hidden");
+      });
+
+      // D. Open Cash Drawer (Mở Két Tính Tiền)
+      document.getElementById("open-cash-drawer-btn")?.addEventListener("click", () => {
+        logOrderHistory({
+          station: "system",
+          tableId: cashierTable,
+          ticketId: "DRAWER",
+          action: "🔓 Mở két tính tiền thủ công",
+          detail: `Nhân viên ${staffSession.name} bấm mở két tiền`
+        });
+        saveState(true);
+        // Trigger RawBT ESC p drawer kick on Android if available; on Windows GoPOS show confirmation
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        if (isAndroid) {
+          // Base64 for ESC p 0 25 250 (1B 70 00 19 FA)
+          window.location.href = "rawbt:base64,G3AAGfo=";
+        }
+        toast("🔓 Đã gửi lệnh mở két tính tiền & ghi vào lịch sử!");
+      });
+
+      // E. Touch Numpad (Bàn Phím Số Cảm Ứng)
+      let numpadVal = "";
+      let numpadTarget = "cash";
+      function renderNumpad() {
+        document.getElementById("numpad-display").textContent = numpadVal || "0";
+        document.querySelectorAll(".np-target-btn").forEach(b => {
+          const act = b.dataset.npTarget === numpadTarget;
+          b.className = `np-target-btn flex-1 py-1.5 rounded-lg ${act ? "bg-[#134632] text-[#DFB758]" : "bg-stone-100 text-stone-700 border border-stone-300"}`;
+        });
+      }
+      document.getElementById("open-numpad-btn")?.addEventListener("click", () => {
+        numpadVal = "";
+        renderNumpad();
+        document.getElementById("numpad-modal").classList.remove("hidden");
+      });
+      document.getElementById("close-numpad-btn")?.addEventListener("click", () => document.getElementById("numpad-modal").classList.add("hidden"));
+      document.querySelectorAll(".np-target-btn").forEach(b => b.addEventListener("click", () => { numpadTarget = b.dataset.npTarget; renderNumpad(); }));
+      document.querySelectorAll(".np-key").forEach(k => {
+        k.addEventListener("click", () => {
+          const v = k.dataset.np;
+          if (v === "C") numpadVal = "";
+          else if (numpadVal.length < 7) numpadVal = (numpadVal === "0" ? "" : numpadVal) + v;
+          renderNumpad();
+        });
+      });
+      document.getElementById("numpad-bksp-btn")?.addEventListener("click", () => { numpadVal = numpadVal.slice(0, -1); renderNumpad(); });
+      document.getElementById("numpad-apply-btn")?.addEventListener("click", () => {
+        const n = Number(numpadVal || 0);
+        if (numpadTarget === "cash") {
+          if (cashierPayMethod !== "cash_czk" && cashierPayMethod !== "cash_eur") cashierPayMethod = "cash_czk";
+          document.getElementById("cash-given-input").value = n;
+          renderCashier();
+        } else {
+          document.getElementById("bill-tip-input").value = n;
+        }
+        document.getElementById("numpad-modal").classList.add("hidden");
+        toast(`⌨️ Đã nhập ${n} vào ô ${numpadTarget === "cash" ? "Khách đưa" : "Tiền Bo"}!`);
+      });
+
+      // F. Quick Tip Chips & Standalone Physical Tip (Bo ngoài bill)
+      document.querySelectorAll("[data-quick-tip]").forEach(b => {
+        b.addEventListener("click", () => {
+          const inp = document.getElementById("bill-tip-input");
+          inp.value = Number(inp.value || 0) + Number(b.dataset.quickTip);
+        });
+      });
+      document.getElementById("open-extra-tip-btn")?.addEventListener("click", () => {
+        const raw = prompt("🪙 Nhập số tiền Bo vật lý khách cho thêm (Kč):");
+        if (raw === null) return;
+        const amt = Math.max(0, Math.round(Number(raw) || 0));
+        if (!amt) return;
+        const note = prompt("Ghi chú (VD: Bàn 3 bo thêm, Tiền EUR quy đổi...):", "Tiền bo ngoài bill") || "Tiền bo ngoài bill";
+        appState.tips = Array.isArray(appState.tips) ? appState.tips : [];
+        appState.tips.unshift({
+          id: "TIP-" + Date.now().toString(36).toUpperCase(),
+          at: Date.now(),
+          tableId: cashierTable,
+          receiptNo: "NGOÀI BILL",
+          amountCzk: amt,
+          origAmount: amt,
+          origCurr: "CZK",
+          staffName: staffSession.name,
+          note
+        });
+        saveState(true);
+        renderAll();
+        toast(`🪙 Đã ghi nhận +${czk(amt)} tiền Bo vật lý!`);
+      });
+
+      // G. Chef Menu Creator Modal (Bếp trưởng tạo món mới không cần vào tab doanh thu)
+      document.getElementById("kds-chef-menu-btn")?.addEventListener("click", () => {
+        const pin = prompt("👨‍🍳 Nhập mã PIN Bếp / Chủ quán để mở bảng tạo món của Bếp Trưởng:");
+        if (pin === null) return;
+        if (pin.trim() !== rolePins.kitchen && pin.trim() !== adminPin) {
+          toast("❌ Sai mã PIN Bếp Trưởng!", "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+        document.getElementById("chef-code-input").value = "";
+        document.getElementById("chef-vi-input").value = "";
+        document.getElementById("chef-cz-input").value = "";
+        document.getElementById("chef-de-input").value = "";
+        document.getElementById("chef-price-input").value = "";
+        document.getElementById("chef-menu-modal").classList.remove("hidden");
+      });
+      document.getElementById("close-chef-menu-btn")?.addEventListener("click", () => document.getElementById("chef-menu-modal").classList.add("hidden"));
+      document.getElementById("chef-save-dish-btn")?.addEventListener("click", () => {
+        const vi = document.getElementById("chef-vi-input").value.trim();
+        const cz = document.getElementById("chef-cz-input").value.trim() || vi;
+        const de = document.getElementById("chef-de-input").value.trim() || cz;
+        const cat = document.getElementById("chef-cat-select").value;
+        const price = Number(document.getElementById("chef-price-input").value);
+        const orderVal = Number(document.getElementById("chef-order-input").value || 0);
+        const codeVal = document.getElementById("chef-code-input").value.trim();
+        if (!vi || !price || price <= 0) {
+          toast("⚠️ Nhập tên món và giá bán hợp lệ!", "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+        const sameCat = appState.menu.filter(m => m.cat === cat).length;
+        const finalOrder = orderVal > 0 ? orderVal : (sameCat + 1);
+        const finalCode = codeVal || String((CAT_CODE_PREFIX[cat] || 100) + finalOrder);
+        appState.menu.unshift({
+          id: "chef_" + Date.now().toString(36),
+          cat, al: "—", vi, cz, de, code: finalCode, order: finalOrder,
+          variants: [{ l: "1 phần", p: price }]
+        });
+        saveState(true, true);
+        renderAll();
+        document.getElementById("chef-menu-modal").classList.add("hidden");
+        toast(`👨‍🍳 Bếp trưởng đã thêm món [#${finalCode}] ${vi}!`);
+      });
+
+      // H. GoPOS-Style Date Range Report Controller
+      const toYMD = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      function setReportRange(fromD, toD) {
+        const fEl = document.getElementById("rep-date-from");
+        const tEl = document.getElementById("rep-date-to");
+        if (fEl) fEl.value = toYMD(fromD);
+        if (tEl) tEl.value = toYMD(toD);
+        renderGoposReport();
+      }
+      function renderGoposReport() {
+        const body = document.getElementById("rep-summary-body");
+        if (!body) return;
+        const fStr = document.getElementById("rep-date-from").value;
+        const tStr = document.getElementById("rep-date-to").value;
+        const payF = document.getElementById("rep-pay-filter").value;
+        const showCats = document.getElementById("rep-tog-cats").checked;
+        const showStaff = document.getElementById("rep-tog-staff").checked;
+        const showDisc = document.getElementById("rep-tog-disc").checked;
+        const showTips = document.getElementById("rep-tog-tips").checked;
+        const showOrders = document.getElementById("rep-tog-orders").checked;
+
+        const fromTs = fStr ? new Date(fStr + "T00:00:00").getTime() : 0;
+        const toTs = tStr ? new Date(tStr + "T23:59:59").getTime() : Date.now() + 86400000;
+
+        const recs = (appState.receipts || []).filter(r => {
+          const ts = Number(r.paidAt || 0);
+          if (ts < fromTs || ts > toTs) return false;
+          if (payF !== "all" && r.payMethod !== payF) return false;
+          return true;
+        });
+        const tipsInRange = (appState.tips || []).filter(t => Number(t.at || 0) >= fromTs && Number(t.at || 0) <= toTs);
+
+        const rev = getRevenueBreakdown(recs);
+        const totalDisc = recs.reduce((s, r) => s + Math.max(0, Number(r.subtotal || 0) - Number(r.totalCzk || 0)), 0);
+        const totalTips = tipsInRange.reduce((s, t) => s + Number(t.amountCzk || 0), 0);
+        const estDph = appState.settings.isVatPayer ? Math.round(rev.totalRev - rev.totalRev / 1.12) : 0;
+
+        const catMap = {};
+        const staffMap = {};
+        recs.forEach(r => {
+          const st = r.staffName || "Thu ngân";
+          staffMap[st] = (staffMap[st] || 0) + Number(r.totalCzk || 0);
+          (r.items || []).forEach(it => {
+            const d = resolveDishObj(it);
+            const cObj = CATEGORIES.find(c => c.id === d.cat);
+            const cName = cObj ? cObj.vi : (d.cat || "Khác");
+            catMap[cName] = (catMap[cName] || 0) + Number(it.price || 0) * Number(it.qty || 1);
+          });
+        });
+
+        body.innerHTML = `
+          <div class="lg:col-span-5 bg-white p-3 rounded-xl border border-stone-200 space-y-1.5">
+            <div class="flex justify-between font-black text-sm text-[#0A291D] border-b pb-1">
+              <span>CELK. TRŽBY (Tổng doanh thu):</span>
+              <span>${czk(rev.totalRev)}</span>
+            </div>
+            <div class="flex justify-between text-emerald-800 font-bold"><span>Quy đổi EUR:</span><span>${eur(rev.totalRev)}</span></div>
+            <div class="flex justify-between text-stone-600"><span>CELK. DPH:</span><span>${czk(estDph)}</span></div>
+            <div class="flex justify-between text-stone-600"><span>Tiền mặt CZK / EUR:</span><span>${czk(rev.cashCzkRev)} / ${eur(rev.cashEurRev)}</span></div>
+            <div class="flex justify-between text-blue-800 font-bold"><span>Quẹt thẻ POS / QR:</span><span>${czk(rev.cardRev)} / ${czk(rev.qrRev)}</span></div>
+            ${showDisc ? `<div class="flex justify-between text-amber-800 font-bold"><span>Tổng giảm giá:</span><span>-${czk(totalDisc)}</span></div>` : ""}
+            ${showTips ? `<div class="flex justify-between text-emerald-700 font-extrabold"><span>🪙 Tiền Bo (Tip - tách riêng):</span><span>${czk(totalTips)} (${eur(totalTips)})</span></div>` : ""}
+            ${showOrders ? `<div class="flex justify-between text-stone-700 font-bold border-t pt-1"><span>Số đơn thanh toán:</span><span>${recs.length} đơn</span></div>` : ""}
+          </div>
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${showCats ? `
+            <div class="bg-white p-3 rounded-xl border border-stone-200">
+              <div class="font-extrabold text-[#0A291D] mb-1.5">📂 Theo Nhóm Hàng</div>
+              <div class="space-y-1 max-h-36 overflow-y-auto">
+                ${Object.entries(catMap).sort((a,b) => b[1]-a[1]).map(([k,v]) => `<div class="flex justify-between"><span>${k}</span><strong class="font-mono">${czk(v)}</strong></div>`).join("") || `<div class="text-stone-400">Chưa có dữ liệu</div>`}
+              </div>
+            </div>` : ""}
+            ${showStaff ? `
+            <div class="bg-white p-3 rounded-xl border border-stone-200">
+              <div class="font-extrabold text-[#0A291D] mb-1.5">👤 Theo Nhân Viên</div>
+              <div class="space-y-1 max-h-36 overflow-y-auto">
+                ${Object.entries(staffMap).sort((a,b) => b[1]-a[1]).map(([k,v]) => `<div class="flex justify-between"><span>${k}</span><strong class="font-mono">${czk(v)}</strong></div>`).join("") || `<div class="text-stone-400">Chưa có dữ liệu</div>`}
+              </div>
+            </div>` : ""}
+          </div>
+        `;
+      }
+
+      const nowD = new Date();
+      setReportRange(nowD, nowD);
+      document.getElementById("rep-btn-today")?.addEventListener("click", () => { const d = new Date(); setReportRange(d, d); });
+      document.getElementById("rep-btn-month")?.addEventListener("click", () => { const d = new Date(); setReportRange(new Date(d.getFullYear(), d.getMonth(), 1), d); });
+      document.getElementById("rep-btn-prev-month")?.addEventListener("click", () => {
+        const d = new Date();
+        setReportRange(new Date(d.getFullYear(), d.getMonth() - 1, 1), new Date(d.getFullYear(), d.getMonth(), 0));
+      });
+      ["rep-date-from", "rep-date-to", "rep-pay-filter", "rep-tog-cats", "rep-tog-staff", "rep-tog-disc", "rep-tog-tips", "rep-tog-orders"].forEach(id => {
+        document.getElementById(id)?.addEventListener("change", renderGoposReport);
+      });
+      document.getElementById("rep-print-80mm-btn")?.addEventListener("click", () => {
+        const fStr = document.getElementById("rep-date-from").value;
+        const tStr = document.getElementById("rep-date-to").value;
+        const fromTs = fStr ? new Date(fStr + "T00:00:00").getTime() : 0;
+        const toTs = tStr ? new Date(tStr + "T23:59:59").getTime() : Date.now() + 86400000;
+        const recs = (appState.receipts || []).filter(r => Number(r.paidAt || 0) >= fromTs && Number(r.paidAt || 0) <= toTs);
+        const tipsInRange = (appState.tips || []).filter(t => Number(t.at || 0) >= fromTs && Number(t.at || 0) <= toTs);
+        const rev = getRevenueBreakdown(recs);
+        const totalTips = tipsInRange.reduce((s, t) => s + Number(t.amountCzk || 0), 0);
+        document.getElementById("receipt-print-area").innerHTML = `
+          <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+            <div style="font-weight:900; font-size:14px;">BÁO CÁO DOANH THU</div>
+            <div>THIÊN LONG Restaurant &amp; Bar</div>
+            <div>${fStr} → ${tStr}</div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between;"><span>Số hóa đơn:</span><strong>${recs.length}</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span>Tiền mặt CZK:</span><strong>${czk(rev.cashCzkRev)}</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span>Tiền mặt EUR:</span><strong>${eur(rev.cashEurRev)}</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span>Quẹt thẻ POS:</span><strong>${czk(rev.cardRev)}</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span>QR Platba:</span><strong>${czk(rev.qrRev)}</strong></div>
+            <div style="display:flex; justify-content:space-between; border-top:1px dashed #000; margin-top:4px; padding-top:4px;"><span>Tiền Bo (Tip):</span><strong>${czk(totalTips)}</strong></div>
+            <div style="display:flex; justify-content:space-between; font-weight:900; font-size:13px; border-top:1px solid #000; margin-top:6px; padding-top:6px;">
+              <span>CELK. TRŽBY:</span><span>${czk(rev.totalRev)}</span>
+            </div>
+          </div>`;
+        document.getElementById("receipt-modal").classList.remove("hidden");
+      });
+
+      // I. Inventory & Recipes Controller + Packaging Prices
+      function renderInventoryPanel() {
+        const boxEl = document.getElementById("cfg-pkg-box");
+        if (boxEl) boxEl.value = appState.settings.pkgBox ?? 15;
+        const bagEl = document.getElementById("cfg-pkg-bag");
+        if (bagEl) bagEl.value = appState.settings.pkgBag ?? 5;
+        const cutEl = document.getElementById("cfg-pkg-cutlery");
+        if (cutEl) cutEl.value = appState.settings.pkgCutlery ?? 5;
+
+        const invList = document.getElementById("inv-stock-list");
+        if (invList) {
+          invList.innerHTML = (appState.inventory || []).map(it => {
+            const low = Number(it.qty || 0) <= Number(it.minQty || 0);
+            return `
+              <div class="p-2 rounded-xl border ${low ? "bg-red-50 border-red-400" : "bg-white border-stone-200"} flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-stone-900">${it.name} ${low ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-700 text-white font-black ml-1">⚠️ SẮP HẾT</span>` : ""}</div>
+                  <div class="text-[11px] text-stone-500">Tồn: <strong class="font-mono text-stone-900">${it.qty} ${it.unit}</strong> • Cảnh báo ≤ ${it.minQty} ${it.unit}</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-inv-in="${it.id}" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-extrabold">+ Nhập</button>
+                  <button type="button" data-inv-out="${it.id}" class="px-2 py-1 rounded-lg bg-amber-200 text-amber-950 font-extrabold">− Xuất</button>
+                  <button type="button" data-inv-del="${it.id}" class="px-1.5 py-1 rounded-lg bg-stone-200 text-stone-700 font-bold">🗑️</button>
+                </div>
+              </div>`;
+          }).join("") || `<div class="text-stone-400">Chưa có nguyên liệu trong kho.</div>`;
+        }
+
+        const rDish = document.getElementById("rec-dish-select");
+        const rInv = document.getElementById("rec-inv-select");
+        if (rDish) {
+          const cur = rDish.value;
+          rDish.innerHTML = appState.menu.map(m => `<option value="${m.id}">[#${m.code || ""}] ${m.vi}</option>`).join("");
+          if (cur) rDish.value = cur;
+        }
+        if (rInv) {
+          const curI = rInv.value;
+          rInv.innerHTML = (appState.inventory || []).map(i => `<option value="${i.id}">${i.name} (${i.unit})</option>`).join("");
+          if (curI) rInv.value = curI;
+        }
+
+        const rList = document.getElementById("rec-links-list");
+        if (rList) {
+          rList.innerHTML = (appState.recipes || []).map(rc => {
+            const d = appState.menu.find(m => m.id === rc.dishId);
+            const i = (appState.inventory || []).find(x => x.id === rc.invId);
+            return `
+              <div class="flex items-center justify-between gap-2 bg-stone-50 px-2 py-1 rounded-lg border border-stone-200">
+                <span class="truncate"><strong>${d ? d.vi : rc.dishId}</strong> → −${rc.qty} ${i ? i.unit : ""} <em>${i ? i.name : rc.invId}</em></span>
+                <button type="button" data-rec-del="${rc.id}" class="text-red-700 font-black">✕</button>
+              </div>`;
+          }).join("") || `<div class="text-stone-400">Chưa gắn định lượng trừ kho nào.</div>`;
+        }
+      }
+
+      document.getElementById("save-pkg-prices-btn")?.addEventListener("click", () => {
+        appState.settings.pkgBox = Math.max(0, Number(document.getElementById("cfg-pkg-box").value || 0));
+        appState.settings.pkgBag = Math.max(0, Number(document.getElementById("cfg-pkg-bag").value || 0));
+        appState.settings.pkgCutlery = Math.max(0, Number(document.getElementById("cfg-pkg-cutlery").value || 0));
+        saveState(true, true);
+        renderAll();
+        toast("🥡 Đã lưu đơn giá đồ mang về mặc định!");
+      });
+
+      document.getElementById("inv-add-item-btn")?.addEventListener("click", () => {
+        const name = document.getElementById("inv-name-input").value.trim();
+        const unit = document.getElementById("inv-unit-select").value;
+        const qty = Number(document.getElementById("inv-qty-input").value || 0);
+        const minQty = Number(document.getElementById("inv-min-input").value || 0);
+        if (!name) { toast("⚠️ Nhập tên nguyên liệu!", "bg-red-800 border-amber-300 text-white"); return; }
+        appState.inventory = Array.isArray(appState.inventory) ? appState.inventory : [];
+        appState.inventory.unshift({ id: "inv_" + Date.now().toString(36), name, unit, qty, minQty });
+        document.getElementById("inv-name-input").value = "";
+        document.getElementById("inv-qty-input").value = "";
+        document.getElementById("inv-min-input").value = "";
+        saveState(true, true);
+        renderInventoryPanel();
+        toast(`📦 Đã thêm ${name} vào kho!`);
+      });
+
+      document.getElementById("inv-stock-list")?.addEventListener("click", e => {
+        const inBtn = e.target.closest("[data-inv-in]");
+        const outBtn = e.target.closest("[data-inv-out]");
+        const delBtn = e.target.closest("[data-inv-del]");
+        if (inBtn) {
+          const it = appState.inventory.find(x => x.id === inBtn.dataset.invIn);
+          if (!it) return;
+          const v = Number(prompt(`Nhập thêm bao nhiêu ${it.unit} cho "${it.name}"?`, "10") || 0);
+          if (v > 0) { it.qty = Number((Number(it.qty || 0) + v).toFixed(2)); saveState(true, true); renderInventoryPanel(); toast(`📥 Đã nhập +${v} ${it.unit} ${it.name}`); }
+        } else if (outBtn) {
+          const it = appState.inventory.find(x => x.id === outBtn.dataset.invOut);
+          if (!it) return;
+          const v = Number(prompt(`Xuất / hủy bao nhiêu ${it.unit} của "${it.name}"?`, "1") || 0);
+          if (v > 0) { it.qty = Math.max(0, Number((Number(it.qty || 0) - v).toFixed(2))); saveState(true, true); renderInventoryPanel(); toast(`📤 Đã xuất −${v} ${it.unit} ${it.name}`); }
+        } else if (delBtn) {
+          appState.inventory = appState.inventory.filter(x => x.id !== delBtn.dataset.invDel);
+          saveState(true, true);
+          renderInventoryPanel();
+        }
+      });
+
+      document.getElementById("rec-add-link-btn")?.addEventListener("click", () => {
+        const dishId = document.getElementById("rec-dish-select").value;
+        const invId = document.getElementById("rec-inv-select").value;
+        const qty = Number(document.getElementById("rec-qty-input").value || 0);
+        if (!dishId || !invId || qty <= 0) return;
+        appState.recipes = Array.isArray(appState.recipes) ? appState.recipes : [];
+        appState.recipes.unshift({ id: "rec_" + Date.now().toString(36), dishId, invId, qty });
+        saveState(true, true);
+        renderInventoryPanel();
+        toast("🔗 Đã gắn định lượng tự động trừ kho!");
+      });
+
+      document.getElementById("rec-links-list")?.addEventListener("click", e => {
+        const del = e.target.closest("[data-rec-del]");
+        if (!del) return;
+        appState.recipes = appState.recipes.filter(x => x.id !== del.dataset.recDel);
+        saveState(true, true);
+        renderInventoryPanel();
+      });
+
+      uiRefreshHooks.push(renderGoposReport);
+      uiRefreshHooks.push(renderInventoryPanel);
+      renderGoposReport();
+      renderInventoryPanel();
+    })();
 
 renderAll();
   </script>
