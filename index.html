@@ -566,6 +566,15 @@
             </div>
           </div>
 
+          <!-- EET Toggle per Bill -->
+          <label class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 text-xs font-extrabold text-[#0A291D] cursor-pointer select-none">
+            <span class="flex items-center gap-2">
+              <input id="bill-send-eet-chk" type="checkbox" checked class="w-4 h-4 accent-[#B42318]" />
+              <span>🏛️ Đưa hóa đơn này vào mục Gửi EET</span>
+            </span>
+            <span class="text-[10px] font-bold text-stone-500">(Bỏ tích = Mục không cần gửi EET)</span>
+          </label>
+
           <!-- Action Buttons -->
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button type="button" id="preview-receipt-btn" class="py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-extrabold text-xs sm:text-sm">
@@ -648,6 +657,50 @@
       </div>
 
       <div id="rep-summary-body" class="grid grid-cols-1 lg:grid-cols-12 gap-3"></div>
+    </div>
+
+    <!-- DEDICATED EET 2.0 CLOUD QUEUE & EXCLUDED (NON-EET) MANAGER -->
+    <div id="tl-eet-manager-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#B42318] shadow-sm space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0A291D] text-amber-100 px-3.5 py-2.5 rounded-xl">
+        <div>
+          <div class="font-extrabold text-sm text-[#DFB758]">🏛️ QUẢN LÝ GỬI CHỨNG CHỈ EET (FIREBASE CLOUD FUNCTIONS)</div>
+          <div class="text-[11px] text-emerald-200">Tách riêng mục <strong>Cần gửi EET</strong> và mục <strong>Không cần gửi EET (có thể xóa)</strong>.</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="eet-send-all-pending-btn" class="px-3 py-1.5 rounded-lg bg-[#B42318] hover:bg-red-700 text-white font-extrabold shadow">
+            🚀 Gửi Tất Cả Chờ EET
+          </button>
+          <button type="button" id="eet-open-cfg-btn" class="px-3 py-1.5 rounded-lg bg-[#DFB758] hover:bg-amber-300 text-stone-950 font-extrabold">
+            ⚙️ Cấu Hình EET Cloud
+          </button>
+        </div>
+      </div>
+
+      <!-- 2 Separate Tabs: Cần gửi EET vs Không cần gửi EET -->
+      <div class="flex gap-2 font-extrabold">
+        <button type="button" data-eet-tab="queue" class="eet-tab-btn flex-1 py-2 rounded-xl bg-[#134632] text-[#DFB758] shadow">
+          📤 Mục Gửi EET (<span id="eet-tab-queue-cnt">0</span>)
+        </button>
+        <button type="button" data-eet-tab="excluded" class="eet-tab-btn flex-1 py-2 rounded-xl bg-white text-stone-700 border border-stone-300">
+          🗑️ Mục Không Cần Gửi EET — Có Thể Xóa (<span id="eet-tab-excl-cnt">0</span>)
+        </button>
+      </div>
+
+      <!-- Tab 1: Queue / Sent EET -->
+      <div id="eet-panel-queue" class="space-y-2">
+        <div id="eet-queue-list" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+      </div>
+
+      <!-- Tab 2: Non-EET / Excluded (Deletable) -->
+      <div id="eet-panel-excluded" class="hidden space-y-2">
+        <div class="flex items-center justify-between bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+          <span class="text-red-900 font-bold">Các hóa đơn không cần gửi EET (nội bộ / miễn trừ). Bạn có thể xóa từng đơn hoặc xóa sạch mục này.</span>
+          <button type="button" id="eet-delete-all-excluded-btn" class="px-2.5 py-1 rounded-lg bg-red-700 hover:bg-red-800 text-white font-extrabold shrink-0">
+            🗑️ Xóa hết mục này
+          </button>
+        </div>
+        <div id="eet-excluded-list" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+      </div>
     </div>
 
     <!-- INVENTORY & RECIPE (QUẢN LÝ KHO & NGUYÊN VẬT LIỆU) + GIÁ ĐỒ MANG VỀ -->
@@ -984,15 +1037,26 @@
               </select>
             </div>
           </div>
+          <div class="space-y-2 pt-1 border-t border-amber-200">
+            <div>
+              <label class="font-bold text-[#B42318] block mb-1">☁️ Đường dẫn Firebase Cloud Function gửi EET (URL):</label>
+              <input id="cfg-eet-endpoint" type="url" placeholder="https://europe-west1-PROJECT_ID.cloudfunctions.net/sendEetReceipt" class="w-full px-3 py-1.5 rounded-lg border border-amber-400 font-mono text-[11px] bg-white" />
+              <div class="text-[10px] text-stone-600 mt-0.5">Chứng chỉ <code>.p12</code> và mật khẩu được lưu bảo mật trên Firebase Cloud Functions (không lưu trên trình duyệt).</div>
+            </div>
+            <label class="flex items-center gap-2 font-bold text-[#0A291D] cursor-pointer">
+              <input id="cfg-eet-autosend" type="checkbox" class="w-4 h-4 accent-[#134632]" />
+              <span>⚡ Tự động gửi EET ngay khi bấm "Xác Nhận Thu Tiền" (nếu tắt sẽ đưa vào mục Chờ gửi EET)</span>
+            </label>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label class="font-bold text-stone-700 block mb-1">Tệp chứng chỉ (.p12 / .pfx):</label>
+              <label class="font-bold text-stone-700 block mb-1">Ghi chú tên tệp chứng chỉ (.p12 / .pfx):</label>
               <input id="cfg-eet-cert" type="file" accept=".p12,.pfx" class="w-full text-[11px]" />
               <div id="cfg-eet-cert-name" class="text-[10px] text-emerald-700 font-bold mt-0.5">Chưa chọn tệp chứng chỉ</div>
             </div>
             <div>
-              <label class="font-bold text-stone-700 block mb-1">Mật khẩu chứng chỉ EET:</label>
-              <input id="cfg-eet-pass" type="password" placeholder="••••••••" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white" />
+              <label class="font-bold text-stone-700 block mb-1">Mã bảo mật API (Secret Header - tùy chọn):</label>
+              <input id="cfg-eet-secret" type="password" placeholder="Mã khớp với Cloud Function" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-mono" />
             </div>
           </div>
         </div>
@@ -1836,6 +1900,9 @@
           eetPos: "POS-TL62-01",
           eetMode: "playground",
           eetCertName: "",
+          eetEndpoint: "",
+          eetAutoSend: false,
+          eetSecret: "",
           isVatPayer: false,
           vatNonAlcOnSite: 12,
           pkgBox: 15,
@@ -3169,10 +3236,13 @@
         ${buildVatReceiptSection(r)}
         ${mixedSection}
         ${cardSection}
+        ${r.eetStatus !== "excluded" ? `
         <div style="border-top:1px dashed #000; margin-top:6px; padding-top:5px; font-size:9.5px;">
           <div>EET: ${appState.settings.eetDic} | Prov: ${appState.settings.eetShop} | Pokl: ${appState.settings.eetPos}</div>
           <div>Režim: ${appState.settings.eetMode === "production" ? "Běžný / Ostrý" : "Testovací"}</div>
-        </div>
+          ${r.eetFik ? `<div style="word-break:break-all;"><strong>FIK:</strong> ${r.eetFik}</div>` : ""}
+          ${r.eetBkp ? `<div style="word-break:break-all;"><strong>BKP:</strong> ${r.eetBkp}</div>` : ""}
+        </div>` : ""}
         <div style="text-align:center; margin-top:8px; border-top:1px dashed #000; padding-top:6px;">
           <div>Kurz / Tỷ giá: 1 EUR = ${rate()} CZK</div>
           <div>Děkujeme za návštěvu! • Vielen Dank!</div>
@@ -3200,6 +3270,10 @@
         payMethod: method,
         cardMeta,
         mixedBreakdown,
+        eetStatus: document.getElementById("bill-send-eet-chk")?.checked === false ? "excluded" : "pending",
+        eetFik: "",
+        eetBkp: "",
+        eetError: "",
         items: items.map(i => ({ dishId: i.dish.id, variantIdx: Math.max(0, i.dish.variants.indexOf(i.variant)), qty: i.qty, price: i.price }))
       };
       const tipRaw = Number(document.getElementById("bill-tip-input")?.value || 0);
@@ -3247,6 +3321,9 @@
       document.getElementById("receipt-print-area").innerHTML = buildThermalReceiptHtml(receipt);
       document.getElementById("receipt-modal").classList.remove("hidden");
       toast(`✅ Đã thanh toán ${tableName(receipt.tableId)} (${czk(receipt.totalCzk)})!`);
+      if (receipt.eetStatus === "pending" && appState.settings.eetAutoSend && appState.settings.eetEndpoint && typeof window._sendReceiptToEetCloud === "function") {
+        window._sendReceiptToEetCloud(receipt.receiptNo);
+      }
     }
 
     function applyStaffPermissions() {
@@ -3932,6 +4009,9 @@
       document.getElementById("cfg-eet-shop").value = appState.settings.eetShop || "11";
       document.getElementById("cfg-eet-pos").value = appState.settings.eetPos || "POS-TL62-01";
       document.getElementById("cfg-eet-mode").value = appState.settings.eetMode || "playground";
+      if (document.getElementById("cfg-eet-endpoint")) document.getElementById("cfg-eet-endpoint").value = appState.settings.eetEndpoint || "";
+      if (document.getElementById("cfg-eet-autosend")) document.getElementById("cfg-eet-autosend").checked = !!appState.settings.eetAutoSend;
+      if (document.getElementById("cfg-eet-secret")) document.getElementById("cfg-eet-secret").value = appState.settings.eetSecret || "";
       document.getElementById("cfg-vat-payer").value = appState.settings.isVatPayer ? "yes" : "no";
       document.getElementById("cfg-vat-nonalc").value = String(appState.settings.vatNonAlcOnSite || 12);
       document.getElementById("cfg-eet-cert-name").textContent = appState.settings.eetCertName ? ("Đã nạp: " + appState.settings.eetCertName) : "Chưa chọn tệp chứng chỉ";
@@ -3952,6 +4032,9 @@
       appState.settings.eetShop = document.getElementById("cfg-eet-shop").value.trim() || "11";
       appState.settings.eetPos = document.getElementById("cfg-eet-pos").value.trim() || "POS-TL62-01";
       appState.settings.eetMode = document.getElementById("cfg-eet-mode").value;
+      appState.settings.eetEndpoint = (document.getElementById("cfg-eet-endpoint")?.value || "").trim();
+      appState.settings.eetAutoSend = !!document.getElementById("cfg-eet-autosend")?.checked;
+      appState.settings.eetSecret = (document.getElementById("cfg-eet-secret")?.value || "").trim();
       appState.settings.isVatPayer = document.getElementById("cfg-vat-payer").value === "yes";
       appState.settings.vatNonAlcOnSite = Number(document.getElementById("cfg-vat-nonalc").value) === 21 ? 21 : 12;
       saveState(true, true);
@@ -5622,6 +5705,175 @@
       uiRefreshHooks.push(renderInventoryPanel);
       renderGoposReport();
       renderInventoryPanel();
+    })();
+
+    /* ========================================================= */
+    /* EET 2.0 FIREBASE CLOUD CONTROLLER (QUEUE + EXCLUDED TAB)  */
+    /* ========================================================= */
+    (function initEetCloudManager() {
+      let eetTab = "queue";
+
+      async function sendReceiptToEetCloud(receiptNo) {
+        const r = (appState.receipts || []).find(x => x.receiptNo === receiptNo);
+        if (!r) return;
+        const endpoint = (appState.settings.eetEndpoint || "").trim();
+        if (!endpoint) {
+          toast("⚠️ Chưa nhập URL Firebase Cloud Function trong Cài đặt EET!", "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+        r.eetStatus = "sending";
+        r.eetError = "";
+        renderEetPanel();
+
+        const payload = {
+          receiptNo: r.receiptNo,
+          paidAt: new Date(r.paidAt || Date.now()).toISOString(),
+          totalCzk: Number(r.totalCzk || 0),
+          payMethod: r.payMethod || "cash_czk",
+          dic: appState.settings.eetDic || "CZ26365260",
+          idProvoz: appState.settings.eetShop || "11",
+          idPokl: appState.settings.eetPos || "POS-TL62-01",
+          mode: appState.settings.eetMode || "playground"
+        };
+
+        try {
+          const headers = { "Content-Type": "application/json" };
+          if (appState.settings.eetSecret) headers["x-eet-secret"] = appState.settings.eetSecret;
+          const resp = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(payload) });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.ok) {
+            throw new Error(data.error || `HTTP ${resp.status}`);
+          }
+          r.eetStatus = "sent";
+          r.eetFik = data.fik || "";
+          r.eetBkp = data.bkp || "";
+          r.eetSentAt = Date.now();
+          r.eetError = "";
+          saveState(true);
+          renderAll();
+          toast(`🏛️ Đã gửi EET thành công ${r.receiptNo} (FIK: ${r.eetFik.slice(0, 14)}...)!`);
+        } catch (err) {
+          r.eetStatus = "error";
+          r.eetError = err.message || "Lỗi kết nối Cloud Function";
+          saveState(true);
+          renderEetPanel();
+          toast(`❌ Lỗi gửi EET ${r.receiptNo}: ${r.eetError}`, "bg-red-800 border-amber-300 text-white");
+        }
+      }
+      window._sendReceiptToEetCloud = sendReceiptToEetCloud;
+
+      function renderEetPanel() {
+        const qList = document.getElementById("eet-queue-list");
+        const exList = document.getElementById("eet-excluded-list");
+        if (!qList || !exList) return;
+
+        const all = appState.receipts || [];
+        const queueItems = all.filter(r => r.eetStatus !== "excluded");
+        const exclItems = all.filter(r => r.eetStatus === "excluded");
+
+        document.getElementById("eet-tab-queue-cnt").textContent = queueItems.length;
+        document.getElementById("eet-tab-excl-cnt").textContent = exclItems.length;
+
+        document.querySelectorAll(".eet-tab-btn").forEach(b => {
+          const act = b.dataset.eetTab === eetTab;
+          b.className = `eet-tab-btn flex-1 py-2 rounded-xl ${act ? "bg-[#134632] text-[#DFB758] shadow" : "bg-white text-stone-700 border border-stone-300"}`;
+        });
+        document.getElementById("eet-panel-queue").classList.toggle("hidden", eetTab !== "queue");
+        document.getElementById("eet-panel-excluded").classList.toggle("hidden", eetTab !== "excluded");
+
+        qList.innerHTML = queueItems.map(r => {
+          const st = r.eetStatus || "pending";
+          const badge = st === "sent"
+            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">✅ ĐÃ GỬI EET</span>`
+            : (st === "sending"
+              ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-extrabold text-[10px]">⏳ ĐANG GỬI...</span>`
+              : (st === "error"
+                ? `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 font-extrabold text-[10px]">❌ LỖI GỬI</span>`
+                : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">📤 CHỜ GỬI EET</span>`));
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="font-extrabold text-stone-900 flex items-center gap-1.5 flex-wrap">
+                  ${badge} <span>${r.receiptNo}</span> • <span>${tableName(r.tableId)}</span> • <span class="text-[#134632]">${czk(r.totalCzk)}</span>
+                </div>
+                <div class="text-[11px] text-stone-500">${new Date(r.paidAt).toLocaleString("cs-CZ")} • ${r.payMethod.toUpperCase()}</div>
+                ${r.eetFik ? `<div class="text-[10px] font-mono text-emerald-800 truncate">FIK: ${r.eetFik}</div>` : ""}
+                ${r.eetError ? `<div class="text-[10px] text-red-700 font-bold">Lỗi: ${r.eetError}</div>` : ""}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${st !== "sent" ? `<button type="button" data-eet-send="${r.receiptNo}" class="px-2.5 py-1.5 rounded-lg bg-[#B42318] hover:bg-red-700 text-white font-extrabold">🚀 Gửi EET</button>` : ""}
+                ${st !== "sent" ? `<button type="button" data-eet-exclude="${r.receiptNo}" class="px-2 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold" title="Chuyển sang mục Không cần gửi EET">🚫 Không gửi</button>` : ""}
+              </div>
+            </div>`;
+        }).join("") || `<div class="text-center py-6 text-stone-400">Chưa có hóa đơn nào trong mục Gửi EET.</div>`;
+
+        exList.innerHTML = exclItems.map(r => `
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-300 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-stone-800">${r.receiptNo} • ${tableName(r.tableId)} • <span class="text-[#B42318]">${czk(r.totalCzk)}</span></div>
+              <div class="text-[11px] text-stone-500">${new Date(r.paidAt).toLocaleString("cs-CZ")} • ${r.payMethod.toUpperCase()} • Không gửi EET</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-eet-restore="${r.receiptNo}" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold">↩️ Đưa lại Gửi EET</button>
+              <button type="button" data-eet-del-excl="${r.receiptNo}" class="px-2.5 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white font-extrabold">🗑️ Xóa</button>
+            </div>
+          </div>
+        `).join("") || `<div class="text-center py-6 text-stone-400">Không có hóa đơn nào trong mục Không cần gửi EET.</div>`;
+      }
+
+      document.querySelectorAll(".eet-tab-btn").forEach(b => b.addEventListener("click", () => { eetTab = b.dataset.eetTab; renderEetPanel(); }));
+      document.getElementById("eet-open-cfg-btn")?.addEventListener("click", () => document.getElementById("open-terminal-config-btn")?.click());
+
+      document.getElementById("eet-queue-list")?.addEventListener("click", e => {
+        const sBtn = e.target.closest("[data-eet-send]");
+        if (sBtn) { sendReceiptToEetCloud(sBtn.dataset.eetSend); return; }
+        const exBtn = e.target.closest("[data-eet-exclude]");
+        if (exBtn) {
+          const r = appState.receipts.find(x => x.receiptNo === exBtn.dataset.eetExclude);
+          if (r) { r.eetStatus = "excluded"; saveState(true); renderEetPanel(); toast(`🚫 Đã chuyển ${r.receiptNo} sang mục Không cần gửi EET`); }
+        }
+      });
+
+      document.getElementById("eet-excluded-list")?.addEventListener("click", e => {
+        const resBtn = e.target.closest("[data-eet-restore]");
+        if (resBtn) {
+          const r = appState.receipts.find(x => x.receiptNo === resBtn.dataset.eetRestore);
+          if (r) { r.eetStatus = "pending"; saveState(true); renderEetPanel(); toast(`↩️ Đã đưa ${r.receiptNo} lại mục Chờ gửi EET`); }
+          return;
+        }
+        const delBtn = e.target.closest("[data-eet-del-excl]");
+        if (delBtn) {
+          const no = delBtn.dataset.eetDelExcl;
+          if (!confirm(`Xóa hẳn hóa đơn không gửi EET "${no}" khỏi hệ thống?`)) return;
+          appState.receipts = appState.receipts.filter(x => x.receiptNo !== no);
+          saveState(true);
+          renderAll();
+          toast(`🗑️ Đã xóa ${no}!`);
+        }
+      });
+
+      document.getElementById("eet-delete-all-excluded-btn")?.addEventListener("click", () => {
+        const cnt = (appState.receipts || []).filter(r => r.eetStatus === "excluded").length;
+        if (!cnt) { toast("Mục Không cần gửi EET đang trống."); return; }
+        const pin = prompt(`🔐 Nhập mã PIN Chủ quán để xóa sạch ${cnt} hóa đơn trong mục Không cần gửi EET:`);
+        if (pin === null) return;
+        if (pin.trim() !== adminPin) { toast("❌ Sai mã PIN Chủ quán!", "bg-red-800 border-amber-300 text-white"); return; }
+        appState.receipts = appState.receipts.filter(r => r.eetStatus !== "excluded");
+        saveState(true);
+        renderAll();
+        toast(`🗑️ Đã xóa sạch ${cnt} mục không cần gửi EET!`);
+      });
+
+      document.getElementById("eet-send-all-pending-btn")?.addEventListener("click", async () => {
+        const pendings = (appState.receipts || []).filter(r => !r.eetStatus || r.eetStatus === "pending" || r.eetStatus === "error");
+        if (!pendings.length) { toast("✅ Không có hóa đơn nào đang chờ gửi EET!"); return; }
+        for (const r of pendings) {
+          await sendReceiptToEetCloud(r.receiptNo);
+        }
+      });
+
+      uiRefreshHooks.push(renderEetPanel);
+      renderEetPanel();
     })();
 
 renderAll();
