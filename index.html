@@ -171,6 +171,8 @@
   <!-- TAB 1: 📱 WAITER MOBILE ORDERING (ORDER CẦM TAY)          -->
   <!-- ========================================================= -->
   <main id="view-waiter" class="max-w-7xl w-full mx-auto px-3 py-3.5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+    <!-- Daily KPI Banner for Staff -->
+    <div id="waiter-kpi-banner" class="lg:col-span-12 bg-[#0A291D] text-amber-100 rounded-2xl px-4 py-2.5 border border-[#DFB758] shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs"></div>
     <!-- Left Column: Tables & Menu -->
     <div class="lg:col-span-8 flex flex-col gap-3">
       <!-- Table Selector & Table Operations -->
@@ -209,7 +211,7 @@
           <button type="button" data-quick-pkg="bag" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold">+ Túi (<span id="pkg-lbl-bag">5</span> Kč)</button>
           <button type="button" data-quick-pkg="cutlery" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold">+ Đũa/Thìa (<span id="pkg-lbl-cutlery">5</span> Kč)</button>
         </div>
-        <div id="waiter-cats" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3 border-b border-stone-200"></div>
+        <div id="waiter-cats" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2 pb-3 mb-3 border-b-2 border-stone-200"></div>
         <div id="waiter-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
       </section>
     </div>
@@ -297,6 +299,10 @@
           <button type="button" data-kds-filter="new" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-red-600 text-white">🆕 Chờ nấu (<span id="kds-count-new">0</span>)</button>
           <button type="button" data-kds-filter="cooking" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-amber-500 text-stone-950">🍳 Đang nấu (<span id="kds-count-cooking">0</span>)</button>
           <button type="button" data-kds-filter="ready" class="kds-filter-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white">✅ Xong món (<span id="kds-count-ready">0</span>)</button>
+          <button type="button" id="kds-menu-report-btn" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold flex items-center gap-1 shadow">
+            <span>📊 Báo Cáo Món Bếp</span>
+            <span id="kds-note-badge" class="hidden bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">0</span>
+          </button>
           <button type="button" id="kds-chef-menu-btn" class="px-3 py-1.5 rounded-xl bg-[#DFB758] hover:bg-amber-300 text-stone-950 font-extrabold">
             👨‍🍳 Bếp Trưởng: Tạo / Sửa Món
           </button>
@@ -321,6 +327,8 @@
   <!-- TAB 3: 💳 CASHIER & POS CARD TERMINAL (THU NGÂN & THẺ)    -->
   <!-- ========================================================= -->
   <section id="view-cashier" class="hidden max-w-7xl w-full mx-auto px-3 py-4 flex-1">
+    <!-- Daily Target KPI Bar -->
+    <div id="cashier-kpi-banner" class="mb-3 bg-[#0A291D] text-amber-100 rounded-2xl p-3.5 border-2 border-[#DFB758] shadow flex flex-wrap items-center justify-between gap-3 text-xs"></div>
     <!-- Top KPI Bar -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
       <div class="bg-[#FDFBF5] rounded-2xl p-3.5 border border-[#DFD1B0] shadow-sm">
@@ -615,6 +623,126 @@
 
     <div id="admin-zreport-cards" class="grid grid-cols-2 md:grid-cols-6 gap-3"></div>
 
+    <!-- V5 PANEL 1: DAILY REVENUE KPI TARGET (CHỈ TIÊU DOANH THU NGÀY) -->
+    <div id="tl-kpi-target-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#DFB758] shadow-sm space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-extrabold text-base text-[#0A291D]">🎯 Chỉ Tiêu Doanh Thu Ngày (KPI) &amp; Thông Báo Đội Ngũ Nhân Viên</h3>
+          <p class="text-[11px] text-stone-500">Đặt mục tiêu doanh thu mỗi ngày để tự động hiển thị thanh tiến độ trên màn hình Thu Ngân &amp; Phục Vụ.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <label class="font-bold text-stone-700">Chỉ tiêu ngày (Kč):</label>
+          <input id="cfg-daily-target" type="number" min="0" step="500" value="15000" class="w-28 px-2.5 py-1.5 rounded-xl border border-amber-400 bg-white font-mono font-extrabold text-right" />
+          <input id="cfg-kpi-notice" type="text" placeholder="Lời nhắc cho nhân viên (VD: Đẩy mạnh Combo & Chảo gang!)" class="w-60 sm:w-72 px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white" />
+          <button type="button" id="save-kpi-target-btn" class="px-3 py-1.5 rounded-xl bg-[#B42318] hover:bg-red-700 text-white font-extrabold shadow">
+            📢 Lưu &amp; Báo Nhân Viên
+          </button>
+        </div>
+      </div>
+      <div id="admin-kpi-progress-box"></div>
+    </div>
+
+    <!-- V5 PANEL 2: PERIOD COMPARISON (SO SÁNH TUẦN / THÁNG / NĂM) -->
+    <div id="tl-compare-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#134632] shadow-sm space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0A291D] text-amber-100 px-3.5 py-2.5 rounded-xl">
+        <div>
+          <div class="font-extrabold text-sm text-[#DFB758]">📈 SO SÁNH DOANH THU: TUẦN NÀY / TUẦN SAU • THÁNG NÀY / THÁNG SAU • NĂM NÀY / NĂM SAU</div>
+          <div class="text-[11px] text-emerald-200">Tự động tính tỷ lệ tăng/giảm (%) và chênh lệch doanh thu giữa 2 kỳ bất kỳ bạn chọn.</div>
+        </div>
+        <button type="button" id="cmp-reset-default-btn" class="px-3 py-1.5 rounded-lg bg-[#DFB758] text-stone-950 font-extrabold">
+          🔄 Về Kỳ Hiện Tại
+        </button>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <!-- Week Compare -->
+        <div class="bg-white p-3 rounded-xl border border-stone-200 space-y-2">
+          <div class="font-extrabold text-[#0A291D] text-sm">📅 So Sánh Theo Tuần</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div>
+              <label class="text-[10px] font-bold text-stone-500 block">Tuần A (Trước / Này)</label>
+              <input id="cmp-week-a" type="week" class="w-full px-1.5 py-1 rounded-lg border border-stone-300 font-mono font-bold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-stone-500 block">Tuần B (Này / Sau)</label>
+              <input id="cmp-week-b" type="week" class="w-full px-1.5 py-1 rounded-lg border border-stone-300 font-mono font-bold text-[11px]" />
+            </div>
+          </div>
+          <div id="cmp-week-result" class="space-y-1.5"></div>
+        </div>
+        <!-- Month Compare -->
+        <div class="bg-white p-3 rounded-xl border border-stone-200 space-y-2">
+          <div class="font-extrabold text-[#0A291D] text-sm">🗓️ So Sánh Theo Tháng</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div>
+              <label class="text-[10px] font-bold text-stone-500 block">Tháng A (Trước / Này)</label>
+              <input id="cmp-month-a" type="month" class="w-full px-1.5 py-1 rounded-lg border border-stone-300 font-mono font-bold text-[11px]" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-stone-500 block">Tháng B (Này / Sau)</label>
+              <input id="cmp-month-b" type="month" class="w-full px-1.5 py-1 rounded-lg border border-stone-300 font-mono font-bold text-[11px]" />
+            </div>
+          </div>
+          <div id="cmp-month-result" class="space-y-1.5"></div>
+        </div>
+        <!-- Year Compare -->
+        <div class="bg-white p-3 rounded-xl border border-stone-200 space-y-2">
+          <div class="font-extrabold text-[#0A291D] text-sm">📆 So Sánh Theo Năm</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div>
+              <label class="text-[10px] font-bold text-stone-500 block">Năm A</label>
+              <input id="cmp-year-a" type="number" min="2020" max="2035" class="w-full px-2 py-1 rounded-lg border border-stone-300 font-mono font-bold text-center" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-stone-500 block">Năm B</label>
+              <input id="cmp-year-b" type="number" min="2020" max="2035" class="w-full px-2 py-1 rounded-lg border border-stone-300 font-mono font-bold text-center" />
+            </div>
+          </div>
+          <div id="cmp-year-result" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V5 PANEL 3: MENU PERFORMANCE (MÓN BÁN CHẠY vs MÓN KHÔNG BÁN ĐƯỢC + GỬI BẾP) -->
+    <div id="tl-menu-analytics-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#B42318] shadow-sm space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0A291D] text-amber-100 px-3.5 py-2.5 rounded-xl">
+        <div>
+          <div class="font-extrabold text-sm text-[#DFB758]">🍽️ THỐNG KÊ MÓN BÁN CHẠY &amp; MÓN KHÔNG BÁN ĐƯỢC (ĐỒNG BỘ BỘ PHẬN BẾP)</div>
+          <div class="text-[11px] text-emerald-200">Nhận biết ngay món bán tốt và món 0 suất để sửa giá, ẩn món hoặc gửi ghi chú yêu cầu Bếp chỉnh công thức.</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select id="ana-period-select" class="px-2.5 py-1.5 rounded-lg bg-white text-stone-900 font-bold">
+            <option value="all">📋 Toàn bộ lịch sử</option>
+            <option value="today">📅 Hôm nay</option>
+            <option value="7d">🗓️ 7 ngày qua</option>
+            <option value="30d">📆 30 ngày qua</option>
+          </select>
+          <select id="ana-cat-select" class="px-2.5 py-1.5 rounded-lg bg-white text-stone-900 font-bold">
+            <option value="all">📂 Tất cả danh mục</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <!-- Best Sellers -->
+        <div class="bg-white rounded-xl p-3 border-2 border-emerald-300 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-sm text-emerald-900">🔥 TOP MÓN BÁN CHẠY (<span id="ana-best-cnt">0</span> món)</h4>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Ưu tiên chuẩn bị nguyên liệu</span>
+          </div>
+          <div id="ana-best-list" class="space-y-1.5 max-h-72 overflow-y-auto"></div>
+        </div>
+
+        <!-- Slow / Zero Sellers -->
+        <div class="bg-white rounded-xl p-3 border-2 border-red-300 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-sm text-red-900">❄️ MÓN BÁN CHẬM / 0 SUẤT (<span id="ana-slow-cnt">0</span> món)</h4>
+            <span class="text-[10px] font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-full">Cần sửa món / đổi menu / báo Bếp</span>
+          </div>
+          <div id="ana-slow-list" class="space-y-1.5 max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- GOPOS-STYLE DATE RANGE REPORT (NGÀY / THÁNG / BỘ LỌC) -->
     <div id="tl-gopos-report-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#0A291D] shadow-sm space-y-3 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0A291D] text-amber-100 px-3.5 py-2.5 rounded-xl">
@@ -722,8 +850,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <!-- Stock List & Add Stock -->
         <div class="lg:col-span-7 space-y-2">
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-stone-100 p-2 rounded-xl border border-stone-200">
-            <input id="inv-name-input" type="text" placeholder="Tên nguyên liệu (VD: Thịt bò)" class="col-span-2 px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-bold" />
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 bg-stone-100 p-2 rounded-xl border border-stone-200">
+            <input id="inv-name-input" type="text" placeholder="Tên NL (VD: Thịt bò)" class="col-span-2 px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-bold" />
             <select id="inv-unit-select" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-bold">
               <option value="kg">kg</option>
               <option value="lít">lít</option>
@@ -731,9 +859,10 @@
               <option value="cái/hộp">cái/hộp</option>
               <option value="gói">gói</option>
             </select>
-            <input id="inv-qty-input" type="number" step="0.1" placeholder="Tồn đầu" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-mono font-bold" />
+            <input id="inv-qty-input" type="number" step="0.1" placeholder="Nhập kho (VD: 30)" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-mono font-bold" />
+            <input id="inv-portion-input" type="number" step="0.01" placeholder="Định lượng/suất (0.15)" title="Mỗi suất ăn dùng hết bao nhiêu kg/lít (VD: 0.15 kg = 150g)" class="px-2 py-1.5 rounded-lg border border-emerald-400 bg-emerald-50/40 font-mono font-bold" />
             <input id="inv-min-input" type="number" step="0.1" placeholder="Cảnh báo ≤" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-mono font-bold" />
-            <button type="button" id="inv-add-item-btn" class="col-span-2 sm:col-span-5 py-1.5 rounded-lg bg-[#134632] hover:bg-[#0A291D] text-amber-200 font-extrabold">+ Thêm Nguyên Vật Liệu Vào Kho</button>
+            <button type="button" id="inv-add-item-btn" class="col-span-2 sm:col-span-6 py-1.5 rounded-lg bg-[#134632] hover:bg-[#0A291D] text-amber-200 font-extrabold">+ Thêm Nguyên Vật Liệu &amp; Tính Số Suất</button>
           </div>
           <div id="inv-stock-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
         </div>
@@ -796,7 +925,10 @@
               <option value="mains" selected>🍛 Món Chính</option>
               <option value="sides">🍚 Đồ Ăn Kèm</option>
               <option value="desserts">🍰 Tráng Miệng</option>
-              <option value="drinks">🍺 Đồ Uống &amp; Bar</option>
+              <option value="drinks_cola">🥤 Nước Ngọt / Cola</option>
+              <option value="drinks_juice">🧃 Nước Trái Cây / Trà / Cafe</option>
+              <option value="drinks_nonalc">🍹 Đồ Uống Không Cồn</option>
+              <option value="drinks_alc">🍺 Đồ Uống Có Cồn</option>
               <option value="vn_nhau">🇻🇳 Món Nhậu Việt</option>
               <option value="hotpot">🍲 Đồ Lẩu Việt</option>
             </select>
@@ -1654,7 +1786,10 @@
               <option value="mains" selected>🍛 Món Chính</option>
               <option value="sides">🍚 Đồ Ăn Kèm</option>
               <option value="desserts">🍰 Tráng Miệng</option>
-              <option value="drinks">🍺 Đồ Uống &amp; Bar</option>
+              <option value="drinks_cola">🥤 Nước Ngọt / Cola</option>
+              <option value="drinks_juice">🧃 Nước Trái Cây / Trà / Cafe</option>
+              <option value="drinks_nonalc">🍹 Đồ Uống Không Cồn</option>
+              <option value="drinks_alc">🍺 Đồ Uống Có Cồn</option>
               <option value="vn_nhau">🇻🇳 Món Nhậu Việt</option>
               <option value="hotpot">🍲 Đồ Lẩu Việt</option>
             </select>
@@ -1666,6 +1801,76 @@
         </div>
         <button type="button" id="chef-save-dish-btn" class="w-full py-2.5 rounded-xl bg-[#134632] text-amber-200 font-extrabold text-sm shadow">
           💾 Lưu Món Mới Lên Toàn Bộ Máy Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <!-- ========================================================= -->
+  <!-- MODAL 14: TRANSFER SINGLE ITEM BETWEEN TABLES             -->
+  <!-- ========================================================= -->
+  <div id="move-item-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border-2 border-[#DFB758]">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between">
+        <span class="font-extrabold text-sm">⇄ Chuyển Món Sang Bàn Khác</span>
+        <button type="button" id="close-move-item-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300">
+          <div class="text-stone-500 font-bold">Món cần chuyển:</div>
+          <div id="mi-dish-lbl" class="font-extrabold text-sm text-[#0A291D] mt-0.5">Phở Bò</div>
+          <div id="mi-from-lbl" class="text-[11px] text-stone-600">Từ: Bàn 1</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Số lượng chuyển:</label>
+            <input id="mi-qty-input" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono font-extrabold text-center" />
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Chuyển đến bàn:</label>
+            <select id="mi-to-table-select" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-bold"></select>
+          </div>
+        </div>
+        <button type="button" id="confirm-move-item-btn" class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-sm shadow">
+          ✅ Xác Nhận Chuyển Món
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <!-- ========================================================= -->
+  <!-- MODAL 15: BÁO CÁO MÓN BÁN CHẠY / BÁN CHẬM CHO BỘ PHẬN BẾP -->
+  <!-- ========================================================= -->
+  <div id="kitchen-menu-report-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border-2 border-[#DFB758] max-h-[90vh] flex flex-col">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between shrink-0">
+        <span class="font-extrabold text-sm">📊 Báo Cáo Món Ăn Dành Cho Bộ Phận Bếp (Chạy / Chậm / Yêu Cầu Chỉnh Sửa)</span>
+        <button type="button" id="close-kds-report-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs overflow-y-auto flex-1 bg-stone-50">
+        <!-- Management Notes for Kitchen -->
+        <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-3 space-y-2">
+          <div class="font-extrabold text-amber-950 text-sm">📢 Yêu Cầu Chỉnh Món / Cập Nhật Menu Từ Quản Lý:</div>
+          <div id="kds-rep-notes-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-white border border-emerald-300 rounded-xl p-3 space-y-1.5">
+            <div class="font-extrabold text-emerald-900 text-sm">🔥 Top Món Bán Chạy (Cần chuẩn bị nhiều)</div>
+            <div id="kds-rep-best-list" class="space-y-1 max-h-60 overflow-y-auto"></div>
+          </div>
+          <div class="bg-white border border-red-300 rounded-xl p-3 space-y-1.5">
+            <div class="font-extrabold text-red-900 text-sm">❄️ Món Không Bán Được / 0 Suất (Cân nhắc đổi)</div>
+            <div id="kds-rep-slow-list" class="space-y-1 max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+      <div class="p-3 bg-white border-t flex justify-between items-center gap-2 shrink-0">
+        <button type="button" id="kds-rep-open-chef-btn" class="px-4 py-2 rounded-xl bg-[#DFB758] text-stone-950 font-extrabold text-xs">
+          👨‍🍳 Tạo Món Mới Ngay
+        </button>
+        <button type="button" id="close-kds-report-btn-2" class="px-4 py-2 rounded-xl bg-stone-200 text-stone-800 font-bold text-xs">
+          Đóng
         </button>
       </div>
     </div>
@@ -1747,17 +1952,20 @@
     let TABLES = JSON.parse(JSON.stringify(DEFAULT_TABLES));
 
     const CATEGORIES = [
-      { id: "all", vi: "Tất cả", cz: "Vše", de: "Alle" },
-      { id: "hot_skillet", vi: "🔥 Chảo Gang Nóng", cz: "🔥 Litinová pánev", de: "🔥 Gusseisenpfanne" },
-      { id: "specials", vi: "🐉 Món Đặc Trưng", cz: "🐉 Speciality", de: "🐉 Spezialitäten" },
-      { id: "starters", vi: "🥗 Khai Vị", cz: "🥗 Předkrmy", de: "🥗 Vorspeisen" },
-      { id: "soups", vi: "🥣 Súp", cz: "🥣 Polévky", de: "🥣 Suppen" },
-      { id: "mains", vi: "🍛 Món Chính", cz: "🍛 Hlavní jídla", de: "🍛 Hauptgerichte" },
-      { id: "sides", vi: "🍚 Đồ Ăn Kèm", cz: "🍚 Přílohy", de: "🍚 Beilagen" },
-      { id: "desserts", vi: "🍰 Tráng Miệng", cz: "🍰 Dezerty", de: "🍰 Desserts" },
-      { id: "drinks", vi: "🍺 Đồ Uống & Bar", cz: "🍺 Nápoje & Bar", de: "🍺 Getränke" },
-      { id: "vn_nhau", vi: "🇻🇳 Món Nhậu Việt", cz: "🇻🇳 Vietnamské speciality", de: "🇻🇳 Vietn. Spezialitäten" },
-      { id: "hotpot", vi: "🍲 Đồ Lẩu Việt", cz: "🍲 Hotpot / Lẩu", de: "🍲 Hotpot / Lẩu" }
+      { id: "all", icon: "📋", vi: "Tất cả", cz: "Vše", de: "Alle" },
+      { id: "hot_skillet", icon: "🔥", vi: "Chảo Gang Nóng", cz: "Litinová pánev", de: "Gusseisenpfanne" },
+      { id: "specials", icon: "🐉", vi: "Món Đặc Trưng", cz: "Speciality", de: "Spezialitäten" },
+      { id: "starters", icon: "🥗", vi: "Khai Vị / Món Phụ", cz: "Předkrmy", de: "Vorspeisen" },
+      { id: "soups", icon: "🥣", vi: "Súp", cz: "Polévky", de: "Suppen" },
+      { id: "mains", icon: "🍛", vi: "Món Chính", cz: "Hlavní jídla", de: "Hauptgerichte" },
+      { id: "sides", icon: "🍚", vi: "Đồ Ăn Kèm", cz: "Přílohy", de: "Beilagen" },
+      { id: "desserts", icon: "🍰", vi: "Tráng Miệng", cz: "Dezerty", de: "Desserts" },
+      { id: "drinks_cola", icon: "🥤", vi: "Nước Ngọt / Cola", cz: "Limonády / Cola", de: "Softdrinks / Cola" },
+      { id: "drinks_juice", icon: "🧃", vi: "Nước Trái Cây / Trà / Cafe", cz: "Džusy / Čaj / Káva", de: "Säfte / Tee / Kaffee" },
+      { id: "drinks_nonalc", icon: "🍹", vi: "Đồ Uống Không Cồn", cz: "Nealko / Birell", de: "Alkoholfrei" },
+      { id: "drinks_alc", icon: "🍺", vi: "Đồ Uống Có Cồn", cz: "Pivo / Víno / Alkohol", de: "Alkohol / Bier" },
+      { id: "vn_nhau", icon: "🇻🇳", vi: "Món Nhậu Việt", cz: "Vietnamské speciality", de: "Vietn. Spezialitäten" },
+      { id: "hotpot", icon: "🍲", vi: "Đồ Lẩu Việt", cz: "Hotpot / Lẩu", de: "Hotpot / Lẩu" }
     ];
 
     const DEFAULT_MENU = [
@@ -1824,23 +2032,23 @@
       { id: "ds2", cat: "desserts", al: "6, 7, 8", vi: "Bánh Mochi Nhật Bản", cz: "Japonské Mochi", de: "Japanisches Mochi", variants: [{ l: "1 phần", p: 129 }] },
 
       /* 🍺 ĐỒ UỐNG & BAR */
-      { id: "dr1", cat: "drinks", al: "—", vi: "Nước Ngọt Coca-Cola / Fanta / Sprite", cz: "Coca-Cola / Zero / Fanta / Sprite", de: "Coca-Cola / Zero / Fanta / Sprite", variants: [{ l: "Coca-Cola", p: 50 }, { l: "Coca-Cola Zero", p: 50 }, { l: "Fanta", p: 50 }, { l: "Sprite", p: 50 }] },
-      { id: "dr2", cat: "drinks", al: "—", vi: "Nước Ép Trái Cây Capy", cz: "Capy Džus (Jablko, Broskev, Hruška, Jahoda, Borůvka, Pomeranč, Ananas)", de: "Capy Fruchtsaft (Apfel, Pfirsich, Birne, Erdbeere, Heidelbeere, Orange, Ananas)", variants: [{ l: "Táo / Jablko", p: 50 }, { l: "Đào / Broskev", p: 50 }, { l: "Lê / Hruška", p: 50 }, { l: "Dâu / Jahoda", p: 50 }, { l: "Việt quất / Borůvka", p: 50 }, { l: "Cam / Pomeranč", p: 50 }, { l: "Dứa / Ananas", p: 50 }] },
-      { id: "dr3", cat: "drinks", al: "—", vi: "Nước Lọc / Nước Ga / Nước Sả", cz: "Voda (Perlivá, Obyčejná, s Citronovou trávou)", de: "Wasser (Sprudelnd, Still, mit Zitronengras)", variants: [{ l: "Nước ga / Perlivá", p: 50 }, { l: "Nước lọc / Obyčejná", p: 50 }, { l: "Nước sả / Citronová tráva", p: 50 }] },
-      { id: "dr_rb", cat: "drinks", al: "—", vi: "Nước Tăng Lực Red Bull", cz: "Red Bull", de: "Red Bull", variants: [{ l: "1 lon", p: 65 }] },
-      { id: "dr4", cat: "drinks", al: "—", vi: "Mojito Trái Cây Mùa Hè (Không Cồn)", cz: "Letní ovocné Mojito (Bez alkoholu)", de: "Sommerliches Frucht-Mojito (Alkoholfrei)", variants: [{ l: "1 ly", p: 99 }] },
-      { id: "dr_ck", cat: "drinks", al: "—", vi: "Cocktail Trái Cây (Không Cồn)", cz: "Cocktail (Bez alkoholu)", de: "Cocktail (Alkoholfrei)", variants: [{ l: "1 ly", p: 99 }] },
-      { id: "dr11", cat: "drinks", al: "—", vi: "Cocktail Có Cồn (Mojito / Aperol / Margarita)", cz: "Koktejly s alkoholem (Mojito, Aperol, Margarita, Moscow Mule)", de: "Cocktails mit Alkohol (Mojito, Aperol, Margarita, Moscow Mule)", variants: [{ l: "Mojito", p: 149 }, { l: "Aperol Spritz", p: 149 }, { l: "Margarita", p: 149 }, { l: "Moscow Mule", p: 149 }] },
-      { id: "dr_tea", cat: "drinks", al: "—", vi: "Trà Nóng (Đen / Trái Cây / Xanh / Bạc Hà)", cz: "Horký čaj (Černý, Ovocný, Zelený, Mátový)", de: "Heißer Tee (Schwarz-, Früchte-, Grün-, Pfefferminztee)", variants: [{ l: "Trà đen / Černý", p: 49 }, { l: "Trà trái cây / Ovocný", p: 49 }, { l: "Trà xanh / Zelený", p: 49 }, { l: "Trà bạc hà / Mátový", p: 49 }] },
-      { id: "dr_li", cat: "drinks", al: "—", vi: "Trà Đá Long Island", cz: "Ledový čaj z Long Islandu", de: "Long Island Eistee", variants: [{ l: "1 ly", p: 199 }] },
-      { id: "dr5", cat: "drinks", al: "7", vi: "Cà Phê Việt Nam & Ý (Espresso / Sữa Đá)", cz: "Káva (Espresso, Lungo, Cappuccino, Latté, Vietnamská)", de: "Kaffee (Espresso, Lungo, Cappuccino, Latte, Vietnamesisch)", variants: [{ l: "Cà phê sữa đá VN", p: 75 }, { l: "Cà phê đen đá / Ledová", p: 75 }, { l: "Cà phê phin VN / Filtrovaná", p: 75 }, { l: "Double Espresso", p: 75 }, { l: "Café Latte", p: 70 }, { l: "Espresso", p: 50 }, { l: "Lungo", p: 50 }, { l: "Cappuccino", p: 50 }] },
-      { id: "dr_bir", cat: "drinks", al: "1", vi: "Bia Không Cồn Birell & Vị Trái Cây", cz: "Birell Nealko & Ovocné pivo", de: "Birell Alkoholfrei & Fruchtbier", variants: [{ l: "Birell nhạt / Světlý", p: 40 }, { l: "Xoài & Chanh / Mango & Citrón", p: 50 }, { l: "Trà xanh & Đào / Zelený čaj", p: 50 }, { l: "Bưởi / Pomelo & Grep", p: 50 }, { l: "Mâm xôi / Malina & Limetka", p: 50 }] },
-      { id: "dr_fri", cat: "drinks", al: "—", vi: "Frisco (Mojito / Xoài Chanh / Bellini / Nam Việt Quất)", cz: "Frisco (Mojito, Mango a limetka, Bellini, Brusinka)", de: "Frisco (Mojito, Mango & Limette, Bellini, Cranberry)", variants: [{ l: "Mojito", p: 65 }, { l: "Mango & Limetka", p: 65 }, { l: "Bellini", p: 65 }, { l: "Brusinka / Cranberry", p: 65 }] },
-      { id: "dr8", cat: "drinks", al: "1", vi: "Bia Tươi Plzeň & Gambrinus", cz: "Točené pivo Plzeň & Gambrinus", de: "Fassbier Pilsner Urquell & Gambrinus", variants: [{ l: "Plzeň 0,5l", p: 50 }, { l: "Plzeň 0,3l", p: 35 }, { l: "Gambrinus 0,5l", p: 40 }, { l: "Gambrinus 0,3l", p: 25 }] },
-      { id: "dr_wine", cat: "drinks", al: "12", vi: "Rượu Vang Trắng / Đỏ (Bílé / Červené Víno)", cz: "Bílé & Červené víno (0,2l / 0,3l)", de: "Weißwein & Rotwein (0,2l / 0,3l)", variants: [{ l: "Vang trắng 0,2l", p: 79 }, { l: "Vang trắng 0,3l", p: 99 }, { l: "Vang đỏ 0,2l", p: 79 }, { l: "Vang đỏ 0,3l", p: 99 }] },
-      { id: "dr_vod", cat: "drinks", al: "—", vi: "Vodka & Rum (0,04l)", cz: "Vodka & Rum 0,04l (Absolut, Finlandia, Božkov, Bacardi, Havana, Captain Morgan)", de: "Wodka & Rum 0,04l (Absolut, Finlandia, Božkov, Bacardi, Havana, Captain Morgan)", variants: [{ l: "Absolut Vodka 0,04l", p: 45 }, { l: "Finlandia Vodka 0,04l", p: 45 }, { l: "Božkov Vodka 0,04l", p: 45 }, { l: "Bacardi Rum 0,04l", p: 45 }, { l: "Havana Club 0,04l", p: 45 }, { l: "Captain Morgan 0,04l", p: 45 }] },
-      { id: "dr_lik", cat: "drinks", al: "7", vi: "Rượu Mùi / Likéry (0,04l)", cz: "Likéry 0,04l (Tequila, Becherovka, Jägermeister, Baileys, Aperol, Zezl zlato)", de: "Liköre 0,04l (Tequila, Becherovka, Jägermeister, Baileys, Aperol, Zezl zlato)", variants: [{ l: "Tequila Reposado 0,04l", p: 65 }, { l: "Tequila Blanco 0,04l", p: 65 }, { l: "Becherovka 0,04l", p: 65 }, { l: "Jägermeister 0,04l", p: 65 }, { l: "Baileys 0,04l", p: 65 }, { l: "Aperol 0,04l", p: 65 }, { l: "Zezl zlato 0,04l", p: 65 }] },
-      { id: "dr_whi", cat: "drinks", al: "—", vi: "Whisky (0,04l)", cz: "Whisky 0,04l (J.Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", de: "Whisky 0,04l (Johnnie Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", variants: [{ l: "J.Walker Red Label", p: 79 }, { l: "J.Walker Double Black", p: 79 }, { l: "Chivas Regal", p: 79 }, { l: "Jameson", p: 79 }, { l: "Ballantine's Finest", p: 79 }, { l: "Tullamore Dew", p: 79 }, { l: "Jack Daniel's", p: 79 }, { l: "Jim Beam White", p: 79 }] },
+      { id: "dr1", cat: "drinks_cola", al: "—", vi: "Nước Ngọt Coca-Cola / Fanta / Sprite", cz: "Coca-Cola / Zero / Fanta / Sprite", de: "Coca-Cola / Zero / Fanta / Sprite", variants: [{ l: "Coca-Cola", p: 50 }, { l: "Coca-Cola Zero", p: 50 }, { l: "Fanta", p: 50 }, { l: "Sprite", p: 50 }] },
+      { id: "dr2", cat: "drinks_juice", al: "—", vi: "Nước Ép Trái Cây Capy", cz: "Capy Džus (Jablko, Broskev, Hruška, Jahoda, Borůvka, Pomeranč, Ananas)", de: "Capy Fruchtsaft (Apfel, Pfirsich, Birne, Erdbeere, Heidelbeere, Orange, Ananas)", variants: [{ l: "Táo / Jablko", p: 50 }, { l: "Đào / Broskev", p: 50 }, { l: "Lê / Hruška", p: 50 }, { l: "Dâu / Jahoda", p: 50 }, { l: "Việt quất / Borůvka", p: 50 }, { l: "Cam / Pomeranč", p: 50 }, { l: "Dứa / Ananas", p: 50 }] },
+      { id: "dr3", cat: "drinks_cola", al: "—", vi: "Nước Lọc / Nước Ga / Nước Sả", cz: "Voda (Perlivá, Obyčejná, s Citronovou trávou)", de: "Wasser (Sprudelnd, Still, mit Zitronengras)", variants: [{ l: "Nước ga / Perlivá", p: 50 }, { l: "Nước lọc / Obyčejná", p: 50 }, { l: "Nước sả / Citronová tráva", p: 50 }] },
+      { id: "dr_rb", cat: "drinks_cola", al: "—", vi: "Nước Tăng Lực Red Bull", cz: "Red Bull", de: "Red Bull", variants: [{ l: "1 lon", p: 65 }] },
+      { id: "dr4", cat: "drinks_nonalc", al: "—", vi: "Mojito Trái Cây Mùa Hè (Không Cồn)", cz: "Letní ovocné Mojito (Bez alkoholu)", de: "Sommerliches Frucht-Mojito (Alkoholfrei)", variants: [{ l: "1 ly", p: 99 }] },
+      { id: "dr_ck", cat: "drinks_nonalc", al: "—", vi: "Cocktail Trái Cây (Không Cồn)", cz: "Cocktail (Bez alkoholu)", de: "Cocktail (Alkoholfrei)", variants: [{ l: "1 ly", p: 99 }] },
+      { id: "dr11", cat: "drinks_alc", al: "—", vi: "Cocktail Có Cồn (Mojito / Aperol / Margarita)", cz: "Koktejly s alkoholem (Mojito, Aperol, Margarita, Moscow Mule)", de: "Cocktails mit Alkohol (Mojito, Aperol, Margarita, Moscow Mule)", variants: [{ l: "Mojito", p: 149 }, { l: "Aperol Spritz", p: 149 }, { l: "Margarita", p: 149 }, { l: "Moscow Mule", p: 149 }] },
+      { id: "dr_tea", cat: "drinks_juice", al: "—", vi: "Trà Nóng (Đen / Trái Cây / Xanh / Bạc Hà)", cz: "Horký čaj (Černý, Ovocný, Zelený, Mátový)", de: "Heißer Tee (Schwarz-, Früchte-, Grün-, Pfefferminztee)", variants: [{ l: "Trà đen / Černý", p: 49 }, { l: "Trà trái cây / Ovocný", p: 49 }, { l: "Trà xanh / Zelený", p: 49 }, { l: "Trà bạc hà / Mátový", p: 49 }] },
+      { id: "dr_li", cat: "drinks_alc", al: "—", vi: "Trà Đá Long Island", cz: "Ledový čaj z Long Islandu", de: "Long Island Eistee", variants: [{ l: "1 ly", p: 199 }] },
+      { id: "dr5", cat: "drinks_juice", al: "7", vi: "Cà Phê Việt Nam & Ý (Espresso / Sữa Đá)", cz: "Káva (Espresso, Lungo, Cappuccino, Latté, Vietnamská)", de: "Kaffee (Espresso, Lungo, Cappuccino, Latte, Vietnamesisch)", variants: [{ l: "Cà phê sữa đá VN", p: 75 }, { l: "Cà phê đen đá / Ledová", p: 75 }, { l: "Cà phê phin VN / Filtrovaná", p: 75 }, { l: "Double Espresso", p: 75 }, { l: "Café Latte", p: 70 }, { l: "Espresso", p: 50 }, { l: "Lungo", p: 50 }, { l: "Cappuccino", p: 50 }] },
+      { id: "dr_bir", cat: "drinks_nonalc", al: "1", vi: "Bia Không Cồn Birell & Vị Trái Cây", cz: "Birell Nealko & Ovocné pivo", de: "Birell Alkoholfrei & Fruchtbier", variants: [{ l: "Birell nhạt / Světlý", p: 40 }, { l: "Xoài & Chanh / Mango & Citrón", p: 50 }, { l: "Trà xanh & Đào / Zelený čaj", p: 50 }, { l: "Bưởi / Pomelo & Grep", p: 50 }, { l: "Mâm xôi / Malina & Limetka", p: 50 }] },
+      { id: "dr_fri", cat: "drinks_alc", al: "—", vi: "Frisco (Mojito / Xoài Chanh / Bellini / Nam Việt Quất)", cz: "Frisco (Mojito, Mango a limetka, Bellini, Brusinka)", de: "Frisco (Mojito, Mango & Limette, Bellini, Cranberry)", variants: [{ l: "Mojito", p: 65 }, { l: "Mango & Limetka", p: 65 }, { l: "Bellini", p: 65 }, { l: "Brusinka / Cranberry", p: 65 }] },
+      { id: "dr8", cat: "drinks_alc", al: "1", vi: "Bia Tươi Plzeň & Gambrinus", cz: "Točené pivo Plzeň & Gambrinus", de: "Fassbier Pilsner Urquell & Gambrinus", variants: [{ l: "Plzeň 0,5l", p: 50 }, { l: "Plzeň 0,3l", p: 35 }, { l: "Gambrinus 0,5l", p: 40 }, { l: "Gambrinus 0,3l", p: 25 }] },
+      { id: "dr_wine", cat: "drinks_alc", al: "12", vi: "Rượu Vang Trắng / Đỏ (Bílé / Červené Víno)", cz: "Bílé & Červené víno (0,2l / 0,3l)", de: "Weißwein & Rotwein (0,2l / 0,3l)", variants: [{ l: "Vang trắng 0,2l", p: 79 }, { l: "Vang trắng 0,3l", p: 99 }, { l: "Vang đỏ 0,2l", p: 79 }, { l: "Vang đỏ 0,3l", p: 99 }] },
+      { id: "dr_vod", cat: "drinks_alc", al: "—", vi: "Vodka & Rum (0,04l)", cz: "Vodka & Rum 0,04l (Absolut, Finlandia, Božkov, Bacardi, Havana, Captain Morgan)", de: "Wodka & Rum 0,04l (Absolut, Finlandia, Božkov, Bacardi, Havana, Captain Morgan)", variants: [{ l: "Absolut Vodka 0,04l", p: 45 }, { l: "Finlandia Vodka 0,04l", p: 45 }, { l: "Božkov Vodka 0,04l", p: 45 }, { l: "Bacardi Rum 0,04l", p: 45 }, { l: "Havana Club 0,04l", p: 45 }, { l: "Captain Morgan 0,04l", p: 45 }] },
+      { id: "dr_lik", cat: "drinks_alc", al: "7", vi: "Rượu Mùi / Likéry (0,04l)", cz: "Likéry 0,04l (Tequila, Becherovka, Jägermeister, Baileys, Aperol, Zezl zlato)", de: "Liköre 0,04l (Tequila, Becherovka, Jägermeister, Baileys, Aperol, Zezl zlato)", variants: [{ l: "Tequila Reposado 0,04l", p: 65 }, { l: "Tequila Blanco 0,04l", p: 65 }, { l: "Becherovka 0,04l", p: 65 }, { l: "Jägermeister 0,04l", p: 65 }, { l: "Baileys 0,04l", p: 65 }, { l: "Aperol 0,04l", p: 65 }, { l: "Zezl zlato 0,04l", p: 65 }] },
+      { id: "dr_whi", cat: "drinks_alc", al: "—", vi: "Whisky (0,04l)", cz: "Whisky 0,04l (J.Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", de: "Whisky 0,04l (Johnnie Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", variants: [{ l: "J.Walker Red Label", p: 79 }, { l: "J.Walker Double Black", p: 79 }, { l: "Chivas Regal", p: 79 }, { l: "Jameson", p: 79 }, { l: "Ballantine's Finest", p: 79 }, { l: "Tullamore Dew", p: 79 }, { l: "Jack Daniel's", p: 79 }, { l: "Jim Beam White", p: 79 }] },
 
       /* 🇻🇳 MÓN NHẬU VIỆT & ĐẶC SẢN QUÁN (THEO MENU A5 MÓN VIỆT) */
       { id: "vn_bundau", cat: "vn_nhau", al: "4, 5, 6", vi: "Mẹt Bún Đậu Thập Cẩm", cz: "Mẹt Bún Đậu Thập Cẩm", de: "Mẹt Bún Đậu Thập Cẩm", variants: [{ l: "1 mẹt", p: 2500 }] },
@@ -1907,17 +2115,22 @@
           vatNonAlcOnSite: 12,
           pkgBox: 15,
           pkgBag: 5,
-          pkgCutlery: 5
+          pkgCutlery: 5,
+          dailyTargetCzk: 15000,
+          kpiNotice: "Cố gắng tư vấn thêm Chảo Gang Nóng & Combo để đạt chỉ tiêu ngày!"
         },
+        kitchen_menu_notes: [],
         inventory: [
-          { id: "inv_plzen", name: "Bia Tươi Plzeň", unit: "lít", qty: 50, minQty: 10 },
-          { id: "inv_coca", name: "Coca-Cola 0,33l", unit: "chai/lon", qty: 48, minQty: 12 },
-          { id: "inv_beef", name: "Thịt Bò", unit: "kg", qty: 10, minQty: 2 },
-          { id: "inv_duck", name: "Thịt Vịt / Ngan", unit: "kg", qty: 8, minQty: 2 },
-          { id: "inv_box", name: "Hộp mang về", unit: "cái/hộp", qty: 100, minQty: 20 },
-          { id: "inv_bag", name: "Túi xách mang về", unit: "cái/hộp", qty: 100, minQty: 20 }
+          { id: "inv_beef", name: "Thịt Bò", unit: "kg", qty: 30, portionSize: 0.15, usedQty: 0, minQty: 3 },
+          { id: "inv_duck", name: "Thịt Vịt / Ngan", unit: "kg", qty: 15, portionSize: 0.2, usedQty: 0, minQty: 2 },
+          { id: "inv_plzen", name: "Bia Tươi Plzeň", unit: "lít", qty: 50, portionSize: 0.5, usedQty: 0, minQty: 10 },
+          { id: "inv_coca", name: "Coca-Cola 0,33l", unit: "chai/lon", qty: 48, portionSize: 1, usedQty: 0, minQty: 12 },
+          { id: "inv_box", name: "Hộp mang về", unit: "cái/hộp", qty: 100, portionSize: 1, usedQty: 0, minQty: 20 },
+          { id: "inv_bag", name: "Túi xách mang về", unit: "cái/hộp", qty: 100, portionSize: 1, usedQty: 0, minQty: 20 }
         ],
         recipes: [
+          { id: "rec_beef1", dishId: "sl2", invId: "inv_beef", qty: 0.15 },
+          { id: "rec_beef2", dishId: "sl1", invId: "inv_beef", qty: 0.15 },
           { id: "rec_1", dishId: "dr8", invId: "inv_plzen", qty: 0.5 },
           { id: "rec_2", dishId: "dr1", invId: "inv_coca", qty: 1 }
         ],
@@ -2042,18 +2255,31 @@
 
     const CAT_CODE_PREFIX = {
       hot_skillet: 100, specials: 200, starters: 300, soups: 400,
-      mains: 500, sides: 600, desserts: 700, drinks: 800, vn_nhau: 900, hotpot: 950
+      mains: 500, sides: 600, desserts: 700,
+      drinks_cola: 800, drinks_juice: 820, drinks_nonalc: 840, drinks_alc: 860,
+      drinks: 800, vn_nhau: 900, hotpot: 950
+    };
+    const LEGACY_DRINK_MAP = {
+      dr1: "drinks_cola", dr3: "drinks_cola", dr_rb: "drinks_cola",
+      dr2: "drinks_juice", dr_tea: "drinks_juice", dr5: "drinks_juice",
+      dr4: "drinks_nonalc", dr_ck: "drinks_nonalc", dr_bir: "drinks_nonalc",
+      dr11: "drinks_alc", dr_li: "drinks_alc", dr_fri: "drinks_alc", dr8: "drinks_alc",
+      dr_wine: "drinks_alc", dr_vod: "drinks_alc", dr_lik: "drinks_alc", dr_whi: "drinks_alc"
     };
 
     function ensureMenuCodesAndOrder(list) {
       const catCounters = {};
       return list.map(m => {
-        const c = m.cat || "mains";
+        let c = m.cat || "mains";
+        if (c === "drinks") {
+          c = LEGACY_DRINK_MAP[m.id] || (/bia|pivo|vang|víno|vodka|rum|whisky|rượu|có cồn|aperol|margarita|frisco/i.test(`${m.vi} ${m.cz}`) ? "drinks_alc" : (/coca|fanta|sprite|voda|nước lọc|red bull/i.test(`${m.vi} ${m.cz}`) ? "drinks_cola" : (/džus|ép|trà|cà phê|káva/i.test(`${m.vi} ${m.cz}`) ? "drinks_juice" : "drinks_nonalc")));
+        }
         catCounters[c] = (catCounters[c] || 0) + 1;
         const seq = catCounters[c];
         const defaultCode = String((CAT_CODE_PREFIX[c] || 100) + seq);
         return {
           ...m,
+          cat: c,
           code: (m.code !== undefined && String(m.code).trim() !== "") ? String(m.code).trim() : defaultCode,
           order: (Number(m.order) > 0) ? Number(m.order) : seq
         };
@@ -2097,6 +2323,7 @@
         inventory: toArray(raw.inventory).length ? toArray(raw.inventory) : base.inventory,
         recipes: toArray(raw.recipes).length ? toArray(raw.recipes) : base.recipes,
         tips: toArray(raw.tips).slice(0, 300),
+        kitchen_menu_notes: toArray(raw.kitchen_menu_notes).slice(0, 100),
         void_receipts: toArray(raw.void_receipts),
         shift_reconciliations: toArray(raw.shift_reconciliations),
         nextOrderNum: Number(raw.nextOrderNum) || 103,
@@ -2173,6 +2400,7 @@
       const mergedVoids = mergeById(remoteRaw.void_receipts, localPayload.void_receipts, "voidNo", "at", "at").slice(0, 200);
       const mergedHistory = mergeById(remoteRaw.order_history, localPayload.order_history, "id", "at", "at").slice(0, 300);
       const mergedTips = mergeById(remoteRaw.tips, localPayload.tips, "id", "at", "at").slice(0, 300);
+      const mergedKitchenNotes = mergeById(remoteRaw.kitchen_menu_notes, localPayload.kitchen_menu_notes, "id", "at", "at").slice(0, 100);
       const mergedRecons = mergeById(remoteRaw.shift_reconciliations, localPayload.shift_reconciliations, "id", "savedAt", "savedAt").slice(0, 60);
 
       const useLocalMeta = Number(localPayload.metaUpdatedAt || 0) >= Number(remoteRaw.metaUpdatedAt || 0);
@@ -2189,6 +2417,7 @@
         inventory: useLocalMeta ? toArray(localPayload.inventory) : (toArray(remoteRaw.inventory).length ? toArray(remoteRaw.inventory) : toArray(localPayload.inventory)),
         recipes: useLocalMeta ? toArray(localPayload.recipes) : (toArray(remoteRaw.recipes).length ? toArray(remoteRaw.recipes) : toArray(localPayload.recipes)),
         tips: mergedTips,
+        kitchen_menu_notes: mergedKitchenNotes,
         void_receipts: mergedVoids,
         shift_reconciliations: mergedRecons,
         settings: useLocalMeta ? localPayload.settings : (remoteRaw.settings || localPayload.settings),
@@ -2249,6 +2478,7 @@
           inventory: Array.isArray(appState.inventory) ? appState.inventory : [],
           recipes: Array.isArray(appState.recipes) ? appState.recipes : [],
           tips: Array.isArray(appState.tips) ? appState.tips.slice(0, 300) : [],
+          kitchen_menu_notes: Array.isArray(appState.kitchen_menu_notes) ? appState.kitchen_menu_notes.slice(0, 100) : [],
           void_receipts: Array.isArray(appState.void_receipts) ? appState.void_receipts : [],
           shift_reconciliations: Array.isArray(appState.shift_reconciliations) ? appState.shift_reconciliations : [],
           settings: appState.settings,
@@ -2581,7 +2811,10 @@
       const cBar = document.getElementById("waiter-cats");
       cBar.innerHTML = CATEGORIES.map(c => {
         const active = selectedCat === c.id;
-        return `<button type="button" data-pick-cat="${c.id}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap border ${active ? "bg-[#134632] text-[#DFB758] border-[#DFB758]" : "bg-white text-stone-700 border-stone-300"}">${c[lang]}</button>`;
+        return `<button type="button" data-pick-cat="${c.id}" class="px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 flex items-center gap-2 text-left transition active:scale-[0.98] ${active ? "bg-[#134632] text-[#DFB758] border-[#DFB758] shadow-md ring-2 ring-[#DFB758]/50" : "bg-white hover:bg-amber-50 text-stone-800 border-stone-300 shadow-sm"}">
+          <span class="text-2xl leading-none shrink-0">${c.icon || "🍽️"}</span>
+          <span class="leading-tight">${c[lang]}</span>
+        </button>`;
       }).join("");
 
       const pkgBoxEl = document.getElementById("pkg-lbl-box");
@@ -2692,8 +2925,9 @@
 
     /* ---------------- TAB 2: RENDER KITCHEN KDS ---------------- */
     function isBarItem(it) {
+      if (it && it.station === "bar") return true;
       const dish = appState.menu.find(m => m.id === it.dishId);
-      return !!(dish && dish.cat === "drinks");
+      return !!(dish && (dish.cat === "drinks" || String(dish.cat || "").startsWith("drinks_")));
     }
 
     function logOrderHistory(entry) {
@@ -3105,8 +3339,9 @@
 
     const ALCOHOL_DRINK_IDS = new Set(["dr8", "dr_wine", "dr_vod", "dr_lik", "dr_whi", "dr_fri", "dr11", "dr_li"]);
     function getItemVatRate(dish, tableId) {
-      if (!dish || dish.cat !== "drinks") return 12;
-      const isAlc = ALCOHOL_DRINK_IDS.has(dish.id) || /bia|pivo|vang|víno|vodka|rum|whisky|rượu|có cồn|aperol|margarita/i.test(`${dish.vi} ${dish.cz}`);
+      const isDrink = !!(dish && (dish.cat === "drinks" || String(dish.cat || "").startsWith("drinks_")));
+      if (!isDrink) return 12;
+      const isAlc = dish.cat === "drinks_alc" || ALCOHOL_DRINK_IDS.has(dish.id) || /bia|pivo|vang|víno|vodka|rum|whisky|rượu|có cồn|aperol|margarita/i.test(`${dish.vi} ${dish.cz}`);
       if (isAlc) return 21;
       const isTakeAway = String(tableId || "").toUpperCase().startsWith("TA");
       if (isTakeAway) return 21;
@@ -3301,7 +3536,11 @@
         (appState.recipes || []).forEach(rc => {
           if (rc.dishId === it.dishId) {
             const inv = (appState.inventory || []).find(x => x.id === rc.invId);
-            if (inv) inv.qty = Math.max(0, Number((Number(inv.qty || 0) - Number(rc.qty || 0) * Number(it.qty || 1)).toFixed(2)));
+            if (inv) {
+              const delta = Number(rc.qty || 0) * Number(it.qty || 1);
+              inv.qty = Math.max(0, Number((Number(inv.qty || 0) - delta).toFixed(2)));
+              inv.usedQty = Number((Number(inv.usedQty || 0) + delta).toFixed(2));
+            }
           }
         });
       });
@@ -4970,6 +5209,7 @@
           <div class="text-[10px] text-stone-500 font-mono">${r.ticketId} ${r.locked ? "• 🔒 Đã khóa" : "• 🔓 Mở"}</div>
         </div>
         <div class="flex gap-1 shrink-0">
+          <button type="button" data-move-item="${r.tIdx}:${r.iIdx}" class="px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 text-blue-900 border border-blue-300 font-extrabold text-[10px]" title="Chuyển món này sang bàn khác">⇄ Chuyển</button>
           ${r.locked
             ? `<button type="button" data-unlock-tk="${r.tIdx}" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[10px]">🔓 Mở khóa</button>`
             : `<button type="button" data-lock-tk="${r.tIdx}" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px]" title="Khóa phiếu này">🔒</button>
@@ -4978,6 +5218,26 @@
         </div>
       </div>
     `).join("");
+
+    listEl.querySelectorAll("[data-move-item]").forEach(btn => {
+      btn.onclick = () => {
+        const [tIdx, iIdx] = btn.dataset.moveItem.split(":").map(Number);
+        const tk = appState.kitchen_tickets?.[tIdx];
+        const item = tk?.items?.[iIdx];
+        if (!tk || !item) return;
+        window._pendingMoveItem = { tIdx, iIdx };
+        document.getElementById("mi-dish-lbl").textContent = `${item.qty}x ${resolveItemLabel(item)}`;
+        document.getElementById("mi-from-lbl").textContent = `Từ: ${tableName(tk.tableId)} (Phiếu #${tk.id})`;
+        const qInp = document.getElementById("mi-qty-input");
+        qInp.max = item.qty;
+        qInp.value = item.qty;
+        const sel = document.getElementById("mi-to-table-select");
+        sel.innerHTML = TABLES.filter(tb => tb.id !== tk.tableId).map(tb =>
+          `<option value="${tb.id}">${tb.name[lang] || tb.name.vi} (${getTableActiveTickets(tb.id).length ? "Đang có khách" : "Trống"})</option>`
+        ).join("");
+        document.getElementById("move-item-modal").classList.remove("hidden");
+      };
+    });
 
     listEl.querySelectorAll("[data-unlock-tk]").forEach(btn => {
       btn.onclick = () => {
@@ -5327,23 +5587,30 @@
         document.getElementById("custom-item-modal").classList.add("hidden");
       });
 
-      // D. Open Cash Drawer (Mở Két Tính Tiền)
+      // D. Open Cash Drawer (Mở Két Tính Tiền - Hỗ trợ cả Android RawBT & Windows GoPOS)
       document.getElementById("open-cash-drawer-btn")?.addEventListener("click", () => {
-        logOrderHistory({
-          station: "system",
-          tableId: cashierTable,
-          ticketId: "DRAWER",
-          action: "🔓 Mở két tính tiền thủ công",
-          detail: `Nhân viên ${staffSession.name} bấm mở két tiền`
-        });
-        saveState(true);
-        // Trigger RawBT ESC p drawer kick on Android if available; on Windows GoPOS show confirmation
         const isAndroid = /Android/i.test(navigator.userAgent);
         if (isAndroid) {
-          // Base64 for ESC p 0 25 250 (1B 70 00 19 FA)
+          // Lệnh ESC p 0 25 250 (1B 70 00 19 FA) gửi thẳng qua RawBT để bật két RJ11
           window.location.href = "rawbt:base64,G3AAGfo=";
+          toast("🔓 Đang bật két tính tiền!");
+        } else {
+          // Trên máy GoPOS Windows: gửi lệnh in tối giản tới driver RONGTA RP80 để kích bật két RJ11
+          const printArea = document.getElementById("receipt-print-area");
+          const modal = document.getElementById("receipt-modal");
+          if (printArea && modal) {
+            const prevHtml = printArea.innerHTML;
+            const wasHidden = modal.classList.contains("hidden");
+            printArea.innerHTML = `<div style="text-align:center; font-size:10px; padding:2px 0;">--- MỞ KÉT / OPEN DRAWER ---<br/>${new Date().toLocaleTimeString("cs-CZ")} • ${staffSession.name}</div>`;
+            modal.classList.remove("hidden");
+            window.print();
+            setTimeout(() => {
+              printArea.innerHTML = prevHtml;
+              if (wasHidden) modal.classList.add("hidden");
+            }, 300);
+          }
+          toast("🔓 Đã gửi lệnh mở két tới máy in RONGTA!");
         }
-        toast("🔓 Đã gửi lệnh mở két tính tiền & ghi vào lịch sử!");
       });
 
       // E. Touch Numpad (Bàn Phím Số Cảm Ứng)
@@ -5593,17 +5860,38 @@
         if (invList) {
           invList.innerHTML = (appState.inventory || []).map(it => {
             const low = Number(it.qty || 0) <= Number(it.minQty || 0);
+            const pSize = Number(it.portionSize || 0);
+            const remPortions = pSize > 0 ? Math.floor(Number(it.qty || 0) / pSize) : null;
+            const usedPortions = pSize > 0 ? Math.round(Number(it.usedQty || 0) / pSize) : null;
+            const linkedRecs = (appState.recipes || []).filter(r => r.invId === it.id);
+            const linkedText = linkedRecs.map(rc => {
+              const d = appState.menu.find(m => m.id === rc.dishId);
+              const canMake = Number(rc.qty) > 0 ? Math.floor(Number(it.qty || 0) / Number(rc.qty)) : 0;
+              return `${d ? d.vi : rc.dishId} (${rc.qty} ${it.unit}/suất → còn ~${canMake} suất)`;
+            }).join(" • ");
             return `
-              <div class="p-2 rounded-xl border ${low ? "bg-red-50 border-red-400" : "bg-white border-stone-200"} flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div class="font-extrabold text-stone-900">${it.name} ${low ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-700 text-white font-black ml-1">⚠️ SẮP HẾT</span>` : ""}</div>
-                  <div class="text-[11px] text-stone-500">Tồn: <strong class="font-mono text-stone-900">${it.qty} ${it.unit}</strong> • Cảnh báo ≤ ${it.minQty} ${it.unit}</div>
+              <div class="p-2.5 rounded-xl border ${low ? "bg-red-50 border-red-400" : "bg-white border-stone-200"} space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-extrabold text-stone-900 flex items-center gap-1.5 flex-wrap">
+                      <span>${it.name}</span>
+                      ${remPortions !== null ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-black">Còn ~${remPortions} suất</span>` : ""}
+                      ${low ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-700 text-white font-black">⚠️ SẮP HẾT</span>` : ""}
+                    </div>
+                    <div class="text-[11px] text-stone-600 mt-0.5">
+                      Tồn kho: <strong class="font-mono text-[#0A291D]">${it.qty} ${it.unit}</strong>
+                      ${pSize > 0 ? ` • Định lượng: <strong class="font-mono">${pSize} ${it.unit}/suất</strong>` : ""}
+                      ${Number(it.usedQty || 0) > 0 ? ` • Đã dùng ca này: <strong class="text-[#B42318]">${it.usedQty} ${it.unit}${usedPortions !== null ? ` (~${usedPortions} suất)` : ""}</strong>` : ""}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-inv-portion="${it.id}" class="px-2 py-1 rounded-lg bg-blue-100 text-blue-900 border border-blue-300 font-extrabold" title="Chỉnh định lượng 1 suất">⚖️ Định lượng</button>
+                    <button type="button" data-inv-in="${it.id}" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-extrabold">+ Nhập</button>
+                    <button type="button" data-inv-out="${it.id}" class="px-2 py-1 rounded-lg bg-amber-200 text-amber-950 font-extrabold">− Xuất</button>
+                    <button type="button" data-inv-del="${it.id}" class="px-1.5 py-1 rounded-lg bg-stone-200 text-stone-700 font-bold">🗑️</button>
+                  </div>
                 </div>
-                <div class="flex items-center gap-1">
-                  <button type="button" data-inv-in="${it.id}" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-extrabold">+ Nhập</button>
-                  <button type="button" data-inv-out="${it.id}" class="px-2 py-1 rounded-lg bg-amber-200 text-amber-950 font-extrabold">− Xuất</button>
-                  <button type="button" data-inv-del="${it.id}" class="px-1.5 py-1 rounded-lg bg-stone-200 text-stone-700 font-bold">🗑️</button>
-                </div>
+                ${linkedText ? `<div class="text-[10px] text-stone-500 bg-stone-50 px-2 py-1 rounded border border-stone-200">🍽️ Áp dụng: ${linkedText}</div>` : ""}
               </div>`;
           }).join("") || `<div class="text-stone-400">Chưa có nguyên liệu trong kho.</div>`;
         }
@@ -5648,12 +5936,14 @@
         const name = document.getElementById("inv-name-input").value.trim();
         const unit = document.getElementById("inv-unit-select").value;
         const qty = Number(document.getElementById("inv-qty-input").value || 0);
+        const portionSize = Number(document.getElementById("inv-portion-input")?.value || 0);
         const minQty = Number(document.getElementById("inv-min-input").value || 0);
         if (!name) { toast("⚠️ Nhập tên nguyên liệu!", "bg-red-800 border-amber-300 text-white"); return; }
         appState.inventory = Array.isArray(appState.inventory) ? appState.inventory : [];
-        appState.inventory.unshift({ id: "inv_" + Date.now().toString(36), name, unit, qty, minQty });
+        appState.inventory.unshift({ id: "inv_" + Date.now().toString(36), name, unit, qty, portionSize, usedQty: 0, minQty });
         document.getElementById("inv-name-input").value = "";
         document.getElementById("inv-qty-input").value = "";
+        if (document.getElementById("inv-portion-input")) document.getElementById("inv-portion-input").value = "";
         document.getElementById("inv-min-input").value = "";
         saveState(true, true);
         renderInventoryPanel();
@@ -5661,6 +5951,14 @@
       });
 
       document.getElementById("inv-stock-list")?.addEventListener("click", e => {
+        const porBtn = e.target.closest("[data-inv-portion]");
+        if (porBtn) {
+          const it = appState.inventory.find(x => x.id === porBtn.dataset.invPortion);
+          if (!it) return;
+          const v = Number(prompt(`Mỗi suất ăn sử dụng bao nhiêu ${it.unit} "${it.name}"? (VD: 0.15 cho 150g):`, String(it.portionSize || 0.15)) || 0);
+          if (v > 0) { it.portionSize = v; saveState(true, true); renderInventoryPanel(); toast(`⚖️ Đã đặt định lượng ${it.name}: ${v} ${it.unit}/suất`); }
+          return;
+        }
         const inBtn = e.target.closest("[data-inv-in]");
         const outBtn = e.target.closest("[data-inv-out]");
         const delBtn = e.target.closest("[data-inv-del]");
@@ -5874,6 +6172,467 @@
 
       uiRefreshHooks.push(renderEetPanel);
       renderEetPanel();
+    })();
+
+    /* Move Single Item Modal Controller */
+    document.getElementById("close-move-item-btn")?.addEventListener("click", () => {
+      document.getElementById("move-item-modal").classList.add("hidden");
+    });
+    document.getElementById("confirm-move-item-btn")?.addEventListener("click", () => {
+      const pending = window._pendingMoveItem;
+      if (!pending) return;
+      const tk = appState.kitchen_tickets?.[pending.tIdx];
+      const item = tk?.items?.[pending.iIdx];
+      const targetTableId = document.getElementById("mi-to-table-select").value;
+      const moveQty = Math.min(Number(item?.qty || 1), Math.max(1, Number(document.getElementById("mi-qty-input").value) || 1));
+      if (!tk || !item || !targetTableId) return;
+
+      const dishObj = resolveDishObj(item);
+      const fromTableId = tk.tableId;
+      const movedItem = { ...item, qty: moveQty };
+
+      // Deduct from source ticket
+      if (item.qty > moveQty) {
+        item.qty -= moveQty;
+      } else {
+        tk.items.splice(pending.iIdx, 1);
+        if (tk.items.length === 0) tk.status = "void";
+      }
+      tk.updatedAt = Date.now();
+
+      // Add as a ticket on target table
+      const newTk = {
+        id: (tk.station === "bar" ? "BAR-" : "BEP-") + appState.nextOrderNum++,
+        station: tk.station || (isBarItem(movedItem) ? "bar" : "kitchen"),
+        locked: false,
+        tableId: targetTableId,
+        staffName: staffSession.name,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        status: tk.status === "void" ? "served" : tk.status,
+        note: `Chuyển từ ${tableName(fromTableId)}`,
+        items: [movedItem]
+      };
+      appState.kitchen_tickets.unshift(newTk);
+      logOrderHistory({
+        station: "system",
+        tableId: targetTableId,
+        ticketId: newTk.id,
+        action: `⇄ Chuyển món từ ${tableName(fromTableId)} → ${tableName(targetTableId)}`,
+        detail: `${moveQty}x ${dishName(dishObj)}`
+      });
+      window._pendingMoveItem = null;
+      saveState(true);
+      document.getElementById("move-item-modal").classList.add("hidden");
+      renderAll();
+      toast(`⇄ Đã chuyển ${moveQty}x ${dishName(dishObj)} từ ${tableName(fromTableId)} sang ${tableName(targetTableId)}!`);
+    });
+
+    /* ========================================================= */
+    /* V5 CONTROLLERS: DAILY KPI TARGET, WEEK/MONTH/YEAR COMPARE */
+    /* & BEST/SLOW MENU ANALYTICS + KITCHEN SYNC                 */
+    /* ========================================================= */
+    (function initV5AnalyticsAndKpi() {
+      // --- Helper: ISO Week String (YYYY-Www) & Date Range ---
+      function getISOWeekString(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+      }
+
+      function getWeekRangeMs(weekStr) {
+        if (!weekStr || !weekStr.includes("-W")) return [0, 0];
+        const [yStr, wStr] = weekStr.split("-W");
+        const y = Number(yStr), w = Number(wStr);
+        const jan4 = new Date(y, 0, 4);
+        const day = jan4.getDay() || 7;
+        const mon1 = new Date(y, 0, 4 - day + 1);
+        const start = new Date(mon1.getFullYear(), mon1.getMonth(), mon1.getDate() + (w - 1) * 7, 0, 0, 0, 0);
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6, 23, 59, 59, 999);
+        return [start.getTime(), end.getTime()];
+      }
+
+      function getMonthRangeMs(monthStr) {
+        if (!monthStr || !monthStr.includes("-")) return [0, 0];
+        const [y, m] = monthStr.split("-").map(Number);
+        const start = new Date(y, m - 1, 1, 0, 0, 0, 0);
+        const end = new Date(y, m, 0, 23, 59, 59, 999);
+        return [start.getTime(), end.getTime()];
+      }
+
+      function getYearRangeMs(y) {
+        const yr = Number(y) || new Date().getFullYear();
+        return [new Date(yr, 0, 1, 0, 0, 0, 0).getTime(), new Date(yr, 11, 31, 23, 59, 59, 999).getTime()];
+      }
+
+      function calcRangeStats(startMs, endMs) {
+        const recs = (appState.receipts || []).filter(r => {
+          const ts = Number(r.paidAt || 0);
+          return ts >= startMs && ts <= endMs;
+        });
+        const total = recs.reduce((s, r) => s + Number(r.totalCzk || 0), 0);
+        return { total, count: recs.length };
+      }
+
+      function renderCompareBox(elId, labelA, statA, labelB, statB) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const diff = statB.total - statA.total;
+        let pctStr = "0%";
+        if (statA.total > 0) {
+          const pct = Math.round((diff / statA.total) * 100);
+          pctStr = `${pct >= 0 ? "+" : ""}${pct}%`;
+        } else if (statB.total > 0) {
+          pctStr = "+100%";
+        }
+        const isUp = diff >= 0;
+        const maxVal = Math.max(statA.total, statB.total, 1);
+        const wA = Math.round((statA.total / maxVal) * 100);
+        const wB = Math.round((statB.total / maxVal) * 100);
+
+        el.innerHTML = `
+          <div class="space-y-1 text-[11px]">
+            <div class="flex justify-between"><span class="text-stone-600">${labelA}:</span><strong>${czk(statA.total)} (${statA.count} đơn)</strong></div>
+            <div class="w-full h-2 rounded-full bg-stone-100 overflow-hidden"><div class="h-full bg-stone-500 rounded-full" style="width:${wA}%"></div></div>
+            <div class="flex justify-between"><span class="text-[#0A291D] font-bold">${labelB}:</span><strong class="text-[#134632]">${czk(statB.total)} (${statB.count} đơn)</strong></div>
+            <div class="w-full h-2 rounded-full bg-stone-100 overflow-hidden"><div class="h-full bg-[#134632] rounded-full" style="width:${wB}%"></div></div>
+          </div>
+          <div class="pt-1.5 border-t border-stone-200 flex items-center justify-between font-extrabold">
+            <span class="text-stone-600">Chênh lệch (B so với A):</span>
+            <span class="${isUp ? "text-emerald-700 bg-emerald-50 border-emerald-300" : "text-red-700 bg-red-50 border-red-300"} px-2 py-0.5 rounded-lg border">
+              ${isUp ? "▲" : "▼"} ${diff >= 0 ? "+" : ""}${czk(diff)} (${pctStr})
+            </span>
+          </div>
+        `;
+      }
+
+      function initDefaultCompareInputs() {
+        const now = new Date();
+        const prevW = new Date(now.getTime() - 7 * 86400000);
+        const prevM = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const setVal = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+        setVal("cmp-week-a", getISOWeekString(prevW));
+        setVal("cmp-week-b", getISOWeekString(now));
+        setVal("cmp-month-a", `${prevM.getFullYear()}-${String(prevM.getMonth() + 1).padStart(2, "0")}`);
+        setVal("cmp-month-b", `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);
+        setVal("cmp-year-a", now.getFullYear() - 1);
+        setVal("cmp-year-b", now.getFullYear());
+      }
+
+      function renderPeriodComparisons() {
+        const wA = document.getElementById("cmp-week-a")?.value;
+        const wB = document.getElementById("cmp-week-b")?.value;
+        if (wA && wB) {
+          const [sA, eA] = getWeekRangeMs(wA);
+          const [sB, eB] = getWeekRangeMs(wB);
+          renderCompareBox("cmp-week-result", `Tuần ${wA}`, calcRangeStats(sA, eA), `Tuần ${wB}`, calcRangeStats(sB, eB));
+        }
+        const mA = document.getElementById("cmp-month-a")?.value;
+        const mB = document.getElementById("cmp-month-b")?.value;
+        if (mA && mB) {
+          const [sA, eA] = getMonthRangeMs(mA);
+          const [sB, eB] = getMonthRangeMs(mB);
+          renderCompareBox("cmp-month-result", `Tháng ${mA}`, calcRangeStats(sA, eA), `Tháng ${mB}`, calcRangeStats(sB, eB));
+        }
+        const yA = document.getElementById("cmp-year-a")?.value;
+        const yB = document.getElementById("cmp-year-b")?.value;
+        if (yA && yB) {
+          const [sA, eA] = getYearRangeMs(yA);
+          const [sB, eB] = getYearRangeMs(yB);
+          renderCompareBox("cmp-year-result", `Năm ${yA}`, calcRangeStats(sA, eA), `Năm ${yB}`, calcRangeStats(sB, eB));
+        }
+      }
+
+      // --- Daily KPI Progress Renderer (Admin + Cashier + Waiter) ---
+      function renderDailyKpiAll() {
+        const target = Math.max(0, Number(appState.settings.dailyTargetCzk ?? 15000));
+        const notice = appState.settings.kpiNotice || "";
+        const tInp = document.getElementById("cfg-daily-target");
+        const nInp = document.getElementById("cfg-kpi-notice");
+        if (tInp && document.activeElement !== tInp) tInp.value = target;
+        if (nInp && document.activeElement !== nInp) nInp.value = notice;
+
+        const now = new Date();
+        const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+        const endToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
+        const todayStats = calcRangeStats(startToday, endToday);
+        const pct = target > 0 ? Math.round((todayStats.total / target) * 100) : 100;
+        const barW = Math.min(100, Math.max(0, pct));
+        const missing = Math.max(0, target - todayStats.total);
+        const over = Math.max(0, todayStats.total - target);
+
+        const barColor = pct >= 100 ? "bg-emerald-500" : (pct >= 60 ? "bg-amber-400" : "bg-red-500");
+        const statusText = pct >= 100
+          ? `🎉 ĐẠT & VƯỢT CHỈ TIÊU (+${czk(over)})`
+          : (pct >= 60 ? `⚡ Đang tiến sát mục tiêu — Còn thiếu ${czk(missing)}` : `🔥 Cần đẩy mạnh bán hàng — Còn thiếu ${czk(missing)}`);
+
+        const adminBox = document.getElementById("admin-kpi-progress-box");
+        if (adminBox) {
+          adminBox.innerHTML = `
+            <div class="p-3 rounded-xl bg-stone-900 text-amber-100 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-sm">Hôm nay: <span class="text-[#DFB758] font-mono">${czk(todayStats.total)}</span> / <span class="font-mono">${czk(target)}</span> (${pct}%)</span>
+                <span class="font-extrabold ${pct >= 100 ? "text-emerald-400" : (pct >= 60 ? "text-amber-300" : "text-red-400")}">${statusText}</span>
+              </div>
+              <div class="w-full h-3.5 rounded-full bg-stone-700 overflow-hidden">
+                <div class="h-full ${barColor} transition-all duration-300" style="width:${barW}%"></div>
+              </div>
+              ${notice ? `<div class="text-[11px] text-emerald-200">📢 Lời nhắc nhân viên: <strong>${notice}</strong></div>` : ""}
+            </div>`;
+        }
+
+        const cashierBanner = document.getElementById("cashier-kpi-banner");
+        if (cashierBanner) {
+          cashierBanner.innerHTML = `
+            <div class="flex-1 min-w-[220px] space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-[#DFB758]">🎯 CHỈ TIÊU HÔM NAY: ${czk(todayStats.total)} / ${czk(target)} (${pct}%)</span>
+                <span class="font-bold ${pct >= 100 ? "text-emerald-300" : "text-amber-200"}">${statusText}</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-emerald-950 overflow-hidden border border-[#DFB758]/40">
+                <div class="h-full ${barColor}" style="width:${barW}%"></div>
+              </div>
+              ${notice ? `<div class="text-[11px] text-emerald-200">📢 ${notice}</div>` : ""}
+            </div>`;
+        }
+
+        const waiterBanner = document.getElementById("waiter-kpi-banner");
+        if (waiterBanner) {
+          waiterBanner.innerHTML = `
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-[#DFB758]">🎯 KPI Hôm Nay: ${pct}%</span>
+              <span class="font-mono">(${czk(todayStats.total)} / ${czk(target)})</span>
+              <span class="px-2 py-0.5 rounded-full ${pct >= 100 ? "bg-emerald-600 text-white" : "bg-amber-500 text-stone-950"} font-extrabold text-[10px]">
+                ${pct >= 100 ? "Đạt chỉ tiêu!" : `Còn thiếu ${czk(missing)}`}
+              </span>
+            </div>
+            ${notice ? `<div class="text-[11px] text-emerald-200 font-semibold">📢 ${notice}</div>` : ""}`;
+        }
+      }
+
+      // --- Menu Best / Slow Analytics & Kitchen Sync ---
+      function computeMenuAnalytics(periodKey, catKey) {
+        const now = Date.now();
+        let minTs = 0;
+        if (periodKey === "today") {
+          const d = new Date();
+          minTs = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
+        } else if (periodKey === "7d") {
+          minTs = now - 7 * 86400000;
+        } else if (periodKey === "30d") {
+          minTs = now - 30 * 86400000;
+        }
+
+        const statsMap = {};
+        (appState.receipts || []).forEach(r => {
+          if (Number(r.paidAt || 0) < minTs) return;
+          (r.items || []).forEach(it => {
+            if (!statsMap[it.dishId]) statsMap[it.dishId] = { qty: 0, rev: 0 };
+            statsMap[it.dishId].qty += Number(it.qty || 1);
+            statsMap[it.dishId].rev += Number(it.price || 0) * Number(it.qty || 1);
+          });
+        });
+
+        const menuList = (appState.menu || []).filter(m => catKey === "all" || m.cat === catKey);
+        const enriched = menuList.map(m => ({
+          dish: m,
+          qty: statsMap[m.id]?.qty || 0,
+          rev: statsMap[m.id]?.rev || 0
+        }));
+
+        const best = enriched.filter(x => x.qty > 0).sort((a, b) => b.qty - a.qty || b.rev - a.rev);
+        const slow = enriched.filter(x => x.qty === 0).concat(
+          enriched.filter(x => x.qty > 0 && x.qty <= 2).sort((a, b) => a.qty - b.qty)
+        );
+        return { best, slow };
+      }
+
+      function renderMenuAnalytics() {
+        const catSel = document.getElementById("ana-cat-select");
+        if (catSel && catSel.options.length <= 1) {
+          catSel.innerHTML = `<option value="all">📂 Tất cả danh mục</option>` +
+            CATEGORIES.filter(c => c.id !== "all").map(c => `<option value="${c.id}">${c.icon || ""} ${c.vi}</option>`).join("");
+        }
+        const periodKey = document.getElementById("ana-period-select")?.value || "all";
+        const catKey = catSel?.value || "all";
+        const { best, slow } = computeMenuAnalytics(periodKey, catKey);
+
+        const bCnt = document.getElementById("ana-best-cnt");
+        const sCnt = document.getElementById("ana-slow-cnt");
+        if (bCnt) bCnt.textContent = best.length;
+        if (sCnt) sCnt.textContent = slow.length;
+
+        const maxQty = best.length ? best[0].qty : 1;
+        const bList = document.getElementById("ana-best-list");
+        if (bList) {
+          bList.innerHTML = best.slice(0, 20).map((x, idx) => {
+            const pctW = Math.round((x.qty / maxQty) * 100);
+            return `
+              <div class="p-2 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold text-stone-900 truncate">#${idx + 1} <span class="font-mono text-[10px] text-stone-500">[#${x.dish.code || ""}]</span> ${x.dish.vi}</span>
+                  <span class="font-mono font-extrabold text-emerald-800 shrink-0">${x.qty} suất • ${czk(x.rev)}</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-emerald-100 overflow-hidden"><div class="h-full bg-emerald-600" style="width:${pctW}%"></div></div>
+              </div>`;
+          }).join("") || `<div class="py-6 text-center text-stone-400">Chưa có món nào được bán trong kỳ này.</div>`;
+        }
+
+        const sList = document.getElementById("ana-slow-list");
+        if (sList) {
+          sList.innerHTML = slow.slice(0, 30).map(x => {
+            const isOut = (appState.sold_out || []).includes(x.dish.id);
+            return `
+              <div class="p-2 rounded-xl ${x.qty === 0 ? "bg-red-50/70 border-red-200" : "bg-amber-50/60 border-amber-200"} border flex flex-wrap items-center justify-between gap-1.5">
+                <div class="min-w-0 flex-1">
+                  <div class="font-extrabold text-stone-900 truncate"><span class="font-mono text-[10px] text-stone-500">[#${x.dish.code || ""}]</span> ${x.dish.vi}</div>
+                  <div class="text-[10px] ${x.qty === 0 ? "text-red-700 font-bold" : "text-amber-800 font-bold"}">${x.qty === 0 ? "❌ 0 suất (Chưa bán được)" : `⚠️ Chỉ bán được ${x.qty} suất`} • Giá: ${czk(x.dish.variants[0]?.p || 0)}</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-ana-edit="${x.dish.id}" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-[10px]">✏️ Sửa</button>
+                  <button type="button" data-ana-86="${x.dish.id}" class="px-2 py-1 rounded-lg ${isOut ? "bg-red-700 text-white" : "bg-stone-200 text-stone-800"} font-bold text-[10px]">${isOut ? "Đã ẩn" : "🚫 Ẩn"}</button>
+                  <button type="button" data-ana-notify-kds="${x.dish.id}" class="px-2 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-[10px]">📢 Báo Bếp</button>
+                </div>
+              </div>`;
+          }).join("") || `<div class="py-6 text-center text-emerald-700 font-bold">🎉 Tuyệt vời! Không có món nào bị ế trong kỳ này.</div>`;
+        }
+
+        // Update badge on KDS button
+        const openNotesCnt = (appState.kitchen_menu_notes || []).filter(n => !n.done).length;
+        const badge = document.getElementById("kds-note-badge");
+        if (badge) {
+          badge.textContent = openNotesCnt;
+          badge.classList.toggle("hidden", openNotesCnt === 0);
+        }
+      }
+
+      function renderKitchenMenuReportModal() {
+        const notes = appState.kitchen_menu_notes || [];
+        const nList = document.getElementById("kds-rep-notes-list");
+        if (nList) {
+          nList.innerHTML = notes.map(n => `
+            <div class="p-2 rounded-lg ${n.done ? "bg-stone-100 opacity-60" : "bg-white border-amber-400"} border flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-stone-900">${n.dishName} <span class="text-[10px] font-mono text-stone-500">(${new Date(n.at).toLocaleDateString("cs-CZ")})</span></div>
+                <div class="text-[11px] text-[#B42318] font-bold">📝 ${n.note}</div>
+              </div>
+              <button type="button" data-kds-note-done="${n.id}" class="px-2.5 py-1 rounded-lg ${n.done ? "bg-emerald-100 text-emerald-800" : "bg-emerald-700 text-white"} font-extrabold text-[10px]">
+                ${n.done ? "✅ Đã xử lý" : "✓ Xong"}
+              </button>
+            </div>
+          `).join("") || `<div class="text-stone-500">Hiện chưa có yêu cầu chỉnh món nào từ Quản lý.</div>`;
+        }
+
+        const { best, slow } = computeMenuAnalytics("30d", "all");
+        const bEl = document.getElementById("kds-rep-best-list");
+        if (bEl) {
+          bEl.innerHTML = best.slice(0, 15).map((x, idx) => `
+            <div class="flex justify-between items-center p-1.5 rounded bg-emerald-50 border border-emerald-200">
+              <span class="font-bold truncate">#${idx + 1} ${x.dish.vi}</span>
+              <span class="font-mono font-extrabold text-emerald-800 shrink-0">${x.qty} suất</span>
+            </div>`).join("") || `<div class="text-stone-400">Chưa có dữ liệu 30 ngày qua.</div>`;
+        }
+        const sEl = document.getElementById("kds-rep-slow-list");
+        if (sEl) {
+          sEl.innerHTML = slow.slice(0, 20).map(x => `
+            <div class="flex justify-between items-center p-1.5 rounded bg-red-50 border border-red-200">
+              <span class="font-bold truncate">[#${x.dish.code || ""}] ${x.dish.vi}</span>
+              <span class="font-mono font-extrabold text-red-700 shrink-0">${x.qty} suất</span>
+            </div>`).join("") || `<div class="text-stone-400">Không có món 0 suất.</div>`;
+        }
+      }
+
+      // Event Bindings
+      initDefaultCompareInputs();
+      document.getElementById("save-kpi-target-btn")?.addEventListener("click", () => {
+        appState.settings.dailyTargetCzk = Math.max(0, Number(document.getElementById("cfg-daily-target").value || 0));
+        appState.settings.kpiNotice = (document.getElementById("cfg-kpi-notice").value || "").trim();
+        saveState(true, true);
+        renderDailyKpiAll();
+        toast(`📢 Đã cập nhật chỉ tiêu ngày ${czk(appState.settings.dailyTargetCzk)} & gửi tới toàn bộ nhân viên!`);
+      });
+
+      ["cmp-week-a", "cmp-week-b", "cmp-month-a", "cmp-month-b", "cmp-year-a", "cmp-year-b"].forEach(id => {
+        document.getElementById(id)?.addEventListener("change", renderPeriodComparisons);
+        document.getElementById(id)?.addEventListener("input", renderPeriodComparisons);
+      });
+      document.getElementById("cmp-reset-default-btn")?.addEventListener("click", () => {
+        initDefaultCompareInputs();
+        renderPeriodComparisons();
+      });
+
+      document.getElementById("ana-period-select")?.addEventListener("change", renderMenuAnalytics);
+      document.getElementById("ana-cat-select")?.addEventListener("change", renderMenuAnalytics);
+
+      document.getElementById("ana-slow-list")?.addEventListener("click", e => {
+        const editBtn = e.target.closest("[data-ana-edit]");
+        if (editBtn) {
+          const trigger = document.querySelector(`[data-edit-dish-btn="${editBtn.dataset.anaEdit}"]`);
+          if (trigger) trigger.click();
+          return;
+        }
+        const outBtn = e.target.closest("[data-ana-86]");
+        if (outBtn) {
+          const id = outBtn.dataset.ana86;
+          if (appState.sold_out.includes(id)) appState.sold_out = appState.sold_out.filter(x => x !== id);
+          else appState.sold_out.push(id);
+          saveState(true, true);
+          renderAll();
+          return;
+        }
+        const kdsBtn = e.target.closest("[data-ana-notify-kds]");
+        if (kdsBtn) {
+          const d = appState.menu.find(m => m.id === kdsBtn.dataset.anaNotifyKds);
+          if (!d) return;
+          const note = prompt(`📢 Nhập yêu cầu gửi bộ phận Bếp về món "${d.vi}":`, "Món bán chậm — Bếp xem lại công thức hoặc đề xuất món mới thay thế");
+          if (note === null || !note.trim()) return;
+          appState.kitchen_menu_notes = Array.isArray(appState.kitchen_menu_notes) ? appState.kitchen_menu_notes : [];
+          appState.kitchen_menu_notes.unshift({
+            id: "KN-" + Date.now().toString(36).toUpperCase(),
+            dishId: d.id,
+            dishName: `[#${d.code || ""}] ${d.vi}`,
+            note: note.trim(),
+            by: staffSession?.name || "Chủ Quán",
+            at: Date.now(),
+            done: false
+          });
+          saveState(true);
+          renderMenuAnalytics();
+          toast(`📢 Đã gửi yêu cầu chỉnh món "${d.vi}" lên màn hình Bếp KDS!`);
+        }
+      });
+
+      document.getElementById("kds-menu-report-btn")?.addEventListener("click", () => {
+        renderKitchenMenuReportModal();
+        document.getElementById("kitchen-menu-report-modal").classList.remove("hidden");
+      });
+      document.getElementById("close-kds-report-btn")?.addEventListener("click", () => document.getElementById("kitchen-menu-report-modal").classList.add("hidden"));
+      document.getElementById("close-kds-report-btn-2")?.addEventListener("click", () => document.getElementById("kitchen-menu-report-modal").classList.add("hidden"));
+      document.getElementById("kds-rep-open-chef-btn")?.addEventListener("click", () => {
+        document.getElementById("kitchen-menu-report-modal").classList.add("hidden");
+        document.getElementById("kds-chef-menu-btn")?.click();
+      });
+      document.getElementById("kds-rep-notes-list")?.addEventListener("click", e => {
+        const doneBtn = e.target.closest("[data-kds-note-done]");
+        if (!doneBtn) return;
+        const n = (appState.kitchen_menu_notes || []).find(x => x.id === doneBtn.dataset.kdsNoteDone);
+        if (n) {
+          n.done = !n.done;
+          saveState(true);
+          renderKitchenMenuReportModal();
+          renderMenuAnalytics();
+        }
+      });
+
+      uiRefreshHooks.push(renderDailyKpiAll);
+      uiRefreshHooks.push(renderPeriodComparisons);
+      uiRefreshHooks.push(renderMenuAnalytics);
+      renderDailyKpiAll();
+      renderPeriodComparisons();
+      renderMenuAnalytics();
     })();
 
 renderAll();
