@@ -876,7 +876,11 @@
             <input id="inv-qty-input" type="number" step="0.1" placeholder="Nhập kho (VD: 30)" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-mono font-bold" />
             <input id="inv-portion-input" type="number" step="0.01" placeholder="Định lượng/suất (0.15)" title="Mỗi suất ăn dùng hết bao nhiêu kg/lít (VD: 0.15 kg = 150g)" class="px-2 py-1.5 rounded-lg border border-emerald-400 bg-emerald-50/40 font-mono font-bold" />
             <input id="inv-min-input" type="number" step="0.1" placeholder="Cảnh báo ≤" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-mono font-bold" />
-            <button type="button" id="inv-add-item-btn" class="col-span-2 sm:col-span-6 py-1.5 rounded-lg bg-[#134632] hover:bg-[#0A291D] text-amber-200 font-extrabold">+ Thêm Nguyên Vật Liệu &amp; Tính Số Suất</button>
+            <input id="inv-sup-name" type="text" placeholder="🏪 Nhà cung cấp (VD: Makro / Tamda)" class="col-span-2 px-2 py-1.5 rounded-lg border border-blue-300 bg-blue-50/30 font-semibold" />
+            <input id="inv-sup-phone" type="tel" placeholder="📞 SĐT đặt hàng (+420...)" class="col-span-2 sm:col-span-1 px-2 py-1.5 rounded-lg border border-blue-300 bg-blue-50/30 font-mono" />
+            <input id="inv-sup-web" type="url" placeholder="🌐 Web đặt hàng (https://...)" class="col-span-2 sm:col-span-1 px-2 py-1.5 rounded-lg border border-blue-300 bg-blue-50/30" />
+            <input id="inv-sup-addr" type="text" placeholder="📍 Địa chỉ nhà cung cấp" class="col-span-2 px-2 py-1.5 rounded-lg border border-blue-300 bg-blue-50/30" />
+            <button type="button" id="inv-add-item-btn" class="col-span-2 sm:col-span-6 py-1.5 rounded-lg bg-[#134632] hover:bg-[#0A291D] text-amber-200 font-extrabold">+ Thêm Nguyên Vật Liệu &amp; Nhà Cung Cấp</button>
           </div>
           <div id="inv-stock-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
         </div>
@@ -1890,6 +1894,40 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 16: CẬP NHẬT NHÀ CUNG CẤP NGUYÊN VẬT LIỆU           -->
+  <!-- ========================================================= -->
+  <div id="supplier-edit-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-[#DFB758]">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between">
+        <span class="font-extrabold text-sm">🏪 Thông Tin Nhà Cung Cấp — <span id="sup-modal-item-name">Nguyên liệu</span></span>
+        <button type="button" id="close-sup-modal-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="sup-edit-inv-id" value="" />
+        <div>
+          <label class="font-bold text-stone-700 block mb-1">Tên nhà cung cấp (VD: Makro České Budějovice, Tamda, Bidfood...):</label>
+          <input id="sup-edit-name" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold" />
+        </div>
+        <div>
+          <label class="font-bold text-stone-700 block mb-1">📞 Số điện thoại đặt hàng (bấm là gọi ngay):</label>
+          <input id="sup-edit-phone" type="tel" placeholder="+420 ..." class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono font-bold" />
+        </div>
+        <div>
+          <label class="font-bold text-stone-700 block mb-1">🌐 Trang web / Link đặt hàng online:</label>
+          <input id="sup-edit-web" type="url" placeholder="https://www.makro.cz hoặc https://tamdaexpress.eu" class="w-full px-3 py-2 rounded-xl border border-stone-300 font-mono" />
+        </div>
+        <div>
+          <label class="font-bold text-stone-700 block mb-1">📍 Địa chỉ nhà cung cấp / Kho lấy hàng:</label>
+          <input id="sup-edit-addr" type="text" placeholder="VD: Hrdějovice 396, České Budějovice" class="w-full px-3 py-2 rounded-xl border border-stone-300" />
+        </div>
+        <button type="button" id="save-sup-modal-btn" class="w-full py-3 rounded-xl bg-[#134632] hover:bg-[#0A291D] text-amber-200 font-extrabold text-sm shadow">
+          💾 Lưu Thông Tin Nhà Cung Cấp &amp; Đồng Bộ
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -2138,12 +2176,12 @@
         },
         kitchen_menu_notes: [],
         inventory: [
-          { id: "inv_beef", name: "Thịt Bò", unit: "kg", qty: 30, portionSize: 0.15, usedQty: 0, minQty: 3 },
-          { id: "inv_duck", name: "Thịt Vịt / Ngan", unit: "kg", qty: 15, portionSize: 0.2, usedQty: 0, minQty: 2 },
-          { id: "inv_plzen", name: "Bia Tươi Plzeň", unit: "lít", qty: 50, portionSize: 0.5, usedQty: 0, minQty: 10 },
-          { id: "inv_coca", name: "Coca-Cola 0,33l", unit: "chai/lon", qty: 48, portionSize: 1, usedQty: 0, minQty: 12 },
-          { id: "inv_box", name: "Hộp mang về", unit: "cái/hộp", qty: 100, portionSize: 1, usedQty: 0, minQty: 20 },
-          { id: "inv_bag", name: "Túi xách mang về", unit: "cái/hộp", qty: 100, portionSize: 1, usedQty: 0, minQty: 20 }
+          { id: "inv_beef", name: "Thịt Bò", unit: "kg", qty: 30, portionSize: 0.15, usedQty: 0, minQty: 3, supplierName: "Makro České Budějovice", supplierPhone: "+420 387 005 111", supplierWeb: "https://www.makro.cz", supplierAddress: "Hrdějovice 396, 373 61 České Budějovice" },
+          { id: "inv_duck", name: "Thịt Vịt / Ngan", unit: "kg", qty: 15, portionSize: 0.2, usedQty: 0, minQty: 2, supplierName: "Tamda Foods", supplierPhone: "", supplierWeb: "https://tamdaexpress.eu", supplierAddress: "Praha / Brno / Ústí nad Labem" },
+          { id: "inv_plzen", name: "Bia Tươi Plzeň", unit: "lít", qty: 50, portionSize: 0.5, usedQty: 0, minQty: 10, supplierName: "Plzeňský Prazdroj (NPP)", supplierPhone: "+420 800 720 111", supplierWeb: "https://www.prazdroj.cz", supplierAddress: "Giao hàng trực tiếp tại Vyšší Brod" },
+          { id: "inv_coca", name: "Coca-Cola 0,33l", unit: "chai/lon", qty: 48, portionSize: 1, usedQty: 0, minQty: 12, supplierName: "Makro / Coca-Cola HBC", supplierPhone: "", supplierWeb: "https://www.makro.cz", supplierAddress: "" },
+          { id: "inv_box", name: "Hộp mang về", unit: "cái/hộp", qty: 100, portionSize: 1, usedQty: 0, minQty: 20, supplierName: "Tamda / Makro", supplierPhone: "", supplierWeb: "https://tamdaexpress.eu", supplierAddress: "" },
+          { id: "inv_bag", name: "Túi xách mang về", unit: "cái/hộp", qty: 100, portionSize: 1, usedQty: 0, minQty: 20, supplierName: "Tamda / Makro", supplierPhone: "", supplierWeb: "https://tamdaexpress.eu", supplierAddress: "" }
         ],
         recipes: [
           { id: "rec_beef1", dishId: "sl2", invId: "inv_beef", qty: 0.15 },
@@ -5901,13 +5939,26 @@
                       ${Number(it.usedQty || 0) > 0 ? ` • Đã dùng ca này: <strong class="text-[#B42318]">${it.usedQty} ${it.unit}${usedPortions !== null ? ` (~${usedPortions} suất)` : ""}</strong>` : ""}
                     </div>
                   </div>
-                  <div class="flex items-center gap-1">
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <button type="button" data-inv-sup="${it.id}" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-900 border border-indigo-300 font-extrabold" title="Thêm / Sửa nhà cung cấp">🏪 NCC</button>
                     <button type="button" data-inv-portion="${it.id}" class="px-2 py-1 rounded-lg bg-blue-100 text-blue-900 border border-blue-300 font-extrabold" title="Chỉnh định lượng 1 suất">⚖️ Định lượng</button>
                     <button type="button" data-inv-in="${it.id}" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-extrabold">+ Nhập</button>
                     <button type="button" data-inv-out="${it.id}" class="px-2 py-1 rounded-lg bg-amber-200 text-amber-950 font-extrabold">− Xuất</button>
                     <button type="button" data-inv-del="${it.id}" class="px-1.5 py-1 rounded-lg bg-stone-200 text-stone-700 font-bold">🗑️</button>
                   </div>
                 </div>
+                ${(it.supplierName || it.supplierPhone || it.supplierWeb || it.supplierAddress) ? `
+                  <div class="p-2 rounded-lg ${low ? "bg-red-100 border-red-400" : "bg-blue-50/70 border-blue-200"} border flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div class="space-y-0.5">
+                      <div class="font-extrabold ${low ? "text-red-950" : "text-blue-950"}">${low ? "🚨 ĐẶT HÀNG NGAY — " : "🏪 "}Nhà cung cấp: ${it.supplierName || "Chưa đặt tên"}</div>
+                      ${it.supplierAddress ? `<div class="text-[10px] text-stone-700">📍 ${it.supplierAddress}</div>` : ""}
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      ${it.supplierPhone ? `<a href="tel:${it.supplierPhone.replace(/\s+/g, "")}" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold inline-flex items-center gap-1">📞 Gọi ${it.supplierPhone}</a>` : ""}
+                      ${it.supplierWeb ? `<a href="${/^https?:\/\//i.test(it.supplierWeb) ? it.supplierWeb : "https://" + it.supplierWeb}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 text-white font-extrabold inline-flex items-center gap-1">🌐 Đặt Qua Web</a>` : ""}
+                    </div>
+                  </div>
+                ` : (low ? `<div class="p-1.5 rounded-lg bg-red-100 border border-red-300 text-red-900 font-bold text-[10px] flex items-center justify-between"><span>⚠️ Sắp hết hàng nhưng chưa có thông tin Nhà cung cấp!</span><button type="button" data-inv-sup="${it.id}" class="underline font-extrabold">Thêm ngay →</button></div>` : "")}
                 ${linkedText ? `<div class="text-[10px] text-stone-500 bg-stone-50 px-2 py-1 rounded border border-stone-200">🍽️ Áp dụng: ${linkedText}</div>` : ""}
               </div>`;
           }).join("") || `<div class="text-stone-400">Chưa có nguyên liệu trong kho.</div>`;
@@ -5957,17 +6008,51 @@
         const minQty = Number(document.getElementById("inv-min-input").value || 0);
         if (!name) { toast("⚠️ Nhập tên nguyên liệu!", "bg-red-800 border-amber-300 text-white"); return; }
         appState.inventory = Array.isArray(appState.inventory) ? appState.inventory : [];
-        appState.inventory.unshift({ id: "inv_" + Date.now().toString(36), name, unit, qty, portionSize, usedQty: 0, minQty });
-        document.getElementById("inv-name-input").value = "";
-        document.getElementById("inv-qty-input").value = "";
-        if (document.getElementById("inv-portion-input")) document.getElementById("inv-portion-input").value = "";
-        document.getElementById("inv-min-input").value = "";
+        const supplierName = (document.getElementById("inv-sup-name")?.value || "").trim();
+        const supplierPhone = (document.getElementById("inv-sup-phone")?.value || "").trim();
+        const supplierWeb = (document.getElementById("inv-sup-web")?.value || "").trim();
+        const supplierAddress = (document.getElementById("inv-sup-addr")?.value || "").trim();
+        appState.inventory.unshift({ id: "inv_" + Date.now().toString(36), name, unit, qty, portionSize, usedQty: 0, minQty, supplierName, supplierPhone, supplierWeb, supplierAddress });
+        ["inv-name-input", "inv-qty-input", "inv-portion-input", "inv-min-input", "inv-sup-name", "inv-sup-phone", "inv-sup-web", "inv-sup-addr"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
         saveState(true, true);
         renderInventoryPanel();
         toast(`📦 Đã thêm ${name} vào kho!`);
       });
 
+      document.getElementById("close-sup-modal-btn")?.addEventListener("click", () => {
+        document.getElementById("supplier-edit-modal").classList.add("hidden");
+      });
+      document.getElementById("save-sup-modal-btn")?.addEventListener("click", () => {
+        const id = document.getElementById("sup-edit-inv-id").value;
+        const it = (appState.inventory || []).find(x => x.id === id);
+        if (!it) return;
+        it.supplierName = document.getElementById("sup-edit-name").value.trim();
+        it.supplierPhone = document.getElementById("sup-edit-phone").value.trim();
+        it.supplierWeb = document.getElementById("sup-edit-web").value.trim();
+        it.supplierAddress = document.getElementById("sup-edit-addr").value.trim();
+        saveState(true, true);
+        document.getElementById("supplier-edit-modal").classList.add("hidden");
+        renderInventoryPanel();
+        toast(`🏪 Đã lưu nhà cung cấp cho ${it.name}!`);
+      });
+
       document.getElementById("inv-stock-list")?.addEventListener("click", e => {
+        const supBtn = e.target.closest("[data-inv-sup]");
+        if (supBtn) {
+          const it = appState.inventory.find(x => x.id === supBtn.dataset.invSup);
+          if (!it) return;
+          document.getElementById("sup-edit-inv-id").value = it.id;
+          document.getElementById("sup-modal-item-name").textContent = it.name;
+          document.getElementById("sup-edit-name").value = it.supplierName || "";
+          document.getElementById("sup-edit-phone").value = it.supplierPhone || "";
+          document.getElementById("sup-edit-web").value = it.supplierWeb || "";
+          document.getElementById("sup-edit-addr").value = it.supplierAddress || "";
+          document.getElementById("supplier-edit-modal").classList.remove("hidden");
+          return;
+        }
         const porBtn = e.target.closest("[data-inv-portion]");
         if (porBtn) {
           const it = appState.inventory.find(x => x.id === porBtn.dataset.invPortion);
@@ -6653,7 +6738,7 @@
     })();
 
     /* ========================================================= */
-    /* V5.2: VOICE ORDERING ENGINE (GỌI MÓN BẰNG GIỌNG NÓI VI)   */
+    /* V5.4: VOICE ORDERING ENGINE PRO (PHONETIC + PROBABILITY)  */
     /* ========================================================= */
     (function initVoiceOrderEngine() {
       const btn = document.getElementById("voice-order-btn");
@@ -6671,74 +6756,108 @@
       function stripAccents(str) {
         return String(str || "")
           .normalize("NFD")
-          .replace(/[̀-ͯ]/g, "")
+          .replace(/[\u0300-\u036f]/g, "")
           .replace(/đ/g, "d")
           .replace(/Đ/g, "D")
           .toLowerCase();
       }
 
-      const NUM_WORDS = {
-        "mot": 1, "mốt": 1, "một": 1,
-        "hai": 2, "ba": 3, "bon": 4, "bốn": 4, "tu": 4, "tư": 4,
-        "nam": 5, "năm": 5, "sau": 6, "sáu": 6,
-        "bay": 7, "bảy": 7, "bẩy": 7, "tam": 8, "tám": 8,
-        "chin": 9, "chín": 9, "muoi": 10, "mười": 10
+      const NUM_MAP = {
+        "mot": "1", "hai": "2", "ba": "3", "bon": "4", "tu": "4",
+        "nam": "5", "sau": "6", "bay": "7", "tam": "8", "chin": "9", "muoi": "10"
       };
 
-      function replaceNumberWords(text) {
-        return text.replace(/(một|mốt|mot|hai|ba|bốn|bon|tư|tu|năm|nam|sáu|sau|bảy|bẩy|bay|tám|tam|chín|chin|mười|muoi)/gi, (m) => {
-          const k = stripAccents(m);
-          return NUM_WORDS[m.toLowerCase()] || NUM_WORDS[k] || m;
-        });
+      function normalizeNumbers(normStr) {
+        return normStr.replace(/(^|\s)(mot|hai|ba|bon|tu|nam|sau|bay|tam|chin|muoi)(?=\s|$)/g, (_, pre, w) => pre + NUM_MAP[w]);
       }
 
-      // Phonetic & common Vietnamese speech-to-text aliases for Czech/Vietnamese menu items
+      // Levenshtein distance for phonetic typo tolerance
+      function levenshtein(a, b) {
+        if (a === b) return 0;
+        if (!a.length) return b.length;
+        if (!b.length) return a.length;
+        const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+        for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+        for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+          for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          }
+        }
+        return dp[a.length][b.length];
+      }
+
+      function wordSimilarity(a, b) {
+        if (a === b) return 1;
+        const maxLen = Math.max(a.length, b.length);
+        if (maxLen <= 2) return 0;
+        const dist = levenshtein(a, b);
+        return Math.max(0, 1 - dist / maxLen);
+      }
+
+      // Comprehensive phonetic & Vietnamese STT aliases (ordered longest/most specific first)
       const VOICE_ALIASES = [
-        { patterns: ["plzen", "blazen", "pilsen", "pizen", "bia zen", "bia sec", "bo zen", "po zen", "bladen", "plazen", "pizen"], dishId: "dr8", variantHint: "plzen" },
-        { patterns: ["gambrinus", "cambrinus", "gam ri nut", "bia gam", "gambri"], dishId: "dr8", variantHint: "gambrinus" },
+        { patterns: ["chao gang nong teriyaki", "chao gang teriyaki", "chao gang"], dishId: "mn10" },
+        { patterns: ["sot teriyaki", "teriyaki", "te ri ya ki", "te ri a ki", "the ri ya ki", "teriaki", "teriyaky", "ti ri ya ki", "te li ya ki", "teri"], dishId: "mn1" },
+        { patterns: ["udon teriyaki", "mi udon", "udon", "u don"], dishId: "mn6" },
+        { patterns: ["pad thai", "pat thai", "phat thai", "bat thai"], dishId: "mn7" },
+        { patterns: ["sot xoai", "xoai nhiet doi", "mango"], dishId: "mn8" },
+        { patterns: ["sot lac", "dau phong"], dishId: "mn9" },
+        { patterns: ["ca ri do", "cari do"], dishId: "mn2" },
+        { patterns: ["ca ri vang", "cari vang"], dishId: "mn2_yellow" },
+        { patterns: ["ca ri xanh", "cari xanh"], dishId: "mn2_green" },
+        { patterns: ["ca ri", "cari", "curry"], dishId: "mn2" },
+        { patterns: ["plzen", "blazen", "pilsen", "pizen", "bia zen", "bia sec", "bo zen", "po zen", "bladen", "plazen", "bia pl"], dishId: "dr8", variantHint: "plzen" },
+        { patterns: ["gambrinus", "cambrinus", "gam ri nut", "gam bi nut", "bia gam", "gambri", "gambrin"], dishId: "dr8", variantHint: "gambrinus" },
         { patterns: ["coca zero", "co ca zero", "coca khong duong"], dishId: "dr1", variantHint: "zero" },
         { patterns: ["coca", "co ca", "co la", "cola"], dishId: "dr1", variantHint: "coca-cola" },
         { patterns: ["fanta", "phan ta"], dishId: "dr1", variantHint: "fanta" },
         { patterns: ["sprite", "so prai", "sprai"], dishId: "dr1", variantHint: "sprite" },
         { patterns: ["red bull", "bo huc", "redbull"], dishId: "dr_rb" },
         { patterns: ["birell", "bi reo", "bia khong con"], dishId: "dr_bir" },
+        { patterns: ["salad ga tempura", "xa lat ga tempura"], dishId: "st_salad_tempura" },
+        { patterns: ["salad rong bien", "wakame", "xa lat rong bien"], dishId: "st8" },
+        { patterns: ["salad tron", "salad", "xa lat"], dishId: "st1" },
         { patterns: ["bun cha la lot"], dishId: "sl4" },
         { patterns: ["bun cha"], dishId: "sl3" },
         { patterns: ["bun nem"], dishId: "sl5" },
         { patterns: ["bun bo nam bo", "bun bo"], dishId: "sl1" },
         { patterns: ["bun ngan"], dishId: "sl6" },
+        { patterns: ["pho xao"], dishId: "mn5" },
         { patterns: ["pho bo"], dishId: "sl2", variantHint: "bo" },
         { patterns: ["pho ga"], dishId: "sl2", variantHint: "ga" },
-        { patterns: ["chao gang"], dishId: "mn10" },
+        { patterns: ["mi xao"], dishId: "mn3" },
+        { patterns: ["com rang"], dishId: "mn4" },
+        { patterns: ["com ga tempura", "com ga chien xu", "ga tempura"], dishId: "sl7" },
+        { patterns: ["tom chien xu", "tom tempura"], dishId: "st4" },
         { patterns: ["nem ran"], dishId: "st2" },
         { patterns: ["goi cuon"], dishId: "st3" },
+        { patterns: ["ha cao", "mandu chien"], dishId: "st6" },
+        { patterns: ["tom yum", "tom dam"], dishId: "sp1" },
+        { patterns: ["tom kha", "tom ka"], dishId: "sp2" },
         { patterns: ["ca phe sua", "cafe sua"], dishId: "dr5", variantHint: "sua da" },
         { patterns: ["ca phe den", "cafe den"], dishId: "dr5", variantHint: "den da" },
         { patterns: ["espresso"], dishId: "dr5", variantHint: "espresso" },
         { patterns: ["cappuccino", "ca pu chi no"], dishId: "dr5", variantHint: "cappuccino" },
-        { patterns: ["nuoc loc"], dishId: "dr3", variantHint: "loc" },
+        { patterns: ["nuoc loc", "nuoc suoi"], dishId: "dr3", variantHint: "loc" },
         { patterns: ["nuoc ga"], dishId: "dr3", variantHint: "ga" },
         { patterns: ["khoai tay chien"], dishId: "sd2" },
-        { patterns: ["com trang"], dishId: "sd3" },
-        { patterns: ["salad ga tempura", "xa lat ga tempura"], dishId: "st_salad_tempura" },
-        { patterns: ["ca ri do"], dishId: "mn2" },
-        { patterns: ["ca ri vang"], dishId: "mn2_yellow" },
-        { patterns: ["ca ri xanh"], dishId: "mn2_green" },
-        { patterns: ["com ga tempura", "ga tempura"], dishId: "sl7" }
+        { patterns: ["com trang"], dishId: "sd3" }
       ];
 
       function pickVariantIndex(dish, segNorm, explicitHint) {
         if (!dish || !Array.isArray(dish.variants) || dish.variants.length <= 1) return 0;
-        const isSmall = /(nho|0[.,]3|300|be)/.test(segNorm);
+        const isSmall = /(^|\s)(nho|0[.,]3|300|be)(\s|$)/.test(segNorm);
         const searchTerms = [];
         if (explicitHint) searchTerms.push(explicitHint);
-        if (/vit/.test(segNorm)) searchTerms.push("vit");
-        if (/tom/.test(segNorm)) searchTerms.push("tom");
-        if (/bo/.test(segNorm)) searchTerms.push("bo");
-        if (/ga gion/.test(segNorm)) searchTerms.push("ga gion");
-        else if (/ga/.test(segNorm)) searchTerms.push("ga");
-        if (/tofu|dau phu/.test(segNorm)) searchTerms.push("tofu");
-        if (/hai san/.test(segNorm)) searchTerms.push("hai san");
+        if (/(^|\s)ga tempura(\s|$)/.test(segNorm)) searchTerms.push("tempura");
+        if (/(^|\s)vit(\s|$)/.test(segNorm)) searchTerms.push("vit");
+        if (/(^|\s)tom(\s|$)/.test(segNorm)) searchTerms.push("tom");
+        if (/(^|\s)bo(\s|$)/.test(segNorm)) searchTerms.push("bo");
+        if (/(^|\s)ga(\s|$)/.test(segNorm) && !searchTerms.includes("tempura")) searchTerms.push("ga");
+        if (/(^|\s)(tofu|dau phu)(\s|$)/.test(segNorm)) searchTerms.push("tofu");
+        if (/(^|\s)hai san(\s|$)/.test(segNorm)) searchTerms.push("hai san");
 
         for (const term of searchTerms) {
           const matches = dish.variants
@@ -6756,67 +6875,108 @@
         return 0;
       }
 
-      function matchDishFromSegment(segNorm) {
-        // 1. Check explicit aliases first (handles Czech beer names like Plzeň/Blazen, Gambrinus)
-        for (const al of VOICE_ALIASES) {
-          if (al.patterns.some(p => segNorm.includes(p))) {
-            const dish = appState.menu.find(m => m.id === al.dishId);
-            if (dish) return { dish, variantIdx: pickVariantIndex(dish, segNorm, al.variantHint) };
-          }
+      // Extract side-dish / preparation notes (e.g. "ăn kèm với cơm", "không hành") before matching dish name
+      function extractNoteAndClean(segNorm) {
+        const notes = [];
+        let cleaned = segNorm;
+
+        const sideMatch = cleaned.match(/\b(an kem voi|an kem|kem voi|kem|an voi)\s+(com trang|com|bun|mi|khoai tay|khoai)\b/);
+        if (sideMatch) {
+          notes.push("Ăn kèm " + sideMatch[2]);
+          cleaned = cleaned.replace(sideMatch[0], " ");
         }
-        // 2. Check PLU code (e.g. "mã 201")
-        const codeMatch = segNorm.match(/(?:ma|so)\s+(\d{2,4})/);
+        const optRegex = /\b(khong hanh|it hanh|khong cay|it cay|cay nhieu|nhieu cay|it da|khong da|mang ve)\b/g;
+        let m;
+        while ((m = optRegex.exec(cleaned)) !== null) {
+          notes.push(m[1]);
+        }
+        cleaned = cleaned.replace(optRegex, " ").replace(/\s+/g, " ").trim();
+        return { cleaned, note: notes.join(", ") };
+      }
+
+      function matchDishFromSegment(segNorm) {
+        const { cleaned, note } = extractNoteAndClean(segNorm);
+
+        // 1. Check PLU code (e.g. "ma 201")
+        const codeMatch = cleaned.match(/(?:^|\s)(?:ma|so)\s+(\d{2,4})(?:\s|$)/);
         if (codeMatch) {
           const dish = appState.menu.find(m => String(m.code || "").toLowerCase() === codeMatch[1]);
-          if (dish) return { dish, variantIdx: pickVariantIndex(dish, segNorm, "") };
+          if (dish) return { dish, variantIdx: pickVariantIndex(dish, cleaned, ""), note, confidence: 99 };
         }
-        // 3. Fuzzy token match against all menu items
+
+        // 2. Check explicit phonetic aliases (whole-phrase match)
+        for (const al of VOICE_ALIASES) {
+          for (const p of al.patterns) {
+            const pRe = new RegExp(`(?:^|\\s)${p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\s|$)`);
+            if (pRe.test(cleaned)) {
+              const dish = appState.menu.find(m => m.id === al.dishId);
+              if (dish) return { dish, variantIdx: pickVariantIndex(dish, cleaned, al.variantHint), note, confidence: 96 };
+            }
+          }
+        }
+
+        // 3. Whole-word & Levenshtein probability scoring against all menu items
+        const stopWords = new Set(["suat", "phan", "coc", "ly", "bat", "dia", "chai", "lon", "noi", "cai", "them", "cho", "lay", "dat", "va", "voi", "mot", "hai", "ba", "bo", "ga", "vit", "tom", "tofu", "nho", "to", "lon"]);
+        const segTokens = cleaned.split(/\s+/).filter(w => w.length >= 2 && !stopWords.has(w));
+        if (!segTokens.length) return null;
+
         let best = null;
-        let bestScore = 0;
-        const cleanSeg = segNorm
-          .replace(/(suat|phan|coc|ly|bat|dia|chai|lon|noi|cai|them|cho|lay|dat|va|voi)/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-        if (cleanSeg.length < 2) return null;
+        let bestProb = 0;
 
         (appState.menu || []).forEach(m => {
-          const viNorm = stripAccents(m.vi);
-          const czNorm = stripAccents(m.cz);
-          let score = 0;
-          if (cleanSeg.includes(viNorm) || viNorm.includes(cleanSeg)) score += 10 + cleanSeg.length;
-          else if (czNorm && (cleanSeg.includes(czNorm) || czNorm.includes(cleanSeg))) score += 8 + cleanSeg.length;
-          else {
-            const words = cleanSeg.split(" ").filter(w => w.length >= 2);
-            const hits = words.filter(w => viNorm.includes(w) || czNorm.includes(w)).length;
-            if (hits > 0) score = hits * 3 + (hits / Math.max(1, words.length)) * 4;
-          }
-          if (score > bestScore && score >= 5) {
-            bestScore = score;
+          const mTokens = stripAccents(`${m.vi} ${m.cz}`)
+            .replace(/[^a-z0-9\s]/g, " ")
+            .split(/\s+/)
+            .filter(w => w.length >= 2 && !stopWords.has(w));
+          if (!mTokens.length) return;
+
+          let matchedSum = 0;
+          segTokens.forEach(st => {
+            let bestWordSim = 0;
+            mTokens.forEach(mt => {
+              const sim = wordSimilarity(st, mt);
+              if (sim > bestWordSim) bestWordSim = sim;
+            });
+            if (bestWordSim >= 0.72) matchedSum += bestWordSim;
+          });
+
+          const precision = matchedSum / segTokens.length;
+          const recall = matchedSum / Math.min(mTokens.length, Math.max(segTokens.length, 2));
+          const prob = Math.round(((precision * 0.65) + (recall * 0.35)) * 100);
+
+          if (prob > bestProb) {
+            bestProb = prob;
             best = m;
           }
         });
-        if (best) return { dish: best, variantIdx: pickVariantIndex(best, segNorm, "") };
+
+        // Require >= 58% confidence so random words never misfire into unrelated dishes
+        if (best && bestProb >= 58) {
+          return { dish: best, variantIdx: pickVariantIndex(best, cleaned, ""), note, confidence: Math.min(95, bestProb) };
+        }
         return null;
       }
 
       function processVoiceCommand(rawText) {
-        const normalized = stripAccents(replaceNumberWords(rawText))
-          .replace(/[.,;!?]+/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
+        const normalized = normalizeNumbers(
+          stripAccents(rawText)
+            .replace(/[.,;!?]+/g, " , ")
+            .replace(/\s+/g, " ")
+            .trim()
+        );
 
         let working = normalized;
         let switchedTable = null;
-        const shouldAutoSend = /(gui bep|chot don|luu ban)/.test(working);
-        working = working.replace(/(gui bep|chot don|luu ban)/g, " ").trim();
+        const shouldAutoSend = /\b(gui bep|chot don|luu ban)\b/.test(working);
+        working = working.replace(/\b(gui bep|chot don|luu ban)\b/g, " ").trim();
 
         // 1. Detect Table (bàn X / sân vườn X / mang về X)
-        const tblRegex = /(ban|san vuon|mang ve)\s*(\d{1,2})/;
+        const tblRegex = /(?:^|\s)(ban|san vuon|mang ve)\s*(\d{1,2})(?=\s|$|,)/;
         const tblMatch = working.match(tblRegex);
         if (tblMatch) {
           const kind = tblMatch[1];
           const num = tblMatch[2];
-          let targetId = kind === "san vuon" ? ("SV" + num) : (kind === "mang ve" ? ("TA" + num) : ("B" + num));
+          const targetId = kind === "san vuon" ? ("SV" + num) : (kind === "mang ve" ? ("TA" + num) : ("B" + num));
           let foundTb = TABLES.find(t => t.id.toUpperCase() === targetId.toUpperCase());
           if (!foundTb) {
             foundTb = TABLES.find(t => stripAccents(t.name.vi).includes(`${kind} ${num}`));
@@ -6829,45 +6989,54 @@
           working = working.replace(tblRegex, " ").trim();
         }
 
-        // 2. Split remaining text into item chunks starting with a number (e.g. "1 suat bun cha 2 coc bia plzen")
-        const chunks = [];
-        const parts = working.split(/(?=\d+\s*(?:suat|phan|coc|ly|bat|dia|chai|lon|noi|cai|met|bo|to|xuat)?)/).map(s => s.trim()).filter(Boolean);
-        if (parts.length > 0) {
-          parts.forEach(p => {
-            const m = p.match(/^(\d+)\s*(.*)$/);
-            if (m) chunks.push({ qty: Math.min(20, Math.max(1, Number(m[1]))), text: m[2].trim() });
-            else chunks.push({ qty: 1, text: p });
-          });
-        } else if (working) {
-          chunks.push({ qty: 1, text: working });
-        }
+        // Remove leading filler words like "cho", "dat", "lay"
+        working = working.replace(/^(cho|dat|lay|them|order)\s+/g, "").trim();
+
+        // 2. Split into item clauses by "," or "va" or before "<number> <unit>"
+        const rawClauses = working
+          .split(/\s*(?:,|\bva\b|\bvoi lai\b)\s*/i)
+          .flatMap(part => part.split(/(?=(?:^|\s)\d+\s*(?:suat|phan|coc|ly|bat|dia|chai|lon|noi|cai|met|to|xuat)?\s+[a-z])/))
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        const chunks = rawClauses.map(p => {
+          const m = p.match(/^(\d+)\s*(?:suat|phan|coc|ly|bat|dia|chai|lon|noi|cai|met|to|xuat)?\s*(.*)$/);
+          if (m && m[2]) return { qty: Math.min(20, Math.max(1, Number(m[1]))), text: m[2].trim() };
+          return { qty: 1, text: p };
+        });
 
         const addedLabels = [];
+        const missedLabels = [];
+
         chunks.forEach(ch => {
-          if (!ch.text) return;
+          if (!ch.text || ch.text.length < 2) return;
           const matched = matchDishFromSegment(ch.text);
-          if (!matched) return;
-          const { dish, variantIdx } = matched;
+          if (!matched) {
+            missedLabels.push(ch.text);
+            return;
+          }
+          const { dish, variantIdx, note, confidence } = matched;
           if (appState.sold_out.includes(dish.id)) {
             toast(`🚫 Món ${dish.vi} đang báo hết (86)!`, "bg-red-800 border-amber-300 text-white");
             return;
           }
           const vr = dish.variants[variantIdx] || dish.variants[0];
-          const existing = draftOrder.find(x => x.dishId === dish.id && x.variantIdx === variantIdx);
+          const existing = draftOrder.find(x => x.dishId === dish.id && x.variantIdx === variantIdx && (x.note || "") === (note || ""));
           if (existing) existing.qty += ch.qty;
-          else draftOrder.push({ dishId: dish.id, variantIdx, qty: ch.qty, price: vr.p, note: "" });
-          addedLabels.push(`${ch.qty}x ${dish.vi}${dish.variants.length > 1 ? ` (${vr.l})` : ""}`);
+          else draftOrder.push({ dishId: dish.id, variantIdx, qty: ch.qty, price: vr.p, note: note || "" });
+          addedLabels.push(`${ch.qty}x ${dish.vi}${dish.variants.length > 1 ? ` (${vr.l})` : ""}${note ? ` [${note}]` : ""} (${confidence}%)`);
         });
 
         renderWaiter();
         runUiRefreshHooks();
 
         const summaryParts = [];
-        if (switchedTable) summaryParts.push(`🪑 Đã chọn ${switchedTable.name[lang] || switchedTable.name.vi}`);
-        if (addedLabels.length) summaryParts.push(`✅ Đã thêm: ${addedLabels.join(", ")}`);
+        if (switchedTable) summaryParts.push(`🪑 ${switchedTable.name[lang] || switchedTable.name.vi}`);
+        if (addedLabels.length) summaryParts.push(`✅ Đã thêm: ${addedLabels.join(" + ")}`);
+        if (missedLabels.length) summaryParts.push(`⚠️ Chưa rõ: "${missedLabels.join('", "')}"`);
 
-        if (summaryParts.length) {
-          resEl.className = "text-[11px] font-bold text-emerald-800";
+        if (addedLabels.length || switchedTable) {
+          resEl.className = missedLabels.length ? "text-[11px] font-bold text-amber-800" : "text-[11px] font-bold text-emerald-800";
           resEl.textContent = summaryParts.join(" • ");
           toast(summaryParts.join(" • "));
           if (shouldAutoSend && draftOrder.length > 0) {
@@ -6875,7 +7044,7 @@
           }
         } else {
           resEl.className = "text-[11px] font-bold text-red-700";
-          resEl.textContent = "⚠️ Chưa nhận ra món trong câu nói. Hãy nói rõ: 'Bàn 7, 1 suất bún chả, 1 cốc bia Plzeň'.";
+          resEl.textContent = `⚠️ Chưa nhận ra món trong câu nói. Hãy nói rõ: "Bàn 1, 1 cốc bia Gambrinus và 2 suất Teriyaki bò".`;
         }
       }
 
@@ -6942,7 +7111,6 @@
         recognition.start();
       });
     })();
-
 renderAll();
   </script>
 </body>
