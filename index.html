@@ -419,14 +419,33 @@
 
         <!-- Checkout Controls -->
         <div class="p-3.5 bg-stone-100 border-t border-stone-200 rounded-b-2xl space-y-3">
-          <!-- Discount Selector -->
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold text-stone-700" data-i18n="discount_lbl">Chiết khấu / Ưu đãi tờ rơi:</span>
-            <div class="flex items-center gap-1">
-              <button type="button" data-disc="0" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">0%</button>
-              <button type="button" data-disc="10" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">10% Tờ rơi</button>
-              <button type="button" data-disc="15" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">15%</button>
-              <button type="button" data-disc="20" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">20%</button>
+          <!-- Discount Selector (% + Voucher / Cọc CZK) -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-stone-700" data-i18n="discount_lbl">Chiết khấu / Ưu đãi tờ rơi:</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-disc="0" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">0%</button>
+                <button type="button" data-disc="10" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">10% Tờ rơi</button>
+                <button type="button" data-disc="15" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">15%</button>
+                <button type="button" data-disc="20" class="disc-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border">20%</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 px-2.5 py-1.5 rounded-xl border border-amber-300 text-xs">
+              <span class="font-extrabold text-amber-950">🎟️ Voucher / Trừ tiền cọc (Kč):</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" data-quick-voucher="100" class="px-2 py-0.5 rounded bg-white border border-amber-400 font-extrabold text-[11px] hover:bg-amber-100">-100</button>
+                <button type="button" data-quick-voucher="200" class="px-2 py-0.5 rounded bg-white border border-amber-400 font-extrabold text-[11px] hover:bg-amber-100">-200</button>
+                <button type="button" data-quick-voucher="500" class="px-2 py-0.5 rounded bg-white border border-amber-400 font-extrabold text-[11px] hover:bg-amber-100">-500</button>
+                <input id="cashier-voucher-czk" type="number" min="0" step="10" placeholder="0" class="w-20 px-2 py-0.5 rounded-lg border border-amber-400 bg-white font-mono font-extrabold text-right" />
+                <button type="button" id="cashier-voucher-clear" class="text-[11px] text-red-700 font-bold underline ml-0.5">Xóa</button>
+              </div>
+            </div>
+            <!-- Quick Customer Loyalty Linker -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-blue-50/80 px-2.5 py-1.5 rounded-xl border border-blue-200 text-xs">
+              <span class="font-extrabold text-blue-950">👤 Khách quen (CRM):</span>
+              <input id="cashier-cust-phone" list="crm-cust-datalist" type="text" placeholder="SĐT / Tên khách..." class="flex-1 min-w-[120px] px-2 py-1 rounded-lg border border-blue-300 bg-white font-semibold text-xs" />
+              <input id="cashier-cust-name" type="text" placeholder="Tên khách mới" class="w-28 sm:w-32 px-2 py-1 rounded-lg border border-blue-300 bg-white text-xs" />
+              <datalist id="crm-cust-datalist"></datalist>
             </div>
           </div>
 
@@ -636,6 +655,122 @@
     </div>
 
     <div id="admin-zreport-cards" class="grid grid-cols-2 md:grid-cols-6 gap-3"></div>
+
+    <!-- V6 PANEL 1: CRM KHÁCH HÀNG THÂN THIẾT & MARKETING TRI ÂN -->
+    <div id="tl-crm-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#0A291D] shadow-sm space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0A291D] text-amber-100 px-3.5 py-2.5 rounded-xl">
+        <div>
+          <div class="font-extrabold text-sm text-[#DFB758]">👥 CRM KHÁCH HÀNG THÂN THIẾT &amp; CHIẾN DỊCH TRI ÂN (GIỮ CHÂN KHÁCH)</div>
+          <div class="text-[11px] text-emerald-200">Theo dõi tỷ lệ khách quay lại (%) và tự động nhắc gửi Voucher giảm giá / tặng kèm khi khách lâu ngày chưa ghé.</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <label class="text-[11px] text-amber-200 font-bold">Nhắc sau (ngày):</label>
+          <input id="crm-inactive-days" type="number" min="1" value="30" class="w-14 px-2 py-1 rounded-lg bg-white text-stone-900 font-mono font-extrabold text-center" />
+        </div>
+      </div>
+
+      <!-- CRM KPI Stats -->
+      <div id="crm-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+      <!-- Add Customer Form -->
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 bg-stone-100 p-2.5 rounded-xl border border-stone-200">
+        <input id="crm-name-in" type="text" placeholder="Tên khách hàng *" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white font-bold" />
+        <input id="crm-phone-in" type="tel" placeholder="📞 SĐT / WhatsApp *" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white font-mono" />
+        <select id="crm-lang-in" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-bold">
+          <option value="cz">🇨🇿 Tiếng Séc (CZ)</option>
+          <option value="de">🇩🇪 Tiếng Đức (DE)</option>
+          <option value="vi">🇻🇳 Tiếng Việt (VI)</option>
+        </select>
+        <input id="crm-note-in" type="text" placeholder="Món thích / Ghi chú" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white" />
+        <button type="button" id="crm-add-btn" class="px-3 py-1.5 rounded-lg bg-[#134632] hover:bg-[#0A291D] text-amber-200 font-extrabold">+ Lưu Khách</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <!-- Win-back Reminders -->
+        <div class="bg-amber-50/70 rounded-xl p-3 border-2 border-amber-400 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-sm text-amber-950">🔔 Khách Lâu Ngày Chưa Quay Lại (Cần Gửi Voucher)</h4>
+            <span id="crm-winback-cnt" class="px-2 py-0.5 rounded-full bg-red-600 text-white font-black text-[10px]">0</span>
+          </div>
+          <div id="crm-winback-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+        </div>
+        <!-- All Customers -->
+        <div class="bg-white rounded-xl p-3 border border-stone-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-extrabold text-sm text-[#0A291D]">📋 Danh Sách Khách Hàng</h4>
+            <input id="crm-search-in" type="text" placeholder="Tìm tên / SĐT..." class="px-2 py-1 rounded-lg border border-stone-300 text-[11px]" />
+          </div>
+          <div id="crm-all-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- V6 PANEL 2: SỔ ĐẶT BÀN TRƯỚC (RESERVATIONS — LẨU, BÚN ĐẬU, ĐOÀN KHÁCH) -->
+    <div id="tl-res-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#134632] shadow-sm space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-extrabold text-base text-[#0A291D]">📅 Sổ Đặt Bàn Trước (Lẩu Việt, Mẹt Bún Đậu, Đoàn Khách)</h3>
+          <p class="text-[11px] text-stone-500">Ghi nhận khách đặt trước, tiền đặt cọc và bấm 1 chạm để chuyển thẳng vào bàn &amp; tự trừ tiền cọc khi thanh toán.</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-7 gap-1.5 bg-stone-100 p-2.5 rounded-xl border border-stone-200">
+        <input id="res-name-in" type="text" placeholder="Tên khách *" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-bold" />
+        <input id="res-phone-in" type="tel" placeholder="📞 SĐT" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-mono" />
+        <input id="res-dt-in" type="datetime-local" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-mono text-[11px]" />
+        <input id="res-guests-in" type="number" min="1" value="4" placeholder="Số người" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-mono font-bold text-center" />
+        <select id="res-table-in" class="px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-bold"></select>
+        <input id="res-deposit-in" type="number" min="0" step="100" placeholder="Cọc (Kč)" class="px-2 py-1.5 rounded-lg border border-amber-400 bg-amber-50/40 font-mono font-bold text-right" />
+        <button type="button" id="res-add-btn" class="px-3 py-1.5 rounded-lg bg-[#B42318] hover:bg-red-700 text-white font-extrabold">+ Đặt Bàn</button>
+        <input id="res-note-in" type="text" placeholder="Ghi chú món đặt trước (VD: 1 nồi Lẩu Bò + 1 Mẹt Bún Đậu)" class="col-span-2 sm:col-span-7 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white" />
+      </div>
+      <div id="res-list" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
+    </div>
+
+    <!-- V6 PANEL 3: CHẤM CÔNG VÀO/RA CA & CHIA TIỀN BO + SAO LƯU / DỌN DẸP DỮ LIỆU -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+      <!-- Timeclock & Tip Pool -->
+      <div class="lg:col-span-7 bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#DFB758] shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-extrabold text-base text-[#0A291D]">⏱️ Chấm Công Vào / Ra Ca &amp; Chia Tiền Bo (Tip)</h3>
+          <div class="flex items-center gap-1.5">
+            <input id="tc-staff-name" type="text" placeholder="Tên nhân viên" class="w-32 px-2 py-1 rounded-lg border border-stone-300 bg-white font-bold" />
+            <button type="button" id="tc-clock-in-btn" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold">🟢 Vào Ca</button>
+            <button type="button" id="tc-clock-out-btn" class="px-2.5 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white font-extrabold">🔴 Ra Ca</button>
+          </div>
+        </div>
+        <div id="tc-tip-split-box" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 font-bold text-emerald-950"></div>
+        <div id="tc-logs-list" class="space-y-1 max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <!-- Backup & Archive Maintenance -->
+      <div class="lg:col-span-5 bg-[#FDFBF5] rounded-2xl p-4 border-2 border-stone-400 shadow-sm space-y-2.5 flex flex-col justify-between">
+        <div class="space-y-2">
+          <h3 class="font-extrabold text-base text-[#0A291D]">💾 Sao Lưu &amp; Dọn Dẹp Dữ Liệu (Giữ App Nhẹ)</h3>
+          <p class="text-[11px] text-stone-600">Tải bản sao lưu toàn bộ dữ liệu (Thực đơn, Hóa đơn, Khách hàng, Kho) về máy tính hoặc dọn bớt hóa đơn cũ để điện thoại luôn chạy mượt.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="bk-export-json-btn" class="py-2 px-3 rounded-xl bg-[#0A291D] hover:bg-[#134632] text-[#DFB758] font-extrabold shadow">📥 Tải Backup (.json)</button>
+            <label class="py-2 px-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-extrabold text-center cursor-pointer shadow">
+              📤 Khôi Phục Backup
+              <input id="bk-import-json-in" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-stone-200 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-stone-700">Dọn hóa đơn cũ hơn:</span>
+            <div class="flex items-center gap-1">
+              <select id="bk-archive-days" class="px-2 py-1 rounded-lg border border-stone-300 bg-white font-bold">
+                <option value="30">30 ngày</option>
+                <option value="90" selected>90 ngày</option>
+                <option value="180">180 ngày</option>
+              </select>
+              <button type="button" id="bk-archive-btn" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-stone-950 font-extrabold">🧹 Lưu &amp; Dọn</button>
+            </div>
+          </div>
+          <div id="bk-stats-lbl" class="text-[10px] text-stone-500 font-mono"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- V5 PANEL 1: DAILY REVENUE KPI TARGET (CHỈ TIÊU DOANH THU NGÀY) -->
     <div id="tl-kpi-target-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#DFB758] shadow-sm space-y-3 text-xs">
@@ -2175,6 +2310,9 @@
           kpiNotice: "Cố gắng tư vấn thêm Chảo Gang Nóng & Combo để đạt chỉ tiêu ngày!"
         },
         kitchen_menu_notes: [],
+        customers: [],
+        reservations: [],
+        shifts: [],
         inventory: [
           { id: "inv_beef", name: "Thịt Bò", unit: "kg", qty: 30, portionSize: 0.15, usedQty: 0, minQty: 3, supplierName: "Makro České Budějovice", supplierPhone: "+420 387 005 111", supplierWeb: "https://www.makro.cz", supplierAddress: "Hrdějovice 396, 373 61 České Budějovice" },
           { id: "inv_duck", name: "Thịt Vịt / Ngan", unit: "kg", qty: 15, portionSize: 0.2, usedQty: 0, minQty: 2, supplierName: "Tamda Foods", supplierPhone: "", supplierWeb: "https://tamdaexpress.eu", supplierAddress: "Praha / Brno / Ústí nad Labem" },
@@ -2379,6 +2517,9 @@
         recipes: toArray(raw.recipes).length ? toArray(raw.recipes) : base.recipes,
         tips: toArray(raw.tips).slice(0, 300),
         kitchen_menu_notes: toArray(raw.kitchen_menu_notes).slice(0, 100),
+        customers: toArray(raw.customers),
+        reservations: toArray(raw.reservations),
+        shifts: toArray(raw.shifts).slice(0, 200),
         void_receipts: toArray(raw.void_receipts),
         shift_reconciliations: toArray(raw.shift_reconciliations),
         nextOrderNum: Number(raw.nextOrderNum) || 103,
@@ -2456,6 +2597,9 @@
       const mergedHistory = mergeById(remoteRaw.order_history, localPayload.order_history, "id", "at", "at").slice(0, 300);
       const mergedTips = mergeById(remoteRaw.tips, localPayload.tips, "id", "at", "at").slice(0, 300);
       const mergedKitchenNotes = mergeById(remoteRaw.kitchen_menu_notes, localPayload.kitchen_menu_notes, "id", "at", "at").slice(0, 100);
+      const mergedCustomers = mergeById(remoteRaw.customers, localPayload.customers, "id", "updatedAt", "lastVisitAt");
+      const mergedReservations = mergeById(remoteRaw.reservations, localPayload.reservations, "id", "updatedAt", "createdAt").slice(0, 200);
+      const mergedShifts = mergeById(remoteRaw.shifts, localPayload.shifts, "id", "updatedAt", "inAt").slice(0, 200);
       const mergedRecons = mergeById(remoteRaw.shift_reconciliations, localPayload.shift_reconciliations, "id", "savedAt", "savedAt").slice(0, 60);
 
       const useLocalMeta = Number(localPayload.metaUpdatedAt || 0) >= Number(remoteRaw.metaUpdatedAt || 0);
@@ -2473,6 +2617,9 @@
         recipes: useLocalMeta ? toArray(localPayload.recipes) : (toArray(remoteRaw.recipes).length ? toArray(remoteRaw.recipes) : toArray(localPayload.recipes)),
         tips: mergedTips,
         kitchen_menu_notes: mergedKitchenNotes,
+        customers: mergedCustomers,
+        reservations: mergedReservations,
+        shifts: mergedShifts,
         void_receipts: mergedVoids,
         shift_reconciliations: mergedRecons,
         settings: useLocalMeta ? localPayload.settings : (remoteRaw.settings || localPayload.settings),
@@ -2534,6 +2681,9 @@
           recipes: Array.isArray(appState.recipes) ? appState.recipes : [],
           tips: Array.isArray(appState.tips) ? appState.tips.slice(0, 300) : [],
           kitchen_menu_notes: Array.isArray(appState.kitchen_menu_notes) ? appState.kitchen_menu_notes.slice(0, 100) : [],
+          customers: Array.isArray(appState.customers) ? appState.customers : [],
+          reservations: Array.isArray(appState.reservations) ? appState.reservations : [],
+          shifts: Array.isArray(appState.shifts) ? appState.shifts.slice(0, 200) : [],
           void_receipts: Array.isArray(appState.void_receipts) ? appState.void_receipts : [],
           shift_reconciliations: Array.isArray(appState.shift_reconciliations) ? appState.shift_reconciliations : [],
           settings: appState.settings,
@@ -3199,11 +3349,15 @@
       }
 
       const subtotal = billItems.reduce((s, it) => s + it.price * it.qty, 0);
-      const discVal = Math.round(subtotal * (cashierDiscount / 100));
+      const pctDiscVal = Math.round(subtotal * (cashierDiscount / 100));
+      const voucherCzk = Math.max(0, Math.round(Number(document.getElementById("cashier-voucher-czk")?.value || 0)));
+      const discVal = Math.min(subtotal, pctDiscVal + voucherCzk);
       const finalCzk = Math.max(0, subtotal - discVal);
 
       document.getElementById("bill-subtotal").textContent = czk(subtotal);
-      document.getElementById("bill-discount").textContent = `-${czk(discVal)} (${cashierDiscount}%)`;
+      document.getElementById("bill-discount").textContent = voucherCzk > 0
+        ? `-${czk(discVal)} (${cashierDiscount}% + Voucher ${czk(voucherCzk)})`
+        : `-${czk(discVal)} (${cashierDiscount}%)`;
       document.getElementById("bill-total-czk").textContent = czk(finalCzk);
       document.getElementById("bill-total-eur").textContent = eur(finalCzk);
 
@@ -3548,7 +3702,8 @@
         return;
       }
       const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
-      const totalCzk = subtotal - Math.round(subtotal * (cashierDiscount / 100));
+      const voucherCzk = Math.max(0, Math.round(Number(document.getElementById("cashier-voucher-czk")?.value || 0)));
+      const totalCzk = Math.max(0, subtotal - Math.round(subtotal * (cashierDiscount / 100)) - voucherCzk);
       const receipt = {
         receiptNo: "TL-2026-" + String(appState.nextReceiptNum++).padStart(4, "0"),
         tableId: cashierTable,
@@ -3604,7 +3759,11 @@
       appState.kitchen_tickets.forEach(tk => {
         if (tk.tableId === cashierTable && tk.status !== "paid" && tk.status !== "void") { tk.status = "paid"; tk.updatedAt = Date.now(); }
       });
+      if (typeof window._recordCustomerVisitFromCheckout === "function") {
+        window._recordCustomerVisitFromCheckout(totalCzk);
+      }
       cashierDiscount = 0;
+      if (document.getElementById("cashier-voucher-czk")) document.getElementById("cashier-voucher-czk").value = "";
       document.getElementById("cash-given-input").value = "";
       ["mix-eur-input", "mix-czk-input", "mix-card-input", "mix-qr-input", "mix-card-auth"].forEach(id => {
         const el = document.getElementById(id);
@@ -7111,6 +7270,366 @@
         recognition.start();
       });
     })();
+    /* ========================================================= */
+    /* V6 CONTROLLERS: CRM LOYALTY & WIN-BACK, RESERVATIONS,     */
+    /* VOUCHER CZK, STAFF TIMECLOCK & BACKUP/ARCHIVE             */
+    /* ========================================================= */
+    (function initV6CompleteSuite() {
+      // --- 1. Voucher CZK Events ---
+      document.getElementById("cashier-voucher-czk")?.addEventListener("input", renderCashier);
+      document.getElementById("cashier-voucher-clear")?.addEventListener("click", () => {
+        const el = document.getElementById("cashier-voucher-czk");
+        if (el) el.value = "";
+        renderCashier();
+      });
+      document.querySelectorAll("[data-quick-voucher]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const el = document.getElementById("cashier-voucher-czk");
+          if (el) {
+            el.value = Number(el.value || 0) + Number(btn.dataset.quickVoucher);
+            renderCashier();
+          }
+        });
+      });
+
+      // --- 2. CRM Customer Loyalty & Win-Back Campaign ---
+      function recordCustomerVisitFromCheckout(spentCzk) {
+        const phoneInp = document.getElementById("cashier-cust-phone");
+        const nameInp = document.getElementById("cashier-cust-name");
+        const rawKey = (phoneInp?.value || "").trim();
+        const rawName = (nameInp?.value || "").trim();
+        if (!rawKey && !rawName) return;
+
+        appState.customers = Array.isArray(appState.customers) ? appState.customers : [];
+        const cleanPhone = rawKey.replace(/\s+/g, "");
+        let cust = appState.customers.find(c =>
+          (c.phone && c.phone.replace(/\s+/g, "") === cleanPhone) ||
+          (c.name && c.name.toLowerCase() === rawKey.toLowerCase())
+        );
+        const now = Date.now();
+        if (cust) {
+          cust.visits = Number(cust.visits || 1) + 1;
+          cust.totalSpent = Number(cust.totalSpent || 0) + Number(spentCzk || 0);
+          cust.lastVisitAt = now;
+          cust.updatedAt = now;
+        } else {
+          cust = {
+            id: "CUS-" + now.toString(36).toUpperCase(),
+            name: rawName || rawKey,
+            phone: /\d{6,}/.test(cleanPhone) ? rawKey : "",
+            lang: lang || "cz",
+            note: "",
+            visits: 1,
+            totalSpent: Number(spentCzk || 0),
+            lastVisitAt: now,
+            updatedAt: now
+          };
+          appState.customers.unshift(cust);
+        }
+        if (phoneInp) phoneInp.value = "";
+        if (nameInp) nameInp.value = "";
+      }
+      window._recordCustomerVisitFromCheckout = recordCustomerVisitFromCheckout;
+
+      function buildWinbackMessage(c) {
+        const code = "TL-" + (c.id || "VIP").slice(-4).toUpperCase();
+        if (c.lang === "de") {
+          return `Hallo ${c.name}! 🐉 Wir vermissen Sie im Restaurant THIÊN LONG (Vyšší Brod)! Als Dankeschön schenken wir Ihnen & Ihrer Familie 15% Rabatt + gratis Frühlingsrollen bei Ihrem nächsten Besuch. Code: ${code}. Bis bald!`;
+        }
+        if (c.lang === "vi") {
+          return `Chào ${c.name}! 🐉 Nhà hàng THIÊN LONG (Vyšší Brod) rất nhớ bạn! Tri ân khách hàng thân thiết, quán xin gửi tặng bạn cùng người thân & gia đình Voucher giảm 15% + tặng kèm Nem rán khi quay lại thưởng thức. Mã: ${code}. Hẹn sớm gặp lại!`;
+        }
+        return `Dobrý den ${c.name}! 🐉 Chybíte nám v restauraci THIÊN LONG (Vyšší Brod)! Jako poděkování máme pro Vás a Vaši rodinu slevu 15 % + jarní závitky zdarma při příští návštěvě. Kód: ${code}. Těšíme se na Vás!`;
+      }
+
+      function renderCrmPanel() {
+        const list = Array.isArray(appState.customers) ? appState.customers : [];
+        const dl = document.getElementById("crm-cust-datalist");
+        if (dl) {
+          dl.innerHTML = list.map(c => `<option value="${c.phone || c.name}">${c.name} (${c.visits || 1} lần)</option>`).join("");
+        }
+
+        const totalCust = list.length;
+        const returningCust = list.filter(c => Number(c.visits || 0) >= 2).length;
+        const returnRate = totalCust > 0 ? Math.round((returningCust / totalCust) * 100) : 0;
+        const inactiveDays = Math.max(1, Number(document.getElementById("crm-inactive-days")?.value || 30));
+        const cutoffMs = Date.now() - inactiveDays * 86400000;
+        const inactiveList = list.filter(c => Number(c.lastVisitAt || 0) <= cutoffMs);
+
+        const kpiEl = document.getElementById("crm-kpi-grid");
+        if (kpiEl) {
+          kpiEl.innerHTML = `
+            <div class="bg-white p-2.5 rounded-xl border border-stone-200"><div class="text-[10px] text-stone-500 font-bold">TỔNG KHÁCH LƯU</div><div class="text-lg font-black text-[#0A291D]">${totalCust}</div></div>
+            <div class="bg-white p-2.5 rounded-xl border border-stone-200"><div class="text-[10px] text-stone-500 font-bold">KHÁCH QUAY LẠI (≥2 LẦN)</div><div class="text-lg font-black text-emerald-700">${returningCust}</div></div>
+            <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-300"><div class="text-[10px] text-emerald-900 font-bold">TỶ LỆ QUAY LẠI (%)</div><div class="text-lg font-black text-emerald-800">${returnRate}%</div></div>
+            <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-300"><div class="text-[10px] text-amber-900 font-bold">LÂU CHƯA GHÉ (&gt;${inactiveDays} NGÀY)</div><div class="text-lg font-black text-[#B42318]">${inactiveList.length}</div></div>
+          `;
+        }
+
+        const wbCnt = document.getElementById("crm-winback-cnt");
+        if (wbCnt) wbCnt.textContent = inactiveList.length;
+
+        const wbEl = document.getElementById("crm-winback-list");
+        if (wbEl) {
+          wbEl.innerHTML = inactiveList.map(c => {
+            const daysAgo = Math.max(1, Math.floor((Date.now() - Number(c.lastVisitAt || 0)) / 86400000));
+            const msg = encodeURIComponent(buildWinbackMessage(c));
+            const waPhone = (c.phone || "").replace(/[^\d]/g, "");
+            return `
+              <div class="p-2 rounded-xl bg-white border border-amber-300 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-stone-900">${c.name} <span class="text-[10px] text-red-700 font-bold">(${daysAgo} ngày chưa ghé)</span></div>
+                  <div class="text-[10px] text-stone-500">${c.phone || "Chưa có SĐT"} • ${c.visits || 1} lần • Tổng chi: ${czk(c.totalSpent || 0)}</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  ${waPhone ? `<a href="https://wa.me/${waPhone}?text=${msg}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[10px]">💬 WhatsApp</a>` : ""}
+                  <button type="button" data-crm-copy="${c.id}" class="px-2 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 font-extrabold text-[10px]">🎁 Copy Voucher</button>
+                </div>
+              </div>`;
+          }).join("") || `<div class="py-4 text-center text-stone-500">🎉 Hiện không có khách nào vắng quá ${inactiveDays} ngày.</div>`;
+        }
+
+        const q = (document.getElementById("crm-search-in")?.value || "").trim().toLowerCase();
+        const shown = list.filter(c => !q || `${c.name} ${c.phone} ${c.note}`.toLowerCase().includes(q));
+        const allEl = document.getElementById("crm-all-list");
+        if (allEl) {
+          allEl.innerHTML = shown.map(c => `
+            <div class="p-2 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-1.5">
+              <div class="min-w-0 flex-1">
+                <div class="font-extrabold text-stone-900 truncate">${c.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">${c.visits || 1} lần</span></div>
+                <div class="text-[10px] text-stone-500">${c.phone || "—"} • ${czk(c.totalSpent || 0)} • Ghé cuối: ${new Date(c.lastVisitAt || Date.now()).toLocaleDateString("cs-CZ")}</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-crm-copy="${c.id}" class="px-2 py-1 rounded-lg bg-blue-100 text-blue-900 font-bold text-[10px]">🎁 Voucher</button>
+                <button type="button" data-crm-del="${c.id}" class="px-1.5 py-1 rounded-lg bg-stone-200 text-stone-700 font-bold text-[10px]">🗑️</button>
+              </div>
+            </div>`).join("") || `<div class="py-4 text-center text-stone-400">Chưa có khách hàng nào được lưu.</div>`;
+        }
+      }
+
+      document.getElementById("crm-add-btn")?.addEventListener("click", () => {
+        const name = document.getElementById("crm-name-in").value.trim();
+        const phone = document.getElementById("crm-phone-in").value.trim();
+        const cLang = document.getElementById("crm-lang-in").value;
+        const note = document.getElementById("crm-note-in").value.trim();
+        if (!name) { toast("⚠️ Nhập tên khách hàng!", "bg-red-800 border-amber-300 text-white"); return; }
+        appState.customers = Array.isArray(appState.customers) ? appState.customers : [];
+        const now = Date.now();
+        appState.customers.unshift({ id: "CUS-" + now.toString(36).toUpperCase(), name, phone, lang: cLang, note, visits: 1, totalSpent: 0, lastVisitAt: now, updatedAt: now });
+        ["crm-name-in", "crm-phone-in", "crm-note-in"].forEach(id => { document.getElementById(id).value = ""; });
+        saveState(true);
+        renderCrmPanel();
+        toast(`👥 Đã lưu khách hàng ${name}!`);
+      });
+
+      document.getElementById("crm-inactive-days")?.addEventListener("input", renderCrmPanel);
+      document.getElementById("crm-search-in")?.addEventListener("input", renderCrmPanel);
+      document.getElementById("tl-crm-panel")?.addEventListener("click", e => {
+        const cpBtn = e.target.closest("[data-crm-copy]");
+        if (cpBtn) {
+          const c = (appState.customers || []).find(x => x.id === cpBtn.dataset.crmCopy);
+          if (!c) return;
+          const txt = buildWinbackMessage(c);
+          navigator.clipboard?.writeText(txt).catch(() => {});
+          toast(`🎁 Đã copy tin nhắn Voucher tri ân cho ${c.name}!`);
+          return;
+        }
+        const delBtn = e.target.closest("[data-crm-del]");
+        if (delBtn) {
+          appState.customers = (appState.customers || []).filter(x => x.id !== delBtn.dataset.crmDel);
+          saveState(true);
+          renderCrmPanel();
+        }
+      });
+
+      // --- 3. Reservations (Sổ Đặt Bàn Trước) ---
+      function renderReservationsPanel() {
+        const tSel = document.getElementById("res-table-in");
+        if (tSel && tSel.options.length !== TABLES.length) {
+          tSel.innerHTML = TABLES.map(t => `<option value="${t.id}">${t.name.vi}</option>`).join("");
+        }
+        const listEl = document.getElementById("res-list");
+        if (!listEl) return;
+        const list = (appState.reservations || []).filter(r => r.status !== "cancelled");
+        listEl.innerHTML = list.map(r => `
+          <div class="p-2.5 rounded-xl border ${r.status === "seated" ? "bg-emerald-50 border-emerald-300 opacity-75" : "bg-white border-stone-200"} flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-stone-900">📅 ${r.datetime ? new Date(r.datetime).toLocaleString("cs-CZ") : "Chưa chọn giờ"} • ${r.name} (${r.guests} người) • <span class="text-[#134632]">${tableName(r.tableId)}</span></div>
+              <div class="text-[11px] text-stone-600">${r.phone ? `📞 ${r.phone} • ` : ""}${Number(r.deposit || 0) > 0 ? `💰 Đã cọc: <strong class="text-[#B42318]">${czk(r.deposit)}</strong> • ` : ""}${r.note || ""}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${r.status !== "seated" ? `<button type="button" data-res-seat="${r.id}" class="px-2.5 py-1 rounded-lg bg-[#134632] text-amber-200 font-extrabold">✅ Nhận Bàn</button>` : `<span class="text-emerald-800 font-extrabold">Đã nhận bàn</span>`}
+              <button type="button" data-res-del="${r.id}" class="px-2 py-1 rounded-lg bg-stone-200 text-stone-700 font-bold">✕</button>
+            </div>
+          </div>`).join("") || `<div class="py-4 text-center text-stone-400">Chưa có lịch đặt bàn trước nào.</div>`;
+      }
+
+      document.getElementById("res-add-btn")?.addEventListener("click", () => {
+        const name = document.getElementById("res-name-in").value.trim();
+        if (!name) { toast("⚠️ Nhập tên khách đặt bàn!", "bg-red-800 border-amber-300 text-white"); return; }
+        appState.reservations = Array.isArray(appState.reservations) ? appState.reservations : [];
+        const now = Date.now();
+        appState.reservations.unshift({
+          id: "RES-" + now.toString(36).toUpperCase(),
+          name,
+          phone: document.getElementById("res-phone-in").value.trim(),
+          datetime: document.getElementById("res-dt-in").value,
+          guests: Math.max(1, Number(document.getElementById("res-guests-in").value || 2)),
+          tableId: document.getElementById("res-table-in").value || "B1",
+          deposit: Math.max(0, Number(document.getElementById("res-deposit-in").value || 0)),
+          note: document.getElementById("res-note-in").value.trim(),
+          status: "booked",
+          createdAt: now,
+          updatedAt: now
+        });
+        ["res-name-in", "res-phone-in", "res-deposit-in", "res-note-in"].forEach(id => { document.getElementById(id).value = ""; });
+        saveState(true);
+        renderReservationsPanel();
+        toast(`📅 Đã lưu lịch đặt bàn cho ${name}!`);
+      });
+
+      document.getElementById("res-list")?.addEventListener("click", e => {
+        const seatBtn = e.target.closest("[data-res-seat]");
+        if (seatBtn) {
+          const r = (appState.reservations || []).find(x => x.id === seatBtn.dataset.resSeat);
+          if (!r) return;
+          r.status = "seated";
+          r.updatedAt = Date.now();
+          selectedTable = r.tableId;
+          cashierTable = r.tableId;
+          if (Number(r.deposit || 0) > 0 && document.getElementById("cashier-voucher-czk")) {
+            document.getElementById("cashier-voucher-czk").value = r.deposit;
+          }
+          saveState(true);
+          currentRole = "waiter";
+          renderAll();
+          toast(`✅ Đã nhận bàn ${tableName(r.tableId)} cho ${r.name}${r.deposit ? ` (Đã nạp trừ cọc ${czk(r.deposit)})` : ""}!`);
+          return;
+        }
+        const delBtn = e.target.closest("[data-res-del]");
+        if (delBtn) {
+          appState.reservations = (appState.reservations || []).filter(x => x.id !== delBtn.dataset.resDel);
+          saveState(true);
+          renderReservationsPanel();
+        }
+      });
+
+      // --- 4. Staff Timeclock & Tip Pool ---
+      function renderTimeclockPanel() {
+        const shifts = Array.isArray(appState.shifts) ? appState.shifts : [];
+        const totalTips = (appState.tips || []).reduce((s, t) => s + Number(t.amountCzk || 0), 0);
+        const activeNames = [...new Set(shifts.filter(s => !s.outAt).map(s => s.staffName))];
+        const countForSplit = Math.max(1, activeNames.length);
+        const tipBox = document.getElementById("tc-tip-split-box");
+        if (tipBox) {
+          tipBox.innerHTML = `🪙 Tổng tiền Bo (Tip) hiện có: <strong>${czk(totalTips)}</strong> • Đang trong ca: <strong>${activeNames.length} nhân viên</strong> ${activeNames.length ? `(${activeNames.join(", ")}) → Chia đều mỗi người: <strong class="text-[#B42318]">${czk(Math.floor(totalTips / countForSplit))}</strong>` : "(Chưa có ai bấm Vào Ca)"}`;
+        }
+        const logsEl = document.getElementById("tc-logs-list");
+        if (logsEl) {
+          logsEl.innerHTML = shifts.slice(0, 15).map(s => {
+            const hrs = s.outAt ? ((s.outAt - s.inAt) / 3600000).toFixed(1) + " giờ" : "🟢 Đang làm việc";
+            return `
+              <div class="p-2 rounded-lg bg-white border border-stone-200 flex justify-between items-center">
+                <span><strong>${s.staffName}</strong> • Vào: ${new Date(s.inAt).toLocaleTimeString("cs-CZ")}${s.outAt ? ` → Ra: ${new Date(s.outAt).toLocaleTimeString("cs-CZ")}` : ""}</span>
+                <span class="font-mono font-extrabold ${s.outAt ? "text-stone-700" : "text-emerald-700"}">${hrs}</span>
+              </div>`;
+          }).join("") || `<div class="text-stone-400">Chưa có dữ liệu chấm công.</div>`;
+        }
+      }
+
+      document.getElementById("tc-clock-in-btn")?.addEventListener("click", () => {
+        const name = (document.getElementById("tc-staff-name")?.value || "").trim() || staffSession?.name || "Nhân viên";
+        appState.shifts = Array.isArray(appState.shifts) ? appState.shifts : [];
+        const now = Date.now();
+        appState.shifts.unshift({ id: "SH-" + now.toString(36).toUpperCase(), staffName: name, inAt: now, outAt: null, updatedAt: now });
+        saveState(true);
+        renderTimeclockPanel();
+        toast(`🟢 ${name} đã bấm VÀO CA!`);
+      });
+
+      document.getElementById("tc-clock-out-btn")?.addEventListener("click", () => {
+        const name = (document.getElementById("tc-staff-name")?.value || "").trim() || staffSession?.name || "Nhân viên";
+        const openSh = (appState.shifts || []).find(s => s.staffName.toLowerCase() === name.toLowerCase() && !s.outAt);
+        if (!openSh) { toast(`⚠️ Không thấy ca đang mở của ${name}!`, "bg-red-800 border-amber-300 text-white"); return; }
+        openSh.outAt = Date.now();
+        openSh.updatedAt = Date.now();
+        saveState(true);
+        renderTimeclockPanel();
+        toast(`🔴 ${name} đã bấm RA CA!`);
+      });
+
+      // --- 5. Backup JSON & Archive Old Data ---
+      function downloadBackupJson(prefix = "THIEN_LONG_BACKUP") {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${prefix}_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function renderBackupStats() {
+        const el = document.getElementById("bk-stats-lbl");
+        if (el) {
+          el.textContent = `Hiện có: ${(appState.receipts || []).length} hóa đơn • ${(appState.kitchen_tickets || []).length} phiếu bếp • ${(appState.customers || []).length} khách CRM`;
+        }
+      }
+
+      document.getElementById("bk-export-json-btn")?.addEventListener("click", () => {
+        downloadBackupJson();
+        toast("📥 Đã tải file sao lưu toàn bộ dữ liệu (.json)!");
+      });
+
+      document.getElementById("bk-import-json-in")?.addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            if (!parsed || typeof parsed !== "object" || !parsed.menu) throw new Error("File không đúng định dạng THIÊN LONG POS");
+            appState = normalizeState(parsed);
+            appState.metaUpdatedAt = Date.now();
+            saveState(true, true);
+            renderAll();
+            toast("📤 Đã khôi phục dữ liệu từ file Backup thành công!");
+          } catch (err) {
+            toast("❌ Lỗi khôi phục: " + err.message, "bg-red-800 border-amber-300 text-white");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("bk-archive-btn")?.addEventListener("click", () => {
+        const days = Number(document.getElementById("bk-archive-days")?.value || 90);
+        const cutoff = Date.now() - days * 86400000;
+        const oldRecs = (appState.receipts || []).filter(r => Number(r.paidAt || 0) < cutoff);
+        const oldTks = (appState.kitchen_tickets || []).filter(t => (t.status === "paid" || t.status === "void") && Number(t.createdAt || 0) < cutoff);
+        if (!oldRecs.length && !oldTks.length) {
+          toast(`✅ Không có hóa đơn hay phiếu cũ hơn ${days} ngày cần dọn.`);
+          return;
+        }
+        if (!confirm(`Hệ thống sẽ tự động tải về 1 file Backup an toàn trước, sau đó dọn ${oldRecs.length} hóa đơn & ${oldTks.length} phiếu cũ hơn ${days} ngày. Tiếp tục?`)) return;
+        downloadBackupJson(`THIEN_LONG_ARCHIVE_${days}D`);
+        appState.receipts = (appState.receipts || []).filter(r => Number(r.paidAt || 0) >= cutoff);
+        appState.kitchen_tickets = (appState.kitchen_tickets || []).filter(t => !(t.status === "paid" || t.status === "void") || Number(t.createdAt || 0) >= cutoff);
+        saveState(true, true);
+        renderAll();
+        toast(`🧹 Đã lưu Backup & dọn sạch ${oldRecs.length} hóa đơn cũ!`);
+      });
+
+      uiRefreshHooks.push(renderCrmPanel);
+      uiRefreshHooks.push(renderReservationsPanel);
+      uiRefreshHooks.push(renderTimeclockPanel);
+      uiRefreshHooks.push(renderBackupStats);
+      renderCrmPanel();
+      renderReservationsPanel();
+      renderTimeclockPanel();
+      renderBackupStats();
+    })();
+
 renderAll();
   </script>
 </body>
