@@ -149,6 +149,10 @@
           <button type="button" data-lang="cz" class="lang-btn px-2 py-1 rounded text-xs font-extrabold">CZ</button>
           <button type="button" data-lang="de" class="lang-btn px-2 py-1 rounded text-xs font-extrabold">DE</button>
         </div>
+        <button type="button" id="open-web-res-btn" class="px-2.5 py-1.5 rounded-lg bg-[#B42318] hover:bg-red-700 text-white border border-[#DFB758] text-xs font-extrabold flex items-center gap-1 shadow" title="Xem lịch đặt bàn trực tiếp từ Trợ Lý AI Website & Đặt bàn trước">
+          <span>📅</span><span>Đặt Bàn</span>
+          <span id="hdr-res-badge" class="hidden bg-[#DFB758] text-stone-950 text-[10px] px-1.5 py-0.5 rounded-full font-black">0</span>
+        </button>
         <button type="button" id="open-install-app-btn" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-amber-100 border border-[#DFB758]/60 text-xs font-extrabold hover:bg-emerald-600 flex items-center gap-1 shadow">
           <span>📲</span><span>Cài App</span>
         </button>
@@ -1776,12 +1780,26 @@
             <div><strong>Bước 3:</strong> Vào <strong>Project Settings → Your apps → Web (&lt;/&gt;)</strong> → Sao chép đoạn <code>firebaseConfig</code> dán vào ô số 1 ở trên.</div>
             <div>
               <strong>Bước 4:</strong> Trong tab <strong>Rules</strong> của Realtime Database, dán mẫu bảo mật chuẩn sau để chỉ nhân viên đã đăng nhập mới được truy cập:
-              <pre class="mt-1 p-2 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[10px] overflow-x-auto">{
+              <div class="flex items-center justify-between mt-1 mb-1">
+                <span class="font-bold text-emerald-900">Mẫu Rules mới nhất (Hỗ trợ cả POS + Trợ Lý AI Đặt Bàn Website):</span>
+                <button type="button" id="copy-fb-rules-btn" class="px-2.5 py-1 rounded-lg bg-[#134632] text-amber-200 font-extrabold text-[10px]">📋 Copy Rules</button>
+              </div>
+              <pre id="fb-rules-snippet" class="p-2 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[10px] overflow-x-auto">{
   "rules": {
     "restaurants": {
       "thien_long_vyssibrod": {
         ".read": "auth != null",
-        ".write": "auth != null"
+        ".write": "auth != null",
+        "reservations": {
+          "$resId": {
+            ".write": "!data.exists()"
+          }
+        },
+        "customers": {
+          "$cusId": {
+            ".write": "!data.exists()"
+          }
+        }
       }
     }
   }
@@ -2060,6 +2078,29 @@
           💾 Lưu Thông Tin Nhà Cung Cấp &amp; Đồng Bộ
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 17: HỘP THƯ ĐẶT BÀN TRỰC TIẾP (WEB AI & ĐẶT TRƯỚC)  -->
+  <!-- ========================================================= -->
+  <div id="web-res-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border-2 border-[#DFB758] max-h-[90vh] flex flex-col">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between shrink-0">
+        <div>
+          <div class="font-extrabold text-sm">📅 Lịch Đặt Bàn Trực Tuyến (Đồng Bộ Trợ Lý AI Website &amp; POS)</div>
+          <div class="text-[11px] text-emerald-200">Khách đặt qua Chatbot AI hoặc Form trên website thienlongrestaurant-vyssibrod.cz sẽ báo chuông &amp; hiện ngay tại đây.</div>
+        </div>
+        <button type="button" id="close-web-res-modal-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold shrink-0">✕</button>
+      </div>
+      <div class="p-3 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <div class="font-bold text-amber-950">🔔 Đang chờ nhận bàn: <strong id="web-res-booked-cnt" class="text-[#B42318]">0</strong> khách</div>
+        <div class="flex gap-1.5">
+          <button type="button" id="web-res-copy-rules-btn" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 text-white font-extrabold">📋 Copy Firebase Rules</button>
+          <button type="button" id="web-res-go-admin-btn" class="px-2.5 py-1 rounded-lg bg-[#134632] text-amber-200 font-extrabold">+ Thêm lịch mới</button>
+        </div>
+      </div>
+      <div id="web-res-modal-list" class="p-3.5 space-y-2 overflow-y-auto flex-1 text-xs bg-stone-50"></div>
     </div>
   </div>
 
@@ -2734,10 +2775,17 @@
     function applyIncomingState(incoming) {
       const prevNew = appState.kitchen_tickets.filter(t => t.status === "new").length;
       const prevReady = appState.kitchen_tickets.filter(t => t.status === "ready").length;
+      const prevResIds = new Set((appState.reservations || []).map(r => r.id));
       appState = normalizeState(incoming);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
       if (appState.kitchen_tickets.filter(t => t.status === "new").length > prevNew) playChime("new");
       if (appState.kitchen_tickets.filter(t => t.status === "ready").length > prevReady) playChime("ready");
+      const newRes = (appState.reservations || []).filter(r => r.status === "booked" && !prevResIds.has(r.id));
+      if (newRes.length > 0) {
+        playChime("ready");
+        const r0 = newRes[0];
+        toast(`📅 ĐẶT BÀN MỚI${r0.source === "web_ai_chatbot" ? " (Web AI)" : ""}: ${r0.name} (${r0.guests} khách)!`, "bg-[#B42318] border-[#DFB758] text-white");
+      }
       lastSyncTimestamp = Date.now();
       renderAll();
     }
@@ -7628,6 +7676,134 @@
       renderReservationsPanel();
       renderTimeclockPanel();
       renderBackupStats();
+    })();
+
+    /* ========================================================= */
+    /* V6.1 CONTROLLER: WEB AI RESERVATION INBOX & RULES HELPER  */
+    /* ========================================================= */
+    (function initWebAiReservationInbox() {
+      function copyFirebaseRules() {
+        const pre = document.getElementById("fb-rules-snippet");
+        const txt = pre ? pre.textContent.trim() : "";
+        if (!txt) return;
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        toast("📋 Đã copy Firebase Rules! Hãy dán vào Firebase Console → Realtime Database → Rules.");
+      }
+
+      document.getElementById("copy-fb-rules-btn")?.addEventListener("click", copyFirebaseRules);
+      document.getElementById("web-res-copy-rules-btn")?.addEventListener("click", copyFirebaseRules);
+
+      function renderWebResInbox() {
+        const allRes = (appState.reservations || []).filter(r => r.status !== "cancelled");
+        const booked = allRes.filter(r => r.status !== "seated");
+        const badge = document.getElementById("hdr-res-badge");
+        const openBtn = document.getElementById("open-web-res-btn");
+        if (badge) {
+          badge.textContent = booked.length;
+          badge.classList.toggle("hidden", booked.length === 0);
+        }
+        if (openBtn) {
+          openBtn.classList.toggle("urgent-pulse", booked.length > 0);
+        }
+        const cntEl = document.getElementById("web-res-booked-cnt");
+        if (cntEl) cntEl.textContent = booked.length;
+
+        const listEl = document.getElementById("web-res-modal-list");
+        if (!listEl) return;
+        if (!allRes.length) {
+          listEl.innerHTML = `<div class="py-10 text-center text-stone-400">Chưa có lịch đặt bàn nào từ Website hoặc đặt trước.</div>`;
+          return;
+        }
+        listEl.innerHTML = allRes.map(r => {
+          const isAi = r.source === "web_ai_chatbot";
+          const isWeb = r.source === "web_booking_form";
+          const srcTag = isAi
+            ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 font-extrabold text-[10px]">🤖 WEB AI</span>`
+            : (isWeb
+              ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-900 font-extrabold text-[10px]">🌐 WEB FORM</span>`
+              : `<span class="px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 font-extrabold text-[10px]">📝 POS</span>`);
+          const waPhone = (r.phone || "").replace(/[^\d]/g, "");
+          const waConfirm = encodeURIComponent(`Dobrý den ${r.name}! 🐉 Restaurace THIÊN LONG potvrzuje Vaši rezervaci (${r.datetime ? r.datetime.replace("T", " ") : ""}, ${r.guests} osob). Těšíme se na Vás! / Nhà hàng THIÊN LONG xác nhận lịch đặt bàn của bạn.`);
+          return `
+            <div class="p-3 rounded-xl border ${r.status === "seated" ? "bg-emerald-50 border-emerald-300 opacity-75" : "bg-white border-amber-400 shadow-sm"} flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5 min-w-0 flex-1">
+                <div class="font-extrabold text-stone-900 flex items-center gap-1.5 flex-wrap">
+                  ${srcTag}
+                  <span>${r.name}</span>
+                  <span class="text-[#134632]">(${r.guests || 2} khách • ${tableName(r.tableId || "B1")})</span>
+                  ${Number(r.deposit || 0) > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-[#B42318] font-mono text-[10px]">Cọc ${czk(r.deposit)}</span>` : ""}
+                </div>
+                <div class="text-[11px] text-stone-600">
+                  📅 <strong>${r.datetime ? new Date(r.datetime).toLocaleString("cs-CZ") : "Chưa chọn giờ"}</strong>
+                  ${r.phone ? ` • 📞 ${r.phone}` : ""}
+                </div>
+                ${r.note ? `<div class="text-[11px] text-stone-700 bg-stone-50 px-2 py-1 rounded border border-stone-200">${r.note}</div>` : ""}
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                ${r.phone ? `<a href="tel:${r.phone.replace(/\s+/g, "")}" class="px-2 py-1 rounded-lg bg-stone-800 text-white font-extrabold text-[11px]">📞 Gọi</a>` : ""}
+                ${waPhone ? `<a href="https://wa.me/${waPhone}?text=${waConfirm}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-extrabold text-[11px]">💬 WhatsApp</a>` : ""}
+                ${r.status !== "seated"
+                  ? `<button type="button" data-wr-seat="${r.id}" class="px-2.5 py-1 rounded-lg bg-[#134632] text-amber-200 font-extrabold text-[11px]">✅ Nhận Bàn</button>`
+                  : `<span class="text-emerald-800 font-extrabold text-[11px]">✓ Đã nhận</span>`}
+                <button type="button" data-wr-del="${r.id}" class="px-2 py-1 rounded-lg bg-red-100 text-red-800 font-bold text-[11px]">✕</button>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      document.getElementById("open-web-res-btn")?.addEventListener("click", () => {
+        renderWebResInbox();
+        document.getElementById("web-res-modal").classList.remove("hidden");
+      });
+      document.getElementById("close-web-res-modal-btn")?.addEventListener("click", () => {
+        document.getElementById("web-res-modal").classList.add("hidden");
+      });
+      document.getElementById("web-res-go-admin-btn")?.addEventListener("click", () => {
+        document.getElementById("web-res-modal").classList.add("hidden");
+        if (staffSession.role === "admin") {
+          currentRole = "admin";
+          renderAll();
+          document.getElementById("tl-res-panel")?.scrollIntoView({ behavior: "smooth" });
+        } else {
+          toast("🔒 Chỉ Quản lý / Chủ quán mới vào tab Quản Lý để tạo thêm lịch.", "bg-amber-900 border-amber-400 text-amber-100");
+        }
+      });
+
+      document.getElementById("web-res-modal-list")?.addEventListener("click", e => {
+        const seatBtn = e.target.closest("[data-wr-seat]");
+        if (seatBtn) {
+          const r = (appState.reservations || []).find(x => x.id === seatBtn.dataset.wrSeat);
+          if (!r) return;
+          r.status = "seated";
+          r.updatedAt = Date.now();
+          selectedTable = r.tableId || "B1";
+          cashierTable = r.tableId || "B1";
+          if (Number(r.deposit || 0) > 0 && document.getElementById("cashier-voucher-czk")) {
+            document.getElementById("cashier-voucher-czk").value = r.deposit;
+          }
+          if (r.phone && document.getElementById("cashier-cust-phone")) {
+            document.getElementById("cashier-cust-phone").value = r.phone;
+          }
+          if (r.name && document.getElementById("cashier-cust-name")) {
+            document.getElementById("cashier-cust-name").value = r.name;
+          }
+          saveState(true);
+          document.getElementById("web-res-modal").classList.add("hidden");
+          currentRole = "waiter";
+          renderAll();
+          toast(`✅ Đã nhận bàn ${tableName(selectedTable)} cho ${r.name}${r.deposit ? ` (Đã nạp trừ cọc ${czk(r.deposit)})` : ""}!`);
+          return;
+        }
+        const delBtn = e.target.closest("[data-wr-del]");
+        if (delBtn) {
+          appState.reservations = (appState.reservations || []).filter(x => x.id !== delBtn.dataset.wrDel);
+          saveState(true);
+          renderAll();
+        }
+      });
+
+      uiRefreshHooks.push(renderWebResInbox);
+      renderWebResInbox();
     })();
 
 renderAll();
