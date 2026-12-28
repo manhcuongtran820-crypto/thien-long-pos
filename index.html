@@ -200,9 +200,23 @@
       <section class="bg-[#FDFBF5] rounded-2xl p-3.5 shadow-sm border border-[#DFD1B0] flex-1 flex flex-col">
         <div class="flex flex-col sm:flex-row gap-2 mb-2">
           <input id="waiter-search" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:border-[#134632]" placeholder="Tìm nhanh theo MÃ MÓN (VD: 101, 201...) hoặc tên món (Phở, Bún Chả, Plzeň...)" />
-          <button type="button" id="open-custom-item-btn" class="px-3.5 py-2 rounded-xl bg-[#0A291D] hover:bg-[#134632] text-[#DFB758] font-extrabold text-xs whitespace-nowrap shadow-sm">
-            ✏️ + Món ngoài menu
-          </button>
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" id="voice-order-btn" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#B42318] hover:bg-red-700 text-white font-extrabold text-xs whitespace-nowrap shadow-sm flex items-center justify-center gap-1.5 transition">
+              <span>🎤</span><span id="voice-order-lbl">Gọi Món Giọng Nói</span>
+            </button>
+            <button type="button" id="open-custom-item-btn" class="px-3 py-2 rounded-xl bg-[#0A291D] hover:bg-[#134632] text-[#DFB758] font-extrabold text-xs whitespace-nowrap shadow-sm">
+              ✏️ + Ngoài menu
+            </button>
+          </div>
+        </div>
+        <!-- Voice Order Live Transcript & Feedback Bar -->
+        <div id="voice-status-bar" class="hidden mb-2 p-2.5 rounded-xl bg-emerald-50 border-2 border-emerald-400 text-xs space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span id="voice-status-title" class="font-extrabold text-[#0A291D]">🎤 Đang lắng nghe... (VD: "Bàn 7 một suất bún chả, một cốc bia Plzeň")</span>
+            <button type="button" id="voice-close-bar-btn" class="text-stone-500 hover:text-stone-800 font-bold">✕</button>
+          </div>
+          <div id="voice-transcript-text" class="font-mono text-[11px] text-stone-700 bg-white px-2 py-1 rounded border border-emerald-200 italic"></div>
+          <div id="voice-result-text" class="text-[11px] font-bold text-emerald-800"></div>
         </div>
         <!-- Quick Take-away Packaging Bar -->
         <div id="waiter-takeaway-bar" class="flex flex-wrap items-center gap-1.5 mb-2.5 text-[11px]">
@@ -1979,7 +1993,7 @@
       { id: "sl4", cat: "specials", al: "4, 6, 11", vi: "Bún Chả Lá Lốt", cz: "Bún Chả Lá Lốt", de: "Bún Chả Lá Lốt", variants: [{ l: "1 phần", p: 200 }] },
       { id: "sl5", cat: "specials", al: "1, 3, 4, 6", vi: "Bún Nem Rán", cz: "Bún Nem", de: "Bún Nem", variants: [{ l: "1 phần", p: 200 }] },
       { id: "sl6", cat: "specials", al: "4, 6, 11", vi: "Bún Ngan Nướng", cz: "Bún Ngan Nướng (Gril. kachna)", de: "Bún Ngan Nướng (Gegrillte Ente)", variants: [{ l: "1 phần", p: 200 }] },
-      { id: "sl7", cat: "specials", al: "1, 3, 6", vi: "Cơm Gà Chiên Xù VN", cz: "Kuřecí řízek s rýží", de: "Knuspriges Hähnchen mit Reis", variants: [{ l: "1 phần", p: 189 }] },
+      { id: "sl7", cat: "specials", al: "1, 3, 6", vi: "Cơm Gà Tempura", cz: "Kuřecí Tempura (Řízek) s rýží", de: "Knuspriges Hähnchen Tempura mit Reis", variants: [{ l: "1 phần", p: 189 }] },
       { id: "sl8", cat: "specials", al: "1, 3, 4, 6, 11", vi: "Combo Bún Chả & Nem Rán", cz: "Bún Chả & Jarní závitky", de: "Bún Chả & Frühlingsrollen Combo", variants: [{ l: "Combo", p: 239 }] },
       { id: "sl9", cat: "specials", al: "1, 3, 4, 6, 11", vi: "Combo Bún Chả Lá Lốt & Nem", cz: "Bún Chả Lá Lốt & Závitky", de: "Bún Chả Lá Lốt & Frühlingsrollen", variants: [{ l: "Combo", p: 259 }] },
       { id: "sl10", cat: "specials", al: "1, 3, 4, 5, 6", vi: "Combo Bún Bò Nam Bộ & Nem", cz: "Bún Bò Nam Bộ & Závitky", de: "Bún Bò Nam Bộ & Frühlingsrollen", variants: [{ l: "Combo", p: 249 }] },
@@ -1994,15 +2008,16 @@
       { id: "c7", cat: "specials", al: "1, 3, 4, 6, 11", vi: "Combo 7: Bún Chả Lá Lốt + Nem Rán + Coca 0,33l", cz: "Combo 7: Bún Chả Lá Lốt + Závitky + Coca-Cola", de: "Combo 7: Bún Chả Lá Lốt + Frühlingsrollen + Coca-Cola", variants: [{ l: "Combo", p: 279 }] },
       { id: "c8", cat: "specials", al: "1, 3, 4, 6, 11", vi: "Combo 8: Bún Chả + Nem Rán + Coca 0,33l", cz: "Combo 8: Bún Chả + Závitky + Coca-Cola", de: "Combo 8: Bún Chả + Frühlingsrollen + Coca-Cola", variants: [{ l: "Combo", p: 269 }] },
 
-      /* 🥗 KHAI VỊ */
-      { id: "st1", cat: "starters", al: "1, 4, 6, 11", vi: "Salad Trộn", cz: "Míchaný salát", de: "Gemischter Salat", variants: [{ l: "Chay / Klasik", p: 79 }, { l: "Tofu", p: 89 }, { l: "Gà / Kuřecí", p: 99 }, { l: "Rong biển / Řasy", p: 99 }, { l: "Gà Tempura", p: 129 }, { l: "Tôm / Krevety", p: 129 }] },
-      { id: "st2", cat: "starters", al: "1, 3, 4, 6", vi: "Nem Rán Việt Nam (2 cái)", cz: "Smažené závitky (2 ks)", de: "Frühlingsrollen (2 Stk.)", variants: [{ l: "2 cái", p: 99 }] },
-      { id: "st3", cat: "starters", al: "4, 5, 6", vi: "Gỏi Cuốn Tươi (2 cái)", cz: "Čerstvé závitky (2 ks)", de: "Sommerrollen (2 Stk.)", variants: [{ l: "Tôm / Krevety", p: 99 }, { l: "Gà / Kuřecí", p: 99 }, { l: "Tofu", p: 89 }] },
-      { id: "st4", cat: "starters", al: "1, 2, 3, 6", vi: "Tôm Chiên Xù Giòn", cz: "Křupavé smažené krevety", de: "Knusprige Garnelen", variants: [{ l: "1 phần", p: 99 }] },
-      { id: "st5", cat: "starters", al: "1, 2, 4, 6", vi: "Nem Lưới Rế Giòn", cz: "Křupavé síťované závitky", de: "Knusprige Netzröllchen", variants: [{ l: "1 phần", p: 109 }] },
-      { id: "st6", cat: "starters", al: "1, 6, 11", vi: "Há Cảo Mandu Chiên", cz: "Smažené vepřové mandu", de: "Gebratene Schweinefleisch-Mandu", variants: [{ l: "1 phần", p: 99 }] },
-      { id: "st7", cat: "starters", al: "6, 11", vi: "Thịt Xiên Nướng Hạ Long", cz: "Grilované vepřové špízy Ha Long", de: "Ha Long gegrillte Schweinespieße", variants: [{ l: "1 phần", p: 99 }] },
-      { id: "st8", cat: "starters", al: "6, 11", vi: "Salad Rong Biển (Wakame)", cz: "Salát z mořských řas", de: "Algensalat (Wakame)", variants: [{ l: "1 phần", p: 99 }] },
+      /* 🥗 KHAI VỊ — HÀNG 1: NHÓM RAU & SALAD | HÀNG 2: NHÓM CHIÊN & NƯỚNG */
+      { id: "st1", cat: "starters", order: 1, al: "1, 4, 6, 11", vi: "🥗 Salad Trộn", cz: "Míchaný salát", de: "Gemischter Salat", variants: [{ l: "Chay / Klasik", p: 79 }, { l: "Tofu", p: 89 }, { l: "Gà / Kuřecí", p: 99 }, { l: "Tôm / Krevety", p: 129 }] },
+      { id: "st_salad_tempura", cat: "starters", order: 2, al: "1, 3, 6, 11", vi: "🥗 Salad Gà Tempura", cz: "Salát s kuřecí Tempurou", de: "Salat mit Hähnchen Tempura", variants: [{ l: "1 phần", p: 129 }] },
+      { id: "st8", cat: "starters", order: 3, al: "6, 11", vi: "🥗 Salad Rong Biển (Wakame)", cz: "Salát z mořských řas", de: "Algensalat (Wakame)", variants: [{ l: "1 phần", p: 99 }] },
+      { id: "st3", cat: "starters", order: 4, al: "4, 5, 6", vi: "🥬 Gỏi Cuốn Tươi (2 cái)", cz: "Čerstvé závitky (2 ks)", de: "Sommerrollen (2 Stk.)", variants: [{ l: "Tôm / Krevety", p: 99 }, { l: "Gà / Kuřecí", p: 99 }, { l: "Tofu", p: 89 }] },
+      { id: "st2", cat: "starters", order: 5, al: "1, 3, 4, 6", vi: "🍤 Nem Rán Việt Nam (2 cái)", cz: "Smažené závitky (2 ks)", de: "Frühlingsrollen (2 Stk.)", variants: [{ l: "2 cái", p: 99 }] },
+      { id: "st4", cat: "starters", order: 6, al: "1, 2, 3, 6", vi: "🍤 Tôm Chiên Xù (Tempura)", cz: "Křupavé krevety Tempura", de: "Knusprige Garnelen Tempura", variants: [{ l: "1 phần", p: 99 }] },
+      { id: "st5", cat: "starters", order: 7, al: "1, 2, 4, 6", vi: "🍤 Nem Lưới Rế Giòn", cz: "Křupavé síťované závitky", de: "Knusprige Netzröllchen", variants: [{ l: "1 phần", p: 109 }] },
+      { id: "st6", cat: "starters", order: 8, al: "1, 6, 11", vi: "🥟 Há Cảo Mandu Chiên", cz: "Smažené vepřové mandu", de: "Gebratene Schweinefleisch-Mandu", variants: [{ l: "1 phần", p: 99 }] },
+      { id: "st7", cat: "starters", order: 9, al: "6, 11", vi: "🍢 Thịt Xiên Nướng Hạ Long", cz: "Grilované vepřové špízy Ha Long", de: "Ha Long gegrillte Schweinespieße", variants: [{ l: "1 phần", p: 99 }] },
 
       /* 🥣 SÚP */
       { id: "sp1", cat: "soups", al: "2, 4, 6", vi: "Súp Tom Yum Kem Dừa", cz: "Polévka Tom Yum", de: "Tom Yum Suppe", variants: [{ l: "Gà / Kuřecí", p: 79 }, { l: "Tôm / Krevety", p: 89 }] },
@@ -2010,15 +2025,17 @@
       { id: "sp3", cat: "soups", al: "1, 6, 9, 11", vi: "Súp Mandu Thịt Heo", cz: "Polévka Mandu vepřové", de: "Schweinefleisch-Mandu-Suppe", variants: [{ l: "1 bát", p: 99 }] },
 
       /* 🍛 MÓN CHÍNH */
-      { id: "mn1", cat: "mains", al: "1, 6, 11", vi: "Sốt Teriyaki Rau Củ", cz: "Teriyaki omáčka se zeleninou", de: "Teriyaki-Sauce mit Gemüse", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà giòn / Řízek", p: 259 }, { l: "Tofu", p: 209 }, { l: "Hải sản / Mořské plody", p: 329 }] },
-      { id: "mn2", cat: "mains", al: "2, 4, 6", vi: "Cà Ri Nước Cốt Dừa", cz: "Kari s kokosovým mlékem", de: "Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tofu", p: 209 }] },
-      { id: "mn3", cat: "mains", al: "1, 3, 6", vi: "Mì Xào", cz: "Smažené nudle", de: "Gebratene Nudeln", variants: [{ l: "Gà giòn / Řízek", p: 239 }, { l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Tofu", p: 199 }] },
-      { id: "mn4", cat: "mains", al: "3, 6", vi: "Cơm Rang", cz: "Smažená rýže", de: "Gebratener Reis", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Gà giòn / Řízek", p: 239 }, { l: "Tofu", p: 199 }] },
-      { id: "mn5", cat: "mains", al: "6, 11", vi: "Phở Xào", cz: "Smažené nudle Phở", de: "Gebratene Pho-Nudeln", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà giòn / Řízek", p: 239 }, { l: "Tofu", p: 199 }] },
+      { id: "mn1", cat: "mains", al: "1, 6, 11", vi: "Sốt Teriyaki Rau Củ", cz: "Teriyaki omáčka se zeleninou", de: "Teriyaki-Sauce mit Gemüse", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }, { l: "Hải sản / Mořské plody", p: 329 }] },
+      { id: "mn2", cat: "mains", al: "2, 4, 6", vi: "🔴 Cà Ri Đỏ Nước Cốt Dừa", cz: "Červené kari s kokosovým mlékem", de: "Rotes Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }] },
+      { id: "mn2_yellow", cat: "mains", al: "2, 4, 6", vi: "🟡 Cà Ri Vàng Nước Cốt Dừa", cz: "Žluté kari s kokosovým mlékem", de: "Gelbes Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }] },
+      { id: "mn2_green", cat: "mains", al: "2, 4, 6", vi: "🟢 Cà Ri Xanh Nước Cốt Dừa", cz: "Zelené kari s kokosovým mlékem", de: "Grünes Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }] },
+      { id: "mn3", cat: "mains", al: "1, 3, 6", vi: "Mì Xào", cz: "Smažené nudle", de: "Gebratene Nudeln", variants: [{ l: "Gà Tempura", p: 239 }, { l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Tofu", p: 199 }] },
+      { id: "mn4", cat: "mains", al: "3, 6", vi: "Cơm Rang", cz: "Smažená rýže", de: "Gebratener Reis", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Gà Tempura", p: 239 }, { l: "Tofu", p: 199 }] },
+      { id: "mn5", cat: "mains", al: "6, 11", vi: "Phở Xào", cz: "Smažené nudle Phở", de: "Gebratene Pho-Nudeln", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà Tempura", p: 239 }, { l: "Tofu", p: 199 }] },
       { id: "mn6", cat: "mains", al: "1, 6, 11", vi: "Mì Udon Xào Teriyaki", cz: "Udon nudle Teriyaki", de: "Gebratene Udon Teriyaki", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 229 }, { l: "Bò / Hovězí", p: 219 }, { l: "Gà / Kuřecí", p: 199 }, { l: "Tofu", p: 189 }] },
       { id: "mn7", cat: "mains", al: "3, 4, 5, 6", vi: "Pad Thai Xào", cz: "Smažené nudle Pad Thai", de: "Pad Thai Nudeln", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 219 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tofu", p: 189 }] },
-      { id: "mn8", cat: "mains", al: "1, 6, 7", vi: "Sốt Xoài Nhiệt Đới", cz: "Mangová omáčka", de: "Mangosauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }, { l: "Gà giòn / Řízek", p: 329 }, { l: "Tofu", p: 249 }] },
-      { id: "mn9", cat: "mains", al: "1, 5, 6, 7", vi: "Sốt Lạc (Đậu Phộng)", cz: "Arašídová omáčka", de: "Erdnusssauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }, { l: "Gà giòn / Řízek", p: 329 }, { l: "Tofu", p: 249 }] },
+      { id: "mn8", cat: "mains", al: "1, 6, 7", vi: "Sốt Xoài Nhiệt Đới", cz: "Mangová omáčka", de: "Mangosauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }, { l: "Gà Tempura", p: 329 }, { l: "Tofu", p: 249 }] },
+      { id: "mn9", cat: "mains", al: "1, 5, 6, 7", vi: "Sốt Lạc (Đậu Phộng)", cz: "Arašídová omáčka", de: "Erdnusssauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }, { l: "Gà Tempura", p: 329 }, { l: "Tofu", p: 249 }] },
 
       /* 🍚 ĐỒ ĂN KÈM */
       { id: "sd1", cat: "sides", al: "1, 3, 7", vi: "Phô Mai Chiên", cz: "Smažený sýr", de: "Frittierter Käse", variants: [{ l: "1 phần", p: 59 }] },
@@ -6633,6 +6650,297 @@
       renderDailyKpiAll();
       renderPeriodComparisons();
       renderMenuAnalytics();
+    })();
+
+    /* ========================================================= */
+    /* V5.2: VOICE ORDERING ENGINE (GỌI MÓN BẰNG GIỌNG NÓI VI)   */
+    /* ========================================================= */
+    (function initVoiceOrderEngine() {
+      const btn = document.getElementById("voice-order-btn");
+      const lbl = document.getElementById("voice-order-lbl");
+      const bar = document.getElementById("voice-status-bar");
+      const titleEl = document.getElementById("voice-status-title");
+      const transEl = document.getElementById("voice-transcript-text");
+      const resEl = document.getElementById("voice-result-text");
+      if (!btn) return;
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let isListening = false;
+
+      function stripAccents(str) {
+        return String(str || "")
+          .normalize("NFD")
+          .replace(/[̀-ͯ]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "D")
+          .toLowerCase();
+      }
+
+      const NUM_WORDS = {
+        "mot": 1, "mốt": 1, "một": 1,
+        "hai": 2, "ba": 3, "bon": 4, "bốn": 4, "tu": 4, "tư": 4,
+        "nam": 5, "năm": 5, "sau": 6, "sáu": 6,
+        "bay": 7, "bảy": 7, "bẩy": 7, "tam": 8, "tám": 8,
+        "chin": 9, "chín": 9, "muoi": 10, "mười": 10
+      };
+
+      function replaceNumberWords(text) {
+        return text.replace(/(một|mốt|mot|hai|ba|bốn|bon|tư|tu|năm|nam|sáu|sau|bảy|bẩy|bay|tám|tam|chín|chin|mười|muoi)/gi, (m) => {
+          const k = stripAccents(m);
+          return NUM_WORDS[m.toLowerCase()] || NUM_WORDS[k] || m;
+        });
+      }
+
+      // Phonetic & common Vietnamese speech-to-text aliases for Czech/Vietnamese menu items
+      const VOICE_ALIASES = [
+        { patterns: ["plzen", "blazen", "pilsen", "pizen", "bia zen", "bia sec", "bo zen", "po zen", "bladen", "plazen", "pizen"], dishId: "dr8", variantHint: "plzen" },
+        { patterns: ["gambrinus", "cambrinus", "gam ri nut", "bia gam", "gambri"], dishId: "dr8", variantHint: "gambrinus" },
+        { patterns: ["coca zero", "co ca zero", "coca khong duong"], dishId: "dr1", variantHint: "zero" },
+        { patterns: ["coca", "co ca", "co la", "cola"], dishId: "dr1", variantHint: "coca-cola" },
+        { patterns: ["fanta", "phan ta"], dishId: "dr1", variantHint: "fanta" },
+        { patterns: ["sprite", "so prai", "sprai"], dishId: "dr1", variantHint: "sprite" },
+        { patterns: ["red bull", "bo huc", "redbull"], dishId: "dr_rb" },
+        { patterns: ["birell", "bi reo", "bia khong con"], dishId: "dr_bir" },
+        { patterns: ["bun cha la lot"], dishId: "sl4" },
+        { patterns: ["bun cha"], dishId: "sl3" },
+        { patterns: ["bun nem"], dishId: "sl5" },
+        { patterns: ["bun bo nam bo", "bun bo"], dishId: "sl1" },
+        { patterns: ["bun ngan"], dishId: "sl6" },
+        { patterns: ["pho bo"], dishId: "sl2", variantHint: "bo" },
+        { patterns: ["pho ga"], dishId: "sl2", variantHint: "ga" },
+        { patterns: ["chao gang"], dishId: "mn10" },
+        { patterns: ["nem ran"], dishId: "st2" },
+        { patterns: ["goi cuon"], dishId: "st3" },
+        { patterns: ["ca phe sua", "cafe sua"], dishId: "dr5", variantHint: "sua da" },
+        { patterns: ["ca phe den", "cafe den"], dishId: "dr5", variantHint: "den da" },
+        { patterns: ["espresso"], dishId: "dr5", variantHint: "espresso" },
+        { patterns: ["cappuccino", "ca pu chi no"], dishId: "dr5", variantHint: "cappuccino" },
+        { patterns: ["nuoc loc"], dishId: "dr3", variantHint: "loc" },
+        { patterns: ["nuoc ga"], dishId: "dr3", variantHint: "ga" },
+        { patterns: ["khoai tay chien"], dishId: "sd2" },
+        { patterns: ["com trang"], dishId: "sd3" },
+        { patterns: ["salad ga tempura", "xa lat ga tempura"], dishId: "st_salad_tempura" },
+        { patterns: ["ca ri do"], dishId: "mn2" },
+        { patterns: ["ca ri vang"], dishId: "mn2_yellow" },
+        { patterns: ["ca ri xanh"], dishId: "mn2_green" },
+        { patterns: ["com ga tempura", "ga tempura"], dishId: "sl7" }
+      ];
+
+      function pickVariantIndex(dish, segNorm, explicitHint) {
+        if (!dish || !Array.isArray(dish.variants) || dish.variants.length <= 1) return 0;
+        const isSmall = /(nho|0[.,]3|300|be)/.test(segNorm);
+        const searchTerms = [];
+        if (explicitHint) searchTerms.push(explicitHint);
+        if (/vit/.test(segNorm)) searchTerms.push("vit");
+        if (/tom/.test(segNorm)) searchTerms.push("tom");
+        if (/bo/.test(segNorm)) searchTerms.push("bo");
+        if (/ga gion/.test(segNorm)) searchTerms.push("ga gion");
+        else if (/ga/.test(segNorm)) searchTerms.push("ga");
+        if (/tofu|dau phu/.test(segNorm)) searchTerms.push("tofu");
+        if (/hai san/.test(segNorm)) searchTerms.push("hai san");
+
+        for (const term of searchTerms) {
+          const matches = dish.variants
+            .map((v, idx) => ({ idx, l: stripAccents(v.l) }))
+            .filter(x => x.l.includes(term));
+          if (matches.length === 1) return matches[0].idx;
+          if (matches.length > 1) {
+            if (isSmall) {
+              const sm = matches.find(x => x.l.includes("0,3") || x.l.includes("nho"));
+              if (sm) return sm.idx;
+            }
+            return matches[0].idx;
+          }
+        }
+        return 0;
+      }
+
+      function matchDishFromSegment(segNorm) {
+        // 1. Check explicit aliases first (handles Czech beer names like Plzeň/Blazen, Gambrinus)
+        for (const al of VOICE_ALIASES) {
+          if (al.patterns.some(p => segNorm.includes(p))) {
+            const dish = appState.menu.find(m => m.id === al.dishId);
+            if (dish) return { dish, variantIdx: pickVariantIndex(dish, segNorm, al.variantHint) };
+          }
+        }
+        // 2. Check PLU code (e.g. "mã 201")
+        const codeMatch = segNorm.match(/(?:ma|so)\s+(\d{2,4})/);
+        if (codeMatch) {
+          const dish = appState.menu.find(m => String(m.code || "").toLowerCase() === codeMatch[1]);
+          if (dish) return { dish, variantIdx: pickVariantIndex(dish, segNorm, "") };
+        }
+        // 3. Fuzzy token match against all menu items
+        let best = null;
+        let bestScore = 0;
+        const cleanSeg = segNorm
+          .replace(/(suat|phan|coc|ly|bat|dia|chai|lon|noi|cai|them|cho|lay|dat|va|voi)/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (cleanSeg.length < 2) return null;
+
+        (appState.menu || []).forEach(m => {
+          const viNorm = stripAccents(m.vi);
+          const czNorm = stripAccents(m.cz);
+          let score = 0;
+          if (cleanSeg.includes(viNorm) || viNorm.includes(cleanSeg)) score += 10 + cleanSeg.length;
+          else if (czNorm && (cleanSeg.includes(czNorm) || czNorm.includes(cleanSeg))) score += 8 + cleanSeg.length;
+          else {
+            const words = cleanSeg.split(" ").filter(w => w.length >= 2);
+            const hits = words.filter(w => viNorm.includes(w) || czNorm.includes(w)).length;
+            if (hits > 0) score = hits * 3 + (hits / Math.max(1, words.length)) * 4;
+          }
+          if (score > bestScore && score >= 5) {
+            bestScore = score;
+            best = m;
+          }
+        });
+        if (best) return { dish: best, variantIdx: pickVariantIndex(best, segNorm, "") };
+        return null;
+      }
+
+      function processVoiceCommand(rawText) {
+        const normalized = stripAccents(replaceNumberWords(rawText))
+          .replace(/[.,;!?]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        let working = normalized;
+        let switchedTable = null;
+        const shouldAutoSend = /(gui bep|chot don|luu ban)/.test(working);
+        working = working.replace(/(gui bep|chot don|luu ban)/g, " ").trim();
+
+        // 1. Detect Table (bàn X / sân vườn X / mang về X)
+        const tblRegex = /(ban|san vuon|mang ve)\s*(\d{1,2})/;
+        const tblMatch = working.match(tblRegex);
+        if (tblMatch) {
+          const kind = tblMatch[1];
+          const num = tblMatch[2];
+          let targetId = kind === "san vuon" ? ("SV" + num) : (kind === "mang ve" ? ("TA" + num) : ("B" + num));
+          let foundTb = TABLES.find(t => t.id.toUpperCase() === targetId.toUpperCase());
+          if (!foundTb) {
+            foundTb = TABLES.find(t => stripAccents(t.name.vi).includes(`${kind} ${num}`));
+          }
+          if (foundTb) {
+            selectedTable = foundTb.id;
+            cashierTable = foundTb.id;
+            switchedTable = foundTb;
+          }
+          working = working.replace(tblRegex, " ").trim();
+        }
+
+        // 2. Split remaining text into item chunks starting with a number (e.g. "1 suat bun cha 2 coc bia plzen")
+        const chunks = [];
+        const parts = working.split(/(?=\d+\s*(?:suat|phan|coc|ly|bat|dia|chai|lon|noi|cai|met|bo|to|xuat)?)/).map(s => s.trim()).filter(Boolean);
+        if (parts.length > 0) {
+          parts.forEach(p => {
+            const m = p.match(/^(\d+)\s*(.*)$/);
+            if (m) chunks.push({ qty: Math.min(20, Math.max(1, Number(m[1]))), text: m[2].trim() });
+            else chunks.push({ qty: 1, text: p });
+          });
+        } else if (working) {
+          chunks.push({ qty: 1, text: working });
+        }
+
+        const addedLabels = [];
+        chunks.forEach(ch => {
+          if (!ch.text) return;
+          const matched = matchDishFromSegment(ch.text);
+          if (!matched) return;
+          const { dish, variantIdx } = matched;
+          if (appState.sold_out.includes(dish.id)) {
+            toast(`🚫 Món ${dish.vi} đang báo hết (86)!`, "bg-red-800 border-amber-300 text-white");
+            return;
+          }
+          const vr = dish.variants[variantIdx] || dish.variants[0];
+          const existing = draftOrder.find(x => x.dishId === dish.id && x.variantIdx === variantIdx);
+          if (existing) existing.qty += ch.qty;
+          else draftOrder.push({ dishId: dish.id, variantIdx, qty: ch.qty, price: vr.p, note: "" });
+          addedLabels.push(`${ch.qty}x ${dish.vi}${dish.variants.length > 1 ? ` (${vr.l})` : ""}`);
+        });
+
+        renderWaiter();
+        runUiRefreshHooks();
+
+        const summaryParts = [];
+        if (switchedTable) summaryParts.push(`🪑 Đã chọn ${switchedTable.name[lang] || switchedTable.name.vi}`);
+        if (addedLabels.length) summaryParts.push(`✅ Đã thêm: ${addedLabels.join(", ")}`);
+
+        if (summaryParts.length) {
+          resEl.className = "text-[11px] font-bold text-emerald-800";
+          resEl.textContent = summaryParts.join(" • ");
+          toast(summaryParts.join(" • "));
+          if (shouldAutoSend && draftOrder.length > 0) {
+            document.getElementById("send-to-kitchen-btn")?.click();
+          }
+        } else {
+          resEl.className = "text-[11px] font-bold text-red-700";
+          resEl.textContent = "⚠️ Chưa nhận ra món trong câu nói. Hãy nói rõ: 'Bàn 7, 1 suất bún chả, 1 cốc bia Plzeň'.";
+        }
+      }
+
+      document.getElementById("voice-close-bar-btn")?.addEventListener("click", () => {
+        bar.classList.add("hidden");
+        if (recognition && isListening) recognition.stop();
+      });
+
+      btn.addEventListener("click", () => {
+        if (!SpeechRec) {
+          toast("⚠️ Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Edge!", "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+        if (isListening && recognition) {
+          recognition.stop();
+          return;
+        }
+        recognition = new SpeechRec();
+        recognition.lang = "vi-VN";
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+          isListening = true;
+          btn.classList.add("urgent-pulse", "bg-red-700");
+          lbl.textContent = "Đang nghe...";
+          bar.classList.remove("hidden");
+          titleEl.textContent = "🔴 Đang nghe lệnh... Hãy nói rõ tên bàn & món ăn";
+          transEl.textContent = "...";
+          resEl.textContent = "";
+        };
+
+        recognition.onresult = (event) => {
+          let interim = "";
+          let finalStr = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            if (event.results[i].isFinal) finalStr += event.results[i][0].transcript;
+            else interim += event.results[i][0].transcript;
+          }
+          transEl.textContent = `"${finalStr || interim}"`;
+          if (finalStr) {
+            processVoiceCommand(finalStr);
+          }
+        };
+
+        recognition.onerror = (ev) => {
+          isListening = false;
+          btn.classList.remove("urgent-pulse", "bg-red-700");
+          lbl.textContent = "Gọi Món Giọng Nói";
+          titleEl.textContent = "🎤 Đã dừng nghe";
+          resEl.className = "text-[11px] font-bold text-red-700";
+          resEl.textContent = ev.error === "not-allowed"
+            ? "⚠️ Bạn cần bấm Cho phép (Allow) quyền Micro cho trình duyệt!"
+            : `⚠️ Lỗi micro (${ev.error}). Bấm nút micro để thử lại.`;
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          btn.classList.remove("urgent-pulse", "bg-red-700");
+          lbl.textContent = "Gọi Món Giọng Nói";
+          titleEl.textContent = "🎤 Kết quả nhận diện giọng nói:";
+        };
+
+        recognition.start();
+      });
     })();
 
 renderAll();
