@@ -34,6 +34,119 @@
     }
     .nfc-ring { animation: nfcWave 1.5s infinite ease-out; }
 
+
+    /* ========================================================= */
+    /* V6.3 ULTRA-SHARP 3D TACTILE POS THEME (SẮC NÉT, CHỐNG NHẦM) */
+    /* ========================================================= */
+    body.pos-3d-crisp {
+      background: linear-gradient(180deg, #DDE5EE 0%, #CFD9E6 100%) !important;
+      color: #0F172A !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    body.pos-3d-crisp header {
+      background: linear-gradient(180deg, #0E3B2A 0%, #072218 100%) !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    }
+    body.pos-3d-crisp section,
+    body.pos-3d-crisp aside > div,
+    body.pos-3d-crisp #view-cashier .bg-\[\#FDFBF5\],
+    body.pos-3d-crisp #view-admin .bg-\[\#FDFBF5\],
+    body.pos-3d-crisp #view-kitchen article {
+      background: #FFFFFF !important;
+      border-color: #94A3B8 !important;
+      border-width: 2px !important;
+      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.18), 0 3px 0 0 #94A3B8 !important;
+    }
+    /* Crisp 3D Buttons */
+    body.pos-3d-crisp button {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    body.pos-3d-crisp button:not(:disabled):active {
+      transform: translateY(2px) !important;
+    }
+    /* 3D Table Tiles */
+    body.pos-3d-crisp [data-pick-table],
+    body.pos-3d-crisp [data-cashier-table] {
+      border-width: 2px !important;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+      font-weight: 800 !important;
+    }
+    body.pos-3d-crisp [data-pick-table].bg-white,
+    body.pos-3d-crisp [data-cashier-table].bg-white {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%) !important;
+      border-color: #64748B !important;
+      color: #0F172A !important;
+    }
+    body.pos-3d-crisp [data-pick-table].bg-amber-200,
+    body.pos-3d-crisp [data-cashier-table].bg-amber-50 {
+      background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%) !important;
+      border-color: #B45309 !important;
+      color: #451A03 !important;
+      box-shadow: 0 4px 0 #92400E, inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    }
+    body.pos-3d-crisp [data-pick-table].bg-emerald-600,
+    body.pos-3d-crisp [data-cashier-table].bg-emerald-50 {
+      background: linear-gradient(180deg, #10B981 0%, #047857 100%) !important;
+      border-color: #064E3B !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 0 #064E3B, inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    }
+    body.pos-3d-crisp [data-cashier-table].bg-emerald-50 * {
+      color: #FFFFFF !important;
+    }
+    /* 3D Category Buttons */
+    body.pos-3d-crisp [data-pick-cat] {
+      box-shadow: 0 4px 0 #94A3B8, inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+      border-width: 2px !important;
+    }
+    body.pos-3d-crisp [data-pick-cat].bg-white {
+      background: linear-gradient(180deg, #FFFFFF 0%, #EEF2F6 100%) !important;
+      border-color: #64748B !important;
+      color: #0F172A !important;
+    }
+    body.pos-3d-crisp [data-pick-cat].bg-\[\#134632\] {
+      background: linear-gradient(180deg, #185C42 0%, #0B3123 100%) !important;
+      box-shadow: 0 4px 0 #051A12, inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    }
+    /* 3D Menu Dish Cards */
+    body.pos-3d-crisp #waiter-menu-grid > div {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%) !important;
+      border: 2px solid #94A3B8 !important;
+      box-shadow: 0 5px 12px -3px rgba(15, 23, 42, 0.16), 0 3px 0 #CBD5E1 !important;
+    }
+    body.pos-3d-crisp #waiter-menu-grid > div.border-\[\#B42318\] {
+      background: linear-gradient(180deg, #FFF5F5 0%, #FEE2E2 100%) !important;
+      border-color: #B91C1C !important;
+      box-shadow: 0 5px 12px -3px rgba(185, 28, 28, 0.22), 0 3px 0 #DC2626 !important;
+    }
+    /* 3D Primary Action Buttons */
+    body.pos-3d-crisp [data-add-draft],
+    body.pos-3d-crisp #send-to-kitchen-btn,
+    body.pos-3d-crisp #complete-checkout-btn,
+    body.pos-3d-crisp #preview-receipt-btn,
+    body.pos-3d-crisp #confirm-pax-real-btn,
+    body.pos-3d-crisp .pay-btn,
+    body.pos-3d-crisp .disc-btn {
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    }
+    body.pos-3d-crisp .pay-btn.bg-white,
+    body.pos-3d-crisp .disc-btn.bg-white {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%) !important;
+      border: 2px solid #64748B !important;
+      color: #0F172A !important;
+    }
+    body.pos-3d-crisp input,
+    body.pos-3d-crisp select,
+    body.pos-3d-crisp textarea {
+      border-color: #64748B !important;
+      color: #0F172A !important;
+    }
+    body.pos-3d-crisp .text-stone-500 {
+      color: #334155 !important;
+    }
+
     /* In hóa đơn nhiệt 80mm / Z-Report (chỉ in đúng 1 trang, không lặp) */
     @media print {
       @page {
@@ -92,7 +205,7 @@
     }
   </style>
 </head>
-<body class="bg-[#F6EFE0] text-stone-900 min-h-screen flex flex-col">
+<body class="pos-3d-crisp bg-[#F6EFE0] text-stone-900 min-h-screen flex flex-col">
 
   <!-- TOP NAVIGATION: BRAND, CLOUD STATUS, STAFF BADGE & ROLE SWITCHER -->
   <header class="bg-[#0A291D] text-amber-50 border-b-2 border-[#DFB758] sticky top-0 z-40 shadow-lg">
@@ -140,6 +253,9 @@
         <button type="button" id="open-staff-login-btn" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 border border-[#DFB758] text-xs font-extrabold text-amber-200 hover:bg-emerald-900 flex items-center gap-1.5">
           <span id="staff-avatar-ico">👤</span>
           <span id="staff-badge-name">Thu Ngân / Admin</span>
+        </button>
+        <button type="button" id="toggle-3d-ui-btn" class="px-2 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 border border-sky-300 text-xs font-extrabold text-white shadow" title="Bật / Tắt giao diện 3D sắc nét độ tương phản cao">
+          ✨ <span id="ui-3d-lbl">3D Sắc Nét</span>
         </button>
         <button type="button" id="sound-toggle-btn" class="px-2 py-1.5 rounded-lg bg-emerald-900/90 border border-[#DFB758]/50 text-xs font-bold text-amber-200" title="Âm thanh & Rung">
           🔔 <span id="sound-state-lbl" class="hidden sm:inline">Bật</span>
@@ -242,12 +358,15 @@
             <div class="text-[11px] uppercase tracking-wider opacity-85" data-i18n="order_ticket">Phiếu Gọi Món Mới</div>
             <div id="waiter-ticket-table" class="font-extrabold text-lg text-[#DFB758]">Bàn 1</div>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <button type="button" id="waiter-undo-last-btn" class="text-xs bg-amber-500 hover:bg-amber-400 text-stone-950 px-2.5 py-1.5 rounded-lg font-extrabold shadow" title="Xóa nhanh món vừa bấm nhầm gần nhất">
+              ↩️ Hoàn tác
+            </button>
             <button type="button" id="waiter-go-checkout-btn" class="text-xs bg-[#DFB758] hover:bg-amber-300 text-stone-950 px-2.5 py-1.5 rounded-lg font-extrabold hidden">
               💳 Tính tiền
             </button>
-            <button type="button" id="waiter-clear-draft" class="text-xs bg-[#B42318] hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg font-bold" data-i18n="clear_btn">
-              Xóa nháp
+            <button type="button" id="waiter-clear-draft" class="text-xs bg-[#B42318] hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg font-extrabold" data-i18n="clear_btn">
+              🗑️ Xóa hết
             </button>
           </div>
         </div>
@@ -620,13 +739,21 @@
             <span class="text-[10px] font-bold text-stone-500">(Bỏ tích = Mục không cần gửi EET)</span>
           </label>
 
+          <!-- One-Tap Auto Print Option -->
+          <label class="flex items-center justify-between gap-2 bg-sky-50 border-2 border-sky-400 rounded-xl px-3 py-2 text-xs font-extrabold text-sky-950 cursor-pointer select-none">
+            <span class="flex items-center gap-2">
+              <input id="fast-auto-print-chk" type="checkbox" checked class="w-4 h-4 accent-[#B42318]" />
+              <span>⚡ In Nhanh 1 Chạm (Tự động in bill ngay khi thu tiền, tự đóng bảng)</span>
+            </span>
+          </label>
+
           <!-- Action Buttons -->
           <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" id="preview-receipt-btn" class="py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-extrabold text-xs sm:text-sm">
-              🖨️ Xem / In Bill 80mm
+            <button type="button" id="preview-receipt-btn" class="py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs sm:text-sm">
+              🖨️ In Tạm Tính Ngay
             </button>
-            <button type="button" id="complete-checkout-btn" class="py-3 rounded-xl bg-[#134632] hover:bg-[#0A291D] text-amber-200 border border-[#DFB758] font-extrabold text-xs sm:text-sm shadow">
-              ✅ Xác Nhận Thu Tiền
+            <button type="button" id="complete-checkout-btn" class="py-3.5 rounded-xl bg-[#134632] hover:bg-[#0A291D] text-[#FDE68A] border-2 border-[#DFB758] font-black text-xs sm:text-sm shadow-lg">
+              ✅ THU TIỀN &amp; IN BILL
             </button>
           </div>
         </div>
@@ -2267,6 +2394,8 @@
       { id: "dr2", cat: "drinks_juice", al: "—", vi: "Nước Ép Trái Cây Capy", cz: "Capy Džus (Jablko, Broskev, Hruška, Jahoda, Borůvka, Pomeranč, Ananas)", de: "Capy Fruchtsaft (Apfel, Pfirsich, Birne, Erdbeere, Heidelbeere, Orange, Ananas)", variants: [{ l: "Táo / Jablko", p: 50 }, { l: "Đào / Broskev", p: 50 }, { l: "Lê / Hruška", p: 50 }, { l: "Dâu / Jahoda", p: 50 }, { l: "Việt quất / Borůvka", p: 50 }, { l: "Cam / Pomeranč", p: 50 }, { l: "Dứa / Ananas", p: 50 }] },
       { id: "dr3", cat: "drinks_cola", al: "—", vi: "Nước Lọc / Nước Ga / Nước Sả", cz: "Voda (Perlivá, Obyčejná, s Citronovou trávou)", de: "Wasser (Sprudelnd, Still, mit Zitronengras)", variants: [{ l: "Nước ga / Perlivá", p: 50 }, { l: "Nước lọc / Obyčejná", p: 50 }, { l: "Nước sả / Citronová tráva", p: 50 }] },
       { id: "dr_rb", cat: "drinks_cola", al: "—", vi: "Nước Tăng Lực Red Bull", cz: "Red Bull", de: "Red Bull", variants: [{ l: "1 lon", p: 65 }] },
+      { id: "dr_kinley", cat: "drinks_cola", al: "—", vi: "Kinley (Tonic Water / Ginger Ale 0,25l)", cz: "Kinley (Tonic Water / Ginger Ale 0,25l)", de: "Kinley (Tonic Water / Ginger Ale 0,25l)", variants: [{ l: "Tonic Water 0,25l", p: 55 }, { l: "Ginger Ale 0,25l", p: 55 }] },
+      { id: "dr_threecents", cat: "drinks_nonalc", al: "—", vi: "Three Cents (Ginger Beer / Pink Grapefruit Soda 0,2l)", cz: "Three Cents (Ginger Beer / Pink Grapefruit Soda 0,2l)", de: "Three Cents (Ginger Beer / Pink Grapefruit Soda 0,2l)", variants: [{ l: "Ginger Beer 0,2l", p: 69 }, { l: "Pink Grapefruit Soda 0,2l", p: 69 }] },
       { id: "dr4", cat: "drinks_nonalc", al: "—", vi: "Mojito Trái Cây Mùa Hè (Không Cồn)", cz: "Letní ovocné Mojito (Bez alkoholu)", de: "Sommerliches Frucht-Mojito (Alkoholfrei)", variants: [{ l: "1 ly", p: 99 }] },
       { id: "dr_ck", cat: "drinks_nonalc", al: "—", vi: "Cocktail Trái Cây (Không Cồn)", cz: "Cocktail (Bez alkoholu)", de: "Cocktail (Alkoholfrei)", variants: [{ l: "1 ly", p: 99 }] },
       { id: "dr11", cat: "drinks_alc", al: "—", vi: "Cocktail Có Cồn (Mojito / Aperol / Margarita)", cz: "Koktejly s alkoholem (Mojito, Aperol, Margarita, Moscow Mule)", de: "Cocktails mit Alkohol (Mojito, Aperol, Margarita, Moscow Mule)", variants: [{ l: "Mojito", p: 149 }, { l: "Aperol Spritz", p: 149 }, { l: "Margarita", p: 149 }, { l: "Moscow Mule", p: 149 }] },
@@ -2274,9 +2403,9 @@
       { id: "dr_li", cat: "drinks_alc", al: "—", vi: "Trà Đá Long Island", cz: "Ledový čaj z Long Islandu", de: "Long Island Eistee", variants: [{ l: "1 ly", p: 199 }] },
       { id: "dr5", cat: "drinks_juice", al: "7", vi: "Cà Phê Việt Nam & Ý (Espresso / Sữa Đá)", cz: "Káva (Espresso, Lungo, Cappuccino, Latté, Vietnamská)", de: "Kaffee (Espresso, Lungo, Cappuccino, Latte, Vietnamesisch)", variants: [{ l: "Cà phê sữa đá VN", p: 75 }, { l: "Cà phê đen đá / Ledová", p: 75 }, { l: "Cà phê phin VN / Filtrovaná", p: 75 }, { l: "Double Espresso", p: 75 }, { l: "Café Latte", p: 70 }, { l: "Espresso", p: 50 }, { l: "Lungo", p: 50 }, { l: "Cappuccino", p: 50 }] },
       { id: "dr_bir", cat: "drinks_nonalc", al: "1", vi: "Bia Không Cồn Birell & Vị Trái Cây", cz: "Birell Nealko & Ovocné pivo", de: "Birell Alkoholfrei & Fruchtbier", variants: [{ l: "Birell nhạt / Světlý", p: 40 }, { l: "Xoài & Chanh / Mango & Citrón", p: 50 }, { l: "Trà xanh & Đào / Zelený čaj", p: 50 }, { l: "Bưởi / Pomelo & Grep", p: 50 }, { l: "Mâm xôi / Malina & Limetka", p: 50 }] },
-      { id: "dr_fri", cat: "drinks_alc", al: "—", vi: "Frisco (Mojito / Xoài Chanh / Bellini / Nam Việt Quất)", cz: "Frisco (Mojito, Mango a limetka, Bellini, Brusinka)", de: "Frisco (Mojito, Mango & Limette, Bellini, Cranberry)", variants: [{ l: "Mojito", p: 65 }, { l: "Mango & Limetka", p: 65 }, { l: "Bellini", p: 65 }, { l: "Brusinka / Cranberry", p: 65 }] },
+      { id: "dr_fri", cat: "drinks_alc", al: "—", vi: "Frisco 4,5% (Xoài Chanh / Cider Brusinka / Mojito / Bellini)", cz: "Frisco 4,5% (Mango a limetka / Cider Brusinka / Mojito / Bellini)", de: "Frisco 4,5% (Mango & Limette / Cider Cranberry / Mojito / Bellini)", variants: [{ l: "Mango & Limetka", p: 65 }, { l: "Cider Brusinka", p: 65 }, { l: "Mojito", p: 65 }, { l: "Bellini", p: 65 }] },
       { id: "dr8", cat: "drinks_alc", al: "1", vi: "Bia Tươi Plzeň & Gambrinus", cz: "Točené pivo Plzeň & Gambrinus", de: "Fassbier Pilsner Urquell & Gambrinus", variants: [{ l: "Plzeň 0,5l", p: 50 }, { l: "Plzeň 0,3l", p: 35 }, { l: "Gambrinus 0,5l", p: 40 }, { l: "Gambrinus 0,3l", p: 25 }] },
-      { id: "dr_wine", cat: "drinks_alc", al: "12", vi: "Rượu Vang Trắng / Đỏ (Bílé / Červené Víno)", cz: "Bílé & Červené víno (0,2l / 0,3l)", de: "Weißwein & Rotwein (0,2l / 0,3l)", variants: [{ l: "Vang trắng 0,2l", p: 79 }, { l: "Vang trắng 0,3l", p: 99 }, { l: "Vang đỏ 0,2l", p: 79 }, { l: "Vang đỏ 0,3l", p: 99 }] },
+      { id: "dr_wine", cat: "drinks_alc", al: "12", vi: "Rượu Vang Trắng Ryzlink Rýnský / Vang Đỏ (Vinselekt Michlovský)", cz: "Víno Bílé (Ryzlink rýnský – Michlovský) & Červené", de: "Weißwein (Riesling – Michlovský) & Rotwein", variants: [{ l: "Vang trắng Ryzlink 0,2l", p: 79 }, { l: "Vang trắng Ryzlink 0,3l", p: 99 }, { l: "Chai Ryzlink Rýnský 0,75l", p: 390 }, { l: "Vang đỏ 0,2l", p: 79 }, { l: "Vang đỏ 0,3l", p: 99 }] },
       { id: "dr_vod", cat: "drinks_alc", al: "—", vi: "Vodka & Rum (0,04l)", cz: "Vodka & Rum 0,04l (Absolut, Finlandia, Božkov, Bacardi, Havana, Captain Morgan)", de: "Wodka & Rum 0,04l (Absolut, Finlandia, Božkov, Bacardi, Havana, Captain Morgan)", variants: [{ l: "Absolut Vodka 0,04l", p: 45 }, { l: "Finlandia Vodka 0,04l", p: 45 }, { l: "Božkov Vodka 0,04l", p: 45 }, { l: "Bacardi Rum 0,04l", p: 45 }, { l: "Havana Club 0,04l", p: 45 }, { l: "Captain Morgan 0,04l", p: 45 }] },
       { id: "dr_lik", cat: "drinks_alc", al: "7", vi: "Rượu Mùi / Likéry (0,04l)", cz: "Likéry 0,04l (Tequila, Becherovka, Jägermeister, Baileys, Aperol, Zezl zlato)", de: "Liköre 0,04l (Tequila, Becherovka, Jägermeister, Baileys, Aperol, Zezl zlato)", variants: [{ l: "Tequila Reposado 0,04l", p: 65 }, { l: "Tequila Blanco 0,04l", p: 65 }, { l: "Becherovka 0,04l", p: 65 }, { l: "Jägermeister 0,04l", p: 65 }, { l: "Baileys 0,04l", p: 65 }, { l: "Aperol 0,04l", p: 65 }, { l: "Zezl zlato 0,04l", p: 65 }] },
       { id: "dr_whi", cat: "drinks_alc", al: "—", vi: "Whisky (0,04l)", cz: "Whisky 0,04l (J.Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", de: "Whisky 0,04l (Johnnie Walker, Chivas, Jameson, Ballantine's, Tullamore, Jack Daniel's, Jim Beam)", variants: [{ l: "J.Walker Red Label", p: 79 }, { l: "J.Walker Double Black", p: 79 }, { l: "Chivas Regal", p: 79 }, { l: "Jameson", p: 79 }, { l: "Ballantine's Finest", p: 79 }, { l: "Tullamore Dew", p: 79 }, { l: "Jack Daniel's", p: 79 }, { l: "Jim Beam White", p: 79 }] },
@@ -2470,6 +2599,13 @@
           byId.set(clone.id, clone);
           addedCount++;
         } else {
+          // Tự động nâng cấp tên cũ của Cà Ri Đỏ (mn2) nếu dữ liệu Cloud cũ vẫn lưu tên gộp
+          if (defDish.id === "mn2" && !/cà ri đỏ|červené/i.test(`${found.vi || ""} ${found.cz || ""}`)) {
+            found.vi = defDish.vi;
+            found.cz = defDish.cz;
+            found.de = defDish.de;
+            addedCount++;
+          }
           // Append any missing variants (e.g. Hải sản on Teriyaki, Tofu on Xoài/Lạc) without altering existing prices
           const existingLabels = new Set(found.variants.map(v => String(v.l || "").toLowerCase().trim()));
           defDish.variants.forEach(dv => {
@@ -2496,7 +2632,7 @@
     const LEGACY_DRINK_MAP = {
       dr1: "drinks_cola", dr3: "drinks_cola", dr_rb: "drinks_cola",
       dr2: "drinks_juice", dr_tea: "drinks_juice", dr5: "drinks_juice",
-      dr4: "drinks_nonalc", dr_ck: "drinks_nonalc", dr_bir: "drinks_nonalc",
+      dr4: "drinks_nonalc", dr_ck: "drinks_nonalc", dr_bir: "drinks_nonalc", dr_threecents: "drinks_nonalc", dr_kinley: "drinks_cola",
       dr11: "drinks_alc", dr_li: "drinks_alc", dr_fri: "drinks_alc", dr8: "drinks_alc",
       dr_wine: "drinks_alc", dr_vod: "drinks_alc", dr_lik: "drinks_alc", dr_whi: "drinks_alc"
     };
@@ -3144,10 +3280,11 @@
                   <div class="font-extrabold text-xs text-stone-900">${dishName(dish)}</div>
                   <div class="text-[11px] text-stone-500">${vr.l} • ${czk(sub)}</div>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" data-draft-delta="${idx}" data-val="-1" class="w-7 h-7 rounded-lg bg-stone-100 border border-stone-300 font-extrabold text-sm">−</button>
-                  <span class="font-extrabold text-xs w-5 text-center">${d.qty}</span>
-                  <button type="button" data-draft-delta="${idx}" data-val="1" class="w-7 h-7 rounded-lg bg-stone-100 border border-stone-300 font-extrabold text-sm">+</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-draft-delta="${idx}" data-val="-1" class="w-8 h-8 rounded-lg bg-stone-200 hover:bg-stone-300 border-2 border-stone-400 font-black text-base text-stone-900">−</button>
+                  <span class="font-black text-sm w-6 text-center text-[#0A291D]">${d.qty}</span>
+                  <button type="button" data-draft-delta="${idx}" data-val="1" class="w-8 h-8 rounded-lg bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-500 font-black text-base text-emerald-950">+</button>
+                  <button type="button" data-draft-remove="${idx}" class="px-2 h-8 rounded-lg bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs shadow" title="Xóa hẳn món này">🗑️ Xóa</button>
                 </div>
               </div>
               <input type="text" data-draft-note="${idx}" value="${d.note || ""}" placeholder="Ghi chú món (không hành, cay ít...)" class="w-full px-2 py-1 rounded-lg border border-stone-200 text-[11px] bg-stone-50" />
@@ -3380,17 +3517,23 @@
       const billContainer = document.getElementById("cashier-bill-items");
 
       if (billItems.length === 0) {
-        billContainer.innerHTML = `<div class="py-10 text-center text-stone-400 text-xs">Bàn này hiện đang trống.<br>Bấm "+ Thêm món" để gọi món mới.</div>`;
+        billContainer.innerHTML = `<div class="py-10 text-center text-stone-500 text-xs font-semibold">Bàn này hiện đang trống.<br>Bấm "+ Thêm món" để gọi món mới.</div>`;
       } else {
         billContainer.innerHTML = billItems.map(it => `
-          <div class="py-2 flex items-center justify-between gap-2 text-xs">
-            <div>
-              <div class="font-extrabold text-stone-900">${it.qty}x ${dishName(it.dish)}</div>
-              <div class="text-stone-500">${it.variant.l} • ${czk(it.price)}</div>
+          <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold text-sm text-slate-900">${it.qty}x ${dishName(it.dish)}</div>
+              <div class="text-slate-600 font-semibold">${it.variant.l} • ${czk(it.price)}</div>
             </div>
-            <div class="text-right font-extrabold text-stone-900">
-              <div>${czk(it.price * it.qty)}</div>
-              <div class="text-[11px] text-[#134632]">${eur(it.price * it.qty)}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right font-extrabold text-slate-900">
+                <div class="text-sm text-[#B42318]">${czk(it.price * it.qty)}</div>
+                <div class="text-[11px] text-[#134632]">${eur(it.price * it.qty)}</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-cb-dec="${it.ticketId}::${it.itemIdx}" class="px-2 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 border border-stone-400 text-stone-900 font-black text-xs" title="Giảm 1 suất">−1</button>
+                <button type="button" data-cb-del="${it.ticketId}::${it.itemIdx}" class="px-2 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs shadow" title="Xóa món bấm nhầm này khỏi bill">🗑️ Xóa</button>
+              </div>
             </div>
           </div>
         `).join("");
@@ -3819,8 +3962,12 @@
       });
       saveState(true);
       renderAll();
-      document.getElementById("receipt-print-area").innerHTML = buildThermalReceiptHtml(receipt);
-      document.getElementById("receipt-modal").classList.remove("hidden");
+      if (typeof window._showOrFastPrintReceipt === "function") {
+        window._showOrFastPrintReceipt(receipt);
+      } else {
+        document.getElementById("receipt-print-area").innerHTML = buildThermalReceiptHtml(receipt);
+        document.getElementById("receipt-modal").classList.remove("hidden");
+      }
       toast(`✅ Đã thanh toán ${tableName(receipt.tableId)} (${czk(receipt.totalCzk)})!`);
       if (receipt.eetStatus === "pending" && appState.settings.eetAutoSend && appState.settings.eetEndpoint && typeof window._sendReceiptToEetCloud === "function") {
         window._sendReceiptToEetCloud(receipt.receiptNo);
@@ -4097,12 +4244,35 @@
     });
 
     document.getElementById("waiter-draft-list").addEventListener("click", e => {
+      const rmBtn = e.target.closest("[data-draft-remove]");
+      if (rmBtn) {
+        const idx = Number(rmBtn.dataset.draftRemove);
+        const removed = draftOrder[idx];
+        if (removed) {
+          draftOrder.splice(idx, 1);
+          renderWaiter();
+          toast(`🗑️ Đã xóa ${dishName(resolveDishObj(removed))} khỏi phiếu nháp!`);
+        }
+        return;
+      }
       const btn = e.target.closest("[data-draft-delta]");
       if (!btn) return;
       const idx = Number(btn.dataset.draftDelta);
       draftOrder[idx].qty += Number(btn.dataset.val);
       if (draftOrder[idx].qty <= 0) draftOrder.splice(idx, 1);
       renderWaiter();
+    });
+    document.getElementById("waiter-undo-last-btn")?.addEventListener("click", () => {
+      if (!draftOrder.length) {
+        toast("Phiếu nháp đang trống.", "bg-stone-800 border-stone-400 text-white");
+        return;
+      }
+      const last = draftOrder[draftOrder.length - 1];
+      const lbl = dishName(resolveDishObj(last));
+      if (last.qty > 1) last.qty -= 1;
+      else draftOrder.pop();
+      renderWaiter();
+      toast(`↩️ Đã hoàn tác 1x ${lbl}!`);
     });
     document.getElementById("waiter-draft-list").addEventListener("input", e => {
       const inp = e.target.closest("[data-draft-note]");
@@ -4487,7 +4657,7 @@
       }
       const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
       const totalCzk = subtotal - Math.round(subtotal * (cashierDiscount / 100));
-      document.getElementById("receipt-print-area").innerHTML = buildThermalReceiptHtml({
+      const proforma = {
         receiptNo: "TẠM TÍNH / PROFORMA",
         tableId: cashierTable,
         staffName: staffSession.name,
@@ -4496,8 +4666,13 @@
         discountPct: cashierDiscount,
         totalCzk,
         items: items.map(i => ({ dishId: i.dish.id, variantIdx: Math.max(0, i.dish.variants.indexOf(i.variant)), qty: i.qty, price: i.price }))
-      });
-      document.getElementById("receipt-modal").classList.remove("hidden");
+      };
+      if (typeof window._showOrFastPrintReceipt === "function") {
+        window._showOrFastPrintReceipt(proforma);
+      } else {
+        document.getElementById("receipt-print-area").innerHTML = buildThermalReceiptHtml(proforma);
+        document.getElementById("receipt-modal").classList.remove("hidden");
+      }
     });
 
     /* Hardware & EET Config Modal */
@@ -5475,8 +5650,8 @@
           ${r.locked
             ? `<button type="button" data-unlock-tk="${r.tIdx}" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[10px]">🔓 Mở khóa</button>`
             : `<button type="button" data-lock-tk="${r.tIdx}" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px]" title="Khóa phiếu này">🔒</button>
-               <button type="button" data-dec="${r.tIdx}:${r.iIdx}" class="px-2 py-0.5 rounded bg-stone-200 hover:bg-stone-300 font-extrabold">−1</button>
-               <button type="button" data-del="${r.tIdx}:${r.iIdx}" class="px-2 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-800 font-extrabold">✕</button>`}
+               <button type="button" data-dec="${r.tIdx}:${r.iIdx}" class="px-2 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 border border-stone-400 font-black text-xs">−1</button>
+               <button type="button" data-del="${r.tIdx}:${r.iIdx}" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs shadow">🗑️ Xóa</button>`}
         </div>
       </div>
     `).join("");
@@ -7804,6 +7979,130 @@
 
       uiRefreshHooks.push(renderWebResInbox);
       renderWebResInbox();
+    })();
+
+    /* ========================================================= */
+    /* V6.3 CONTROLLERS: 3D CRISP UI, 1-TAP FAST PRINT,          */
+    /* AND EASY 1-TAP ITEM DELETE IN CASHIER BILL                */
+    /* ========================================================= */
+    (function initV63ExperienceBoost() {
+      // 1. 3D Crisp High-Contrast Mode Toggle (Default ON)
+      const UI3D_KEY = "thien_long_ui_3d_crisp_v1";
+      let ui3dOn = localStorage.getItem(UI3D_KEY) !== "0";
+      function applyUi3d() {
+        document.body.classList.toggle("pos-3d-crisp", ui3dOn);
+        const btn = document.getElementById("toggle-3d-ui-btn");
+        const lbl = document.getElementById("ui-3d-lbl");
+        if (lbl) lbl.textContent = ui3dOn ? "3D Sắc Nét" : "Nền Phẳng";
+        if (btn) {
+          btn.className = ui3dOn
+            ? "px-2 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-300 text-xs font-extrabold text-white shadow"
+            : "px-2 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 border border-stone-400 text-xs font-bold text-stone-200";
+        }
+      }
+      applyUi3d();
+      document.getElementById("toggle-3d-ui-btn")?.addEventListener("click", () => {
+        ui3dOn = !ui3dOn;
+        localStorage.setItem(UI3D_KEY, ui3dOn ? "1" : "0");
+        applyUi3d();
+        toast(ui3dOn ? "✨ Đã bật giao diện 3D Sắc Nét (Chống nhầm)!" : "Đã chuyển về giao diện phẳng truyền thống.");
+      });
+
+      // 2. Fast 1-Tap Auto-Print Receipt Controller (Default ON)
+      const FAST_PRINT_KEY = "thien_long_fast_auto_print_v1";
+      const fpChk = document.getElementById("fast-auto-print-chk");
+      if (fpChk) {
+        fpChk.checked = localStorage.getItem(FAST_PRINT_KEY) !== "0";
+        fpChk.addEventListener("change", () => {
+          localStorage.setItem(FAST_PRINT_KEY, fpChk.checked ? "1" : "0");
+          toast(fpChk.checked ? "⚡ Đã bật In Nhanh 1 Chạm!" : "🖨️ Đã chuyển sang chế độ Xem trước trước khi in.");
+        });
+      }
+
+      window._showOrFastPrintReceipt = function (receiptObj) {
+        const printArea = document.getElementById("receipt-print-area");
+        const modal = document.getElementById("receipt-modal");
+        if (!printArea || !modal) return;
+        printArea.innerHTML = buildThermalReceiptHtml(receiptObj);
+        modal.classList.remove("hidden");
+
+        const fastOn = document.getElementById("fast-auto-print-chk")?.checked !== false;
+        if (fastOn) {
+          setTimeout(() => {
+            const closeAfter = () => {
+              modal.classList.add("hidden");
+              window.removeEventListener("afterprint", closeAfter);
+            };
+            window.addEventListener("afterprint", closeAfter);
+            window.print();
+            // Fallback auto-close if browser suppresses afterprint event
+            setTimeout(closeAfter, 1200);
+          }, 120);
+        }
+      };
+
+      // 3. Direct 1-Tap Delete / Decrement Wrong Item right inside Cashier Bill
+      document.getElementById("cashier-bill-items")?.addEventListener("click", e => {
+        const decBtn = e.target.closest("[data-cb-dec]");
+        const delBtn = e.target.closest("[data-cb-del]");
+        if (!decBtn && !delBtn) return;
+
+        const [ticketId, itemIdxStr] = (decBtn ? decBtn.dataset.cbDec : delBtn.dataset.cbDel).split("::");
+        const itemIdx = Number(itemIdxStr);
+        const tk = (appState.kitchen_tickets || []).find(t => t.id === ticketId);
+        const item = tk?.items?.[itemIdx];
+        if (!tk || !item) return;
+
+        const dish = resolveDishObj(item);
+        const lbl = dishName(dish);
+        const unitPrice = Number(item.price || 0);
+        const VOID_KEY = "thien_long_void_receipts_v1";
+
+        if (decBtn) {
+          if ((item.qty || 1) > 1) item.qty -= 1;
+          else {
+            tk.items.splice(itemIdx, 1);
+            if (tk.items.length === 0) tk.status = "void";
+          }
+          tk.updatedAt = Date.now();
+          appState.void_receipts = Array.isArray(appState.void_receipts) ? appState.void_receipts : [];
+          appState.void_receipts.unshift({
+            voidNo: "VD-" + Date.now().toString(36).toUpperCase(),
+            kind: "void_item",
+            tableId: cashierTable,
+            amountCzk: unitPrice,
+            amountEur: Number((unitPrice / rate()).toFixed(2)),
+            reason: `Thu ngân giảm 1x ${lbl} tại ${tableName(cashierTable)}`,
+            by: staffSession?.name || "Thu Ngân",
+            at: Date.now()
+          });
+          localStorage.setItem(VOID_KEY, JSON.stringify(appState.void_receipts.slice(0, 200)));
+          saveState(true);
+          renderAll();
+          toast(`✂️ Đã giảm 1x ${lbl} khỏi bill!`);
+        } else if (delBtn) {
+          if (!confirm(`Xóa ${item.qty}x "${lbl}" khỏi hóa đơn ${tableName(cashierTable)}?`)) return;
+          const totalAmt = unitPrice * Number(item.qty || 1);
+          tk.items.splice(itemIdx, 1);
+          if (tk.items.length === 0) tk.status = "void";
+          tk.updatedAt = Date.now();
+          appState.void_receipts = Array.isArray(appState.void_receipts) ? appState.void_receipts : [];
+          appState.void_receipts.unshift({
+            voidNo: "VD-" + Date.now().toString(36).toUpperCase(),
+            kind: "void_item",
+            tableId: cashierTable,
+            amountCzk: totalAmt,
+            amountEur: Number((totalAmt / rate()).toFixed(2)),
+            reason: `Thu ngân xóa ${item.qty || 1}x ${lbl} tại ${tableName(cashierTable)}`,
+            by: staffSession?.name || "Thu Ngân",
+            at: Date.now()
+          });
+          localStorage.setItem(VOID_KEY, JSON.stringify(appState.void_receipts.slice(0, 200)));
+          saveState(true);
+          renderAll();
+          toast(`🗑️ Đã xóa ${lbl} khỏi hóa đơn!`);
+        }
+      });
     })();
 
 renderAll();
