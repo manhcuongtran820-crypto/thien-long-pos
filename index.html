@@ -116,10 +116,21 @@
       border: 2px solid #94A3B8 !important;
       box-shadow: 0 5px 12px -3px rgba(15, 23, 42, 0.16), 0 3px 0 #CBD5E1 !important;
     }
-    body.pos-3d-crisp #waiter-menu-grid > div.border-\[\#B42318\] {
+    body.pos-3d-crisp #waiter-menu-grid > div.border-\[\#B42318\],
+    body.pos-3d-crisp #waiter-menu-grid > div.curry-red-card {
       background: linear-gradient(180deg, #FFF5F5 0%, #FEE2E2 100%) !important;
-      border-color: #B91C1C !important;
-      box-shadow: 0 5px 12px -3px rgba(185, 28, 28, 0.22), 0 3px 0 #DC2626 !important;
+      border-color: #DC2626 !important;
+      box-shadow: 0 5px 12px -3px rgba(220, 38, 38, 0.24), 0 3px 0 #DC2626 !important;
+    }
+    body.pos-3d-crisp #waiter-menu-grid > div.curry-yellow-card {
+      background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%) !important;
+      border-color: #D97706 !important;
+      box-shadow: 0 5px 12px -3px rgba(217, 119, 6, 0.24), 0 3px 0 #D97706 !important;
+    }
+    body.pos-3d-crisp #waiter-menu-grid > div.curry-green-card {
+      background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%) !important;
+      border-color: #059669 !important;
+      box-shadow: 0 5px 12px -3px rgba(5, 150, 105, 0.24), 0 3px 0 #059669 !important;
     }
     /* 3D Primary Action Buttons */
     body.pos-3d-crisp [data-add-draft],
@@ -217,7 +228,7 @@
         </div>
         <div>
           <div class="font-extrabold tracking-wide text-amber-200 leading-tight text-sm sm:text-base flex flex-wrap items-center gap-1.5">
-            <span>THIÊN LONG POS</span>
+            <span>THIÊN LONG POS</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-[#DFB758] text-stone-950 font-black">v6.4</span>
             <button type="button" id="cloud-status-pill" class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-900/90 text-amber-200 border border-amber-400 hover:brightness-110 transition">
               🟡 Chế độ Cục bộ (Offline/Local)
             </button>
@@ -2365,18 +2376,18 @@
       { id: "sp2", cat: "soups", al: "2, 4, 6", vi: "Súp Tom Kha Nước Cốt Dừa", cz: "Polévka Tom Kha", de: "Tom Kha Kokossuppe", variants: [{ l: "Gà / Kuřecí", p: 79 }, { l: "Tôm / Krevety", p: 89 }] },
       { id: "sp3", cat: "soups", al: "1, 6, 9, 11", vi: "Súp Mandu Thịt Heo", cz: "Polévka Mandu vepřové", de: "Schweinefleisch-Mandu-Suppe", variants: [{ l: "1 bát", p: 99 }] },
 
-      /* 🍛 MÓN CHÍNH */
-      { id: "mn1", cat: "mains", al: "1, 6, 11", vi: "Sốt Teriyaki Rau Củ", cz: "Teriyaki omáčka se zeleninou", de: "Teriyaki-Sauce mit Gemüse", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }, { l: "Hải sản / Mořské plody", p: 329 }] },
-      { id: "mn2", cat: "mains", al: "2, 4, 6", vi: "🔴 Cà Ri Đỏ Nước Cốt Dừa", cz: "Červené kari s kokosovým mlékem", de: "Rotes Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }] },
-      { id: "mn2_yellow", cat: "mains", al: "2, 4, 6", vi: "🟡 Cà Ri Vàng Nước Cốt Dừa", cz: "Žluté kari s kokosovým mlékem", de: "Gelbes Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }] },
-      { id: "mn2_green", cat: "mains", al: "2, 4, 6", vi: "🟢 Cà Ri Xanh Nước Cốt Dừa", cz: "Zelené kari s kokosovým mlékem", de: "Grünes Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }] },
-      { id: "mn3", cat: "mains", al: "1, 3, 6", vi: "Mì Xào", cz: "Smažené nudle", de: "Gebratene Nudeln", variants: [{ l: "Gà Tempura", p: 239 }, { l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Tofu", p: 199 }] },
-      { id: "mn4", cat: "mains", al: "3, 6", vi: "Cơm Rang", cz: "Smažená rýže", de: "Gebratener Reis", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Gà Tempura", p: 239 }, { l: "Tofu", p: 199 }] },
-      { id: "mn5", cat: "mains", al: "6, 11", vi: "Phở Xào", cz: "Smažené nudle Phở", de: "Gebratene Pho-Nudeln", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà Tempura", p: 239 }, { l: "Tofu", p: 199 }] },
-      { id: "mn6", cat: "mains", al: "1, 6, 11", vi: "Mì Udon Xào Teriyaki", cz: "Udon nudle Teriyaki", de: "Gebratene Udon Teriyaki", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 229 }, { l: "Bò / Hovězí", p: 219 }, { l: "Gà / Kuřecí", p: 199 }, { l: "Tofu", p: 189 }] },
-      { id: "mn7", cat: "mains", al: "3, 4, 5, 6", vi: "Pad Thai Xào", cz: "Smažené nudle Pad Thai", de: "Pad Thai Nudeln", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 219 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tofu", p: 189 }] },
-      { id: "mn8", cat: "mains", al: "1, 6, 7", vi: "Sốt Xoài Nhiệt Đới", cz: "Mangová omáčka", de: "Mangosauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }, { l: "Gà Tempura", p: 329 }, { l: "Tofu", p: 249 }] },
-      { id: "mn9", cat: "mains", al: "1, 5, 6, 7", vi: "Sốt Lạc (Đậu Phộng)", cz: "Arašídová omáčka", de: "Erdnusssauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }, { l: "Gà Tempura", p: 329 }, { l: "Tofu", p: 249 }] },
+      /* 🍛 MÓN CHÍNH — HÀNG 1: 3 MÓN CÀ RI (ĐỎ / VÀNG / XANH) XẾP LIỀN NHAU */
+      { id: "mn2", cat: "mains", order: 1, code: "501", al: "2, 4, 6", vi: "🔴 Cà Ri Đỏ Nước Cốt Dừa", cz: "Červené kari s kokosovým mlékem", de: "Rotes Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }] },
+      { id: "mn2_yellow", cat: "mains", order: 2, code: "502", al: "2, 4, 6", vi: "🟡 Cà Ri Vàng Nước Cốt Dừa", cz: "Žluté kari s kokosovým mlékem", de: "Gelbes Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }] },
+      { id: "mn2_green", cat: "mains", order: 3, code: "503", al: "2, 4, 6", vi: "🟢 Cà Ri Xanh Nước Cốt Dừa", cz: "Zelené kari s kokosovým mlékem", de: "Grünes Kokos-Curry mit Reis", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 249 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }] },
+      { id: "mn1", cat: "mains", order: 4, code: "504", al: "1, 6, 11", vi: "Sốt Teriyaki Rau Củ", cz: "Teriyaki omáčka se zeleninou", de: "Teriyaki-Sauce mit Gemüse", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 239 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà Tempura", p: 259 }, { l: "Tofu", p: 209 }, { l: "Hải sản / Mořské plody", p: 329 }] },
+      { id: "mn3", cat: "mains", order: 5, code: "505", al: "1, 3, 6", vi: "Mì Xào", cz: "Smažené nudle", de: "Gebratene Nudeln", variants: [{ l: "Gà Tempura", p: 239 }, { l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Tofu", p: 199 }] },
+      { id: "mn4", cat: "mains", order: 6, code: "506", al: "3, 6", vi: "Cơm Rang", cz: "Smažená rýže", de: "Gebratener Reis", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Gà Tempura", p: 239 }, { l: "Tofu", p: 199 }] },
+      { id: "mn5", cat: "mains", order: 7, code: "507", al: "6, 11", vi: "Phở Xào", cz: "Smažené nudle Phở", de: "Gebratene Pho-Nudeln", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 229 }, { l: "Gà / Kuřecí", p: 219 }, { l: "Tôm / Krevety", p: 249 }, { l: "Gà Tempura", p: 239 }, { l: "Tofu", p: 199 }] },
+      { id: "mn6", cat: "mains", order: 8, code: "508", al: "1, 6, 11", vi: "Mì Udon Xào Teriyaki", cz: "Udon nudle Teriyaki", de: "Gebratene Udon Teriyaki", variants: [{ l: "Vịt / Kachna", p: 299 }, { l: "Tôm / Krevety", p: 229 }, { l: "Bò / Hovězí", p: 219 }, { l: "Gà / Kuřecí", p: 199 }, { l: "Tofu", p: 189 }] },
+      { id: "mn7", cat: "mains", order: 9, code: "509", al: "3, 4, 5, 6", vi: "Pad Thai Xào", cz: "Smažené nudle Pad Thai", de: "Pad Thai Nudeln", variants: [{ l: "Tôm / Krevety", p: 249 }, { l: "Vịt / Kachna", p: 299 }, { l: "Bò / Hovězí", p: 219 }, { l: "Gà / Kuřecí", p: 229 }, { l: "Tofu", p: 189 }] },
+      { id: "mn8", cat: "mains", order: 10, code: "510", al: "1, 6, 7", vi: "Sốt Xoài Nhiệt Đới", cz: "Mangová omáčka", de: "Mangosauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }, { l: "Gà Tempura", p: 329 }, { l: "Tofu", p: 249 }] },
+      { id: "mn9", cat: "mains", order: 11, code: "511", al: "1, 5, 6, 7", vi: "Sốt Lạc (Đậu Phộng)", cz: "Arašídová omáčka", de: "Erdnusssauce mit Reis", variants: [{ l: "Vịt / Kachna", p: 329 }, { l: "Bò / Hovězí", p: 289 }, { l: "Gà / Kuřecí", p: 279 }, { l: "Tôm / Krevety", p: 299 }, { l: "Gà Tempura", p: 329 }, { l: "Tofu", p: 249 }] },
 
       /* 🍚 ĐỒ ĂN KÈM */
       { id: "sd1", cat: "sides", al: "1, 3, 7", vi: "Phô Mai Chiên", cz: "Smažený sýr", de: "Frittierter Käse", variants: [{ l: "1 phần", p: 59 }] },
@@ -2606,6 +2617,19 @@
             found.de = defDish.de;
             addedCount++;
           }
+          // Đồng bộ nhãn "Gà giòn" cũ thành "Gà Tempura" và xóa trùng lặp nếu đã có cả hai
+          const hasTempura = found.variants.some(v => /tempura/i.test(String(v.l || "")));
+          found.variants = found.variants.filter(v => {
+            const isOldGion = /^gà giòn(\s*\/\s*řízek)?$/i.test(String(v.l || "").trim());
+            if (isOldGion && hasTempura) return false;
+            return true;
+          }).map(v => {
+            if (/^gà giòn(\s*\/\s*řízek)?$/i.test(String(v.l || "").trim())) {
+              return { ...v, l: "Gà Tempura" };
+            }
+            return v;
+          });
+
           // Append any missing variants (e.g. Hải sản on Teriyaki, Tofu on Xoài/Lạc) without altering existing prices
           const existingLabels = new Set(found.variants.map(v => String(v.l || "").toLowerCase().trim()));
           defDish.variants.forEach(dv => {
@@ -2620,6 +2644,31 @@
           });
         }
       });
+
+      // Đồng bộ thứ tự & mã số cho nhóm Món Chính để 3 món Cà Ri (Đỏ / Vàng / Xanh) luôn xếp liền nhau trên cùng 1 hàng (#501, #502, #503)
+      const MAINS_CANONICAL_ORDER = ["mn2", "mn2_yellow", "mn2_green", "mn1", "mn3", "mn4", "mn5", "mn6", "mn7", "mn8", "mn9"];
+      const mainsItems = result.filter(m => m.cat === "mains");
+      const rRed = mainsItems.find(m => m.id === "mn2");
+      const rYel = mainsItems.find(m => m.id === "mn2_yellow");
+      const rGrn = mainsItems.find(m => m.id === "mn2_green");
+      const curriesMisaligned = (rRed && rYel && rGrn) && (
+        Number(rRed.order) !== 1 || Number(rYel.order) !== 2 || Number(rGrn.order) !== 3
+      );
+      if (curriesMisaligned) {
+        let nextOrder = MAINS_CANONICAL_ORDER.length + 1;
+        mainsItems.forEach(m => {
+          const canonIdx = MAINS_CANONICAL_ORDER.indexOf(m.id);
+          if (canonIdx !== -1) {
+            m.order = canonIdx + 1;
+            m.code = String(501 + canonIdx);
+          } else {
+            m.order = nextOrder;
+            m.code = String(500 + nextOrder);
+            nextOrder++;
+          }
+        });
+      }
+
       return { menu: result, addedCount };
     }
 
@@ -3240,11 +3289,36 @@
               </button>`).join("")}</div>`
           : "";
 
+        const isRedCurry = m.id === "mn2" || /cà ri đỏ|červené kari/i.test(`${m.vi || ""} ${m.cz || ""}`);
+        const isYellowCurry = m.id === "mn2_yellow" || /cà ri vàng|žluté kari/i.test(`${m.vi || ""} ${m.cz || ""}`);
+        const isGreenCurry = m.id === "mn2_green" || /cà ri xanh|zelené kari/i.test(`${m.vi || ""} ${m.cz || ""}`);
+        let cardCls = "border-stone-200 bg-white";
+        let titleColorCls = "text-[#0A291D]";
+        let codeBadgeCls = "bg-[#0A291D] text-[#DFB758]";
+        if (isOut) {
+          cardCls = "opacity-55 bg-stone-200 border-stone-300";
+        } else if (m.cat === "hot_skillet") {
+          cardCls = "border-[#B42318] bg-red-50/40";
+          titleColorCls = "text-[#B42318]";
+        } else if (isRedCurry) {
+          cardCls = "curry-red-card border-red-600 bg-red-50";
+          titleColorCls = "text-[#B91C1C]";
+          codeBadgeCls = "bg-[#B91C1C] text-white";
+        } else if (isYellowCurry) {
+          cardCls = "curry-yellow-card border-amber-500 bg-amber-50";
+          titleColorCls = "text-[#B45309]";
+          codeBadgeCls = "bg-[#D97706] text-white";
+        } else if (isGreenCurry) {
+          cardCls = "curry-green-card border-emerald-600 bg-emerald-50";
+          titleColorCls = "text-[#047857]";
+          codeBadgeCls = "bg-[#059669] text-white";
+        }
+
         return `
-          <div class="p-3 rounded-xl border ${isOut ? "opacity-55 bg-stone-200 border-stone-300" : (m.cat === "hot_skillet" ? "border-[#B42318] bg-red-50/40" : "border-stone-200 bg-white")} flex flex-col justify-between">
+          <div class="p-3 rounded-xl border ${cardCls} flex flex-col justify-between">
             <div>
               <div class="flex items-start justify-between gap-1">
-                <div class="font-extrabold text-sm text-[#0A291D] leading-snug flex items-center gap-1.5 flex-wrap"><span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#0A291D] text-[#DFB758] font-black">#${m.code || m.order || ""}</span><span>${dishName(m)}</span></div>
+                <div class="font-extrabold text-sm ${titleColorCls} leading-snug flex items-center gap-1.5 flex-wrap"><span class="font-mono text-[10px] px-1.5 py-0.5 rounded ${codeBadgeCls} font-black">#${m.code || m.order || ""}</span><span>${dishName(m)}</span></div>
                 ${isOut ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-red-700 text-white shrink-0">HẾT MÓN</span>` : ""}
               </div>
               <div class="text-[11px] text-stone-500">${m.cz} ${m.al ? `• Alergeny: ${m.al}` : ""}</div>
