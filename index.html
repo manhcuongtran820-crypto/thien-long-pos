@@ -228,7 +228,7 @@
         </div>
         <div>
           <div class="font-extrabold tracking-wide text-amber-200 leading-tight text-sm sm:text-base flex flex-wrap items-center gap-1.5">
-            <span>THIÊN LONG POS</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-[#DFB758] text-stone-950 font-black">v6.4</span>
+            <span>THIÊN LONG POS</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-[#DFB758] text-stone-950 font-black">v6.5</span>
             <button type="button" id="cloud-status-pill" class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-900/90 text-amber-200 border border-amber-400 hover:brightness-110 transition">
               🟡 Chế độ Cục bộ (Offline/Local)
             </button>
@@ -335,9 +335,22 @@
             <button type="button" id="voice-order-btn" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#B42318] hover:bg-red-700 text-white font-extrabold text-xs whitespace-nowrap shadow-sm flex items-center justify-center gap-1.5 transition">
               <span>🎤</span><span id="voice-order-lbl">Gọi Món Giọng Nói</span>
             </button>
+            <button type="button" id="waiter-reorder-toggle-btn" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 border border-amber-700 font-extrabold text-xs whitespace-nowrap shadow-sm flex items-center gap-1" title="Chủ động hoán đổi, đưa món hay gọi lên đầu thực đơn">
+              <span>⇅</span><span id="waiter-reorder-btn-lbl">Sắp Xếp Món</span>
+            </button>
             <button type="button" id="open-custom-item-btn" class="px-3 py-2 rounded-xl bg-[#0A291D] hover:bg-[#134632] text-[#DFB758] font-extrabold text-xs whitespace-nowrap shadow-sm">
               ✏️ + Ngoài menu
             </button>
+          </div>
+        </div>
+        <!-- Waiter Menu Reorder Mode Helper Bar -->
+        <div id="waiter-reorder-bar" class="hidden mb-2.5 p-2.5 rounded-xl bg-amber-100 border-2 border-amber-600 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div id="waiter-reorder-hint" class="font-bold leading-snug">
+            ⇅ <strong>CHẾ ĐỘ HOÁN ĐỔI VỊ TRÍ MÓN:</strong> Bấm <strong>⭐ Ghim</strong> hoặc <strong>⬆️ Đầu</strong> để đẩy món gọi nhiều lên đầu, bấm <strong>◀ ▶</strong> để dịch chuyển, hoặc chạm <strong>⇄ Đổi chỗ</strong> ở 2 món bất kỳ để tráo vị trí trực tiếp.
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="waiter-reorder-cancel-swap-btn" class="hidden px-2.5 py-1.5 rounded-lg bg-white border border-amber-600 text-amber-950 font-extrabold">Hủy chọn</button>
+            <button type="button" id="waiter-reorder-done-btn" class="px-3 py-1.5 rounded-lg bg-[#134632] hover:bg-[#0A291D] text-[#DFB758] font-extrabold shadow">✅ Xong Sắp Xếp</button>
           </div>
         </div>
         <!-- Voice Order Live Transcript & Feedback Bar -->
@@ -434,7 +447,7 @@
         <h2 class="text-lg sm:text-xl font-extrabold text-[#DFB758] flex items-center gap-2">
           <span>🔥</span><span data-i18n="kds_heading">MÀN HÌNH BẾP (KDS) — ĐƠN CHẾ BIẾN TRỰC TIẾP</span>
         </h2>
-        <p class="text-xs text-emerald-200 mt-0.5" data-i18n="kds_sub">Chạm vào từng món để gạch xong, hoặc bấm nút trạng thái phiếu để báo phục vụ. Thời gian chờ tự động đổi màu cảnh báo.</p>
+        <p class="text-xs text-emerald-200 mt-0.5" data-i18n="kds_sub">Chạm vào từng món để gạch xong, hoặc bấm nút trạng thái phiếu để báo phục vụ. <strong class="text-[#DFB758]">🔔 Chỉ kêu chuông khi có món ăn vào Bếp (🔇 Nước Quầy Bar không kêu).</strong></p>
       </div>
       <div class="flex flex-col items-end gap-2">
         <div class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold bg-[#061A12] p-1 rounded-xl border border-[#DFB758]/40">
@@ -2567,7 +2580,9 @@
     let selectedVariants = {};
     let draftOrder = [];
     let kdsFilter = "all";
-    let kdsStation = localStorage.getItem("thien_long_kds_station_v1") || "all";
+    let kdsStation = localStorage.getItem("thien_long_kds_station_v1") || "kitchen";
+    let waiterReorderMode = false;
+    let swapSourceDishId = null;
     let cashierTable = "B2";
     let cashierDiscount = 0;
     let cashierPayMethod = "card_terminal";
@@ -2595,7 +2610,7 @@
       }));
     }
 
-    function mergeMissingDefaultMenu(existingList, deletedIds) {
+    function mergeMissingDefaultMenu(existingList, deletedIds, preserveCustomOrder = false) {
       const delSet = new Set(toArray(deletedIds));
       const result = existingList.map(m => ({ ...m, variants: toArray(m.variants) }));
       const byId = new Map(result.map(m => [m.id, m]));
@@ -2651,8 +2666,8 @@
       const rRed = mainsItems.find(m => m.id === "mn2");
       const rYel = mainsItems.find(m => m.id === "mn2_yellow");
       const rGrn = mainsItems.find(m => m.id === "mn2_green");
-      const curriesMisaligned = (rRed && rYel && rGrn) && (
-        Number(rRed.order) !== 1 || Number(rYel.order) !== 2 || Number(rGrn.order) !== 3
+      const curriesMisaligned = !preserveCustomOrder && (rRed && rYel && rGrn) && (
+        Number(rYel.order) >= 8 || Number(rGrn.order) >= 8
       );
       if (curriesMisaligned) {
         let nextOrder = MAINS_CANONICAL_ORDER.length + 1;
@@ -2705,13 +2720,13 @@
       });
     }
 
-    function normalizeMenu(rawMenu, fallbackMenu, deletedIds) {
+    function normalizeMenu(rawMenu, fallbackMenu, deletedIds, preserveCustomOrder = false) {
       const arr = toArray(rawMenu).map(m => ({
         ...m,
         variants: toArray(m.variants)
       })).filter(m => m.id && m.variants.length > 0);
       if (!arr.length) return ensureMenuCodesAndOrder(fallbackMenu);
-      return ensureMenuCodesAndOrder(mergeMissingDefaultMenu(arr, deletedIds).menu);
+      return ensureMenuCodesAndOrder(mergeMissingDefaultMenu(arr, deletedIds, preserveCustomOrder).menu);
     }
 
     function normalizeState(raw) {
@@ -2731,7 +2746,7 @@
       const rawSoldOut = raw.sold_out !== undefined ? raw.sold_out : raw.outOfStockIds;
       return {
         deleted_dish_ids: toArray(raw.deleted_dish_ids),
-        menu: normalizeMenu(raw.menu, base.menu, raw.deleted_dish_ids),
+        menu: normalizeMenu(raw.menu, base.menu, raw.deleted_dish_ids, !!(raw.settings && raw.settings.customMenuOrder)),
         custom_tables: tbls,
         role_pins: Object.assign({}, rolePins),
         sold_out: toArray(rawSoldOut),
@@ -2958,13 +2973,15 @@
     });
 
     function applyIncomingState(incoming) {
-      const prevNew = appState.kitchen_tickets.filter(t => t.status === "new").length;
-      const prevReady = appState.kitchen_tickets.filter(t => t.status === "ready").length;
+      const prevKitchenNewIds = new Set(appState.kitchen_tickets.filter(t => t.status === "new" && isKitchenTicket(t)).map(t => t.id));
+      const prevKitchenReadyIds = new Set(appState.kitchen_tickets.filter(t => t.status === "ready" && isKitchenTicket(t)).map(t => t.id));
       const prevResIds = new Set((appState.reservations || []).map(r => r.id));
       appState = normalizeState(incoming);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
-      if (appState.kitchen_tickets.filter(t => t.status === "new").length > prevNew) playChime("new");
-      if (appState.kitchen_tickets.filter(t => t.status === "ready").length > prevReady) playChime("ready");
+      const hasNewKitchenFood = appState.kitchen_tickets.some(t => t.status === "new" && isKitchenTicket(t) && !prevKitchenNewIds.has(t.id));
+      const hasNewKitchenReady = appState.kitchen_tickets.some(t => t.status === "ready" && isKitchenTicket(t) && !prevKitchenReadyIds.has(t.id));
+      if (hasNewKitchenFood) playChime("new");
+      if (hasNewKitchenReady) playChime("ready");
       const newRes = (appState.reservations || []).filter(r => r.status === "booked" && !prevResIds.has(r.id));
       if (newRes.length > 0) {
         playChime("ready");
@@ -3270,12 +3287,42 @@
         if (!q) return true;
         return `${m.code || ""} ${m.vi} ${m.cz} ${m.de}`.toLowerCase().includes(q);
       }).sort((a, b) => {
+        const aPin = a.pinnedTop ? 1 : 0;
+        const bPin = b.pinnedTop ? 1 : 0;
+        if (aPin !== bPin) return bPin - aPin;
+        if (aPin && bPin) {
+          const pd = (Number(a.pinOrder) || 999) - (Number(b.pinOrder) || 999);
+          if (pd !== 0) return pd;
+        }
         if (selectedCat === "all") {
           const cd = (catRank[a.cat] || 99) - (catRank[b.cat] || 99);
           if (cd !== 0) return cd;
         }
         return (Number(a.order) || 999) - (Number(b.order) || 999);
       });
+      window._lastWaiterFilteredIds = filtered.map(x => x.id);
+
+      // Update Reorder Mode Toolbar UI
+      const roBtn = document.getElementById("waiter-reorder-toggle-btn");
+      const roLbl = document.getElementById("waiter-reorder-btn-lbl");
+      const roBar = document.getElementById("waiter-reorder-bar");
+      const roHint = document.getElementById("waiter-reorder-hint");
+      const roCancelSwap = document.getElementById("waiter-reorder-cancel-swap-btn");
+      if (roBtn && roLbl && roBar) {
+        roLbl.textContent = waiterReorderMode ? "Đang Sắp Xếp ✓" : "Sắp Xếp Món";
+        roBtn.className = waiterReorderMode
+          ? "px-3 py-2 rounded-xl bg-[#134632] text-[#DFB758] border-2 border-[#DFB758] font-extrabold text-xs whitespace-nowrap shadow-md flex items-center gap-1"
+          : "px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 border border-amber-700 font-extrabold text-xs whitespace-nowrap shadow-sm flex items-center gap-1";
+        roBar.classList.toggle("hidden", !waiterReorderMode);
+        if (swapSourceDishId) {
+          const srcDish = appState.menu.find(x => x.id === swapSourceDishId);
+          roHint.innerHTML = `🔄 <strong>Đang chọn đổi vị trí:</strong> <span class="px-1.5 py-0.5 rounded bg-blue-700 text-white">${srcDish ? dishName(srcDish) : swapSourceDishId}</span> — Hãy chạm nút <strong>⇄ Đổi vào đây</strong> ở món thứ 2 để hoán đổi!`;
+          roCancelSwap?.classList.remove("hidden");
+        } else {
+          roHint.innerHTML = `⇅ <strong>CHẾ ĐỘ HOÁN ĐỔI VỊ TRÍ MÓN:</strong> Bấm <strong>⭐ Ghim</strong> hoặc <strong>⬆️ Đầu</strong> để đẩy món gọi nhiều lên đầu, bấm <strong>◀ ▶</strong> để dịch chuyển, hoặc chạm <strong>⇄ Đổi chỗ</strong> ở 2 món bất kỳ để tráo vị trí trực tiếp.`;
+          roCancelSwap?.classList.add("hidden");
+        }
+      }
 
       const mGrid = document.getElementById("waiter-menu-grid");
       mGrid.innerHTML = filtered.map(m => {
@@ -3314,16 +3361,33 @@
           codeBadgeCls = "bg-[#059669] text-white";
         }
 
+        const isSwapSrc = waiterReorderMode && swapSourceDishId === m.id;
+        const pinBadgeHtml = m.pinnedTop
+          ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-stone-950 border border-amber-700 shrink-0">⭐ HAY GỌI</span>`
+          : "";
+        const reorderControlsHtml = waiterReorderMode ? `
+            <div class="mt-2.5 pt-2 border-t-2 border-dashed border-amber-400 flex flex-wrap items-center gap-1 text-[11px]">
+              <button type="button" data-ro-pin="${m.id}" class="px-2 py-1 rounded-lg font-extrabold border ${m.pinnedTop ? "bg-amber-400 text-stone-950 border-amber-700" : "bg-white text-stone-700 border-stone-400"}" title="Ghim món hay gọi lên đầu thực đơn">${m.pinnedTop ? "★ Bỏ ghim" : "⭐ Ghim"}</button>
+              <button type="button" data-ro-top="${m.id}" class="px-2 py-1 rounded-lg bg-[#134632] text-[#DFB758] font-extrabold" title="Đưa thẳng lên vị trí #1">⬆️ Đầu</button>
+              <button type="button" data-ro-step="${m.id}" data-dir="-1" class="px-2 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-900 font-black" title="Dịch lên trước">◀</button>
+              <button type="button" data-ro-step="${m.id}" data-dir="1" class="px-2 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-900 font-black" title="Dịch xuống sau">▶</button>
+              <button type="button" data-ro-swap="${m.id}" class="flex-1 px-2 py-1 rounded-lg font-extrabold ${isSwapSrc ? "bg-blue-700 text-white ring-2 ring-blue-300" : (swapSourceDishId ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "bg-blue-100 hover:bg-blue-200 text-blue-950 border border-blue-400")}">${isSwapSrc ? "✓ Đang chọn" : (swapSourceDishId ? "⇄ Đổi vào đây" : "⇄ Đổi chỗ")}</button>
+            </div>` : "";
+
         return `
-          <div class="p-3 rounded-xl border ${cardCls} flex flex-col justify-between">
+          <div class="p-3 rounded-xl border ${cardCls} ${isSwapSrc ? "ring-4 ring-blue-500" : ""} flex flex-col justify-between">
             <div>
               <div class="flex items-start justify-between gap-1">
                 <div class="font-extrabold text-sm ${titleColorCls} leading-snug flex items-center gap-1.5 flex-wrap"><span class="font-mono text-[10px] px-1.5 py-0.5 rounded ${codeBadgeCls} font-black">#${m.code || m.order || ""}</span><span>${dishName(m)}</span></div>
-                ${isOut ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-red-700 text-white shrink-0">HẾT MÓN</span>` : ""}
+                <div class="flex items-center gap-1 shrink-0">
+                  ${pinBadgeHtml}
+                  ${isOut ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-red-700 text-white shrink-0">HẾT MÓN</span>` : ""}
+                </div>
               </div>
               <div class="text-[11px] text-stone-500">${m.cz} ${m.al ? `• Alergeny: ${m.al}` : ""}</div>
               ${variantsHtml}
             </div>
+            ${waiterReorderMode ? reorderControlsHtml : `
             <div class="flex items-center justify-between mt-3 pt-2 border-t border-stone-200/80">
               <div>
                 <div class="font-extrabold text-[#B42318] text-sm">${czk(v.p)}</div>
@@ -3332,7 +3396,7 @@
               <button type="button" ${isOut ? "disabled" : ""} data-add-draft="${m.id}" class="px-3 py-1.5 rounded-xl ${isOut ? "bg-stone-400 cursor-not-allowed" : "bg-[#134632] hover:bg-[#0A291D]"} text-amber-200 font-extrabold text-xs shadow-sm">
                 ${isOut ? "Tạm hết" : "+ Thêm"}
               </button>
-            </div>
+            </div>`}
           </div>
         `;
       }).join("");
@@ -3394,6 +3458,14 @@
       return !!(dish && (dish.cat === "drinks" || String(dish.cat || "").startsWith("drinks_")));
     }
 
+    function isKitchenTicket(tk) {
+      if (!tk) return false;
+      if (tk.station === "bar") return false;
+      if (String(tk.id || "").startsWith("BAR-")) return false;
+      if (tk.station === "kitchen") return true;
+      return getTicketStationItems(tk, "kitchen").length > 0;
+    }
+
     function logOrderHistory(entry) {
       appState.order_history = Array.isArray(appState.order_history) ? appState.order_history : [];
       appState.order_history.unshift({
@@ -3433,7 +3505,7 @@
       const cookCount = stationActive.filter(t => t.status === "cooking").length;
       const readyCount = stationActive.filter(t => t.status === "ready").length;
 
-      document.getElementById("kds-badge").textContent = allActive.filter(t => t.status === "new" || t.status === "cooking").length;
+      document.getElementById("kds-badge").textContent = kitchenTickets.filter(t => t.status === "new" || t.status === "cooking").length;
       document.getElementById("kds-count-all").textContent = stationActive.length;
       document.getElementById("kds-count-new").textContent = newCount;
       document.getElementById("kds-count-cooking").textContent = cookCount;
@@ -4438,7 +4510,7 @@
       draftOrder = [];
       document.getElementById("waiter-order-note").value = "";
       saveState(true);
-      playChime("new");
+      if (foodItems.length > 0) playChime("new");
       toast(`✅ Đã tách & gửi: ${createdIds.join(" + ")} (${tableName(selectedTable)})!`);
       renderAll();
     });
@@ -4506,7 +4578,7 @@
       else if (tk.status === "cooking") {
         tk.status = "ready";
         tk.items.forEach(i => i.done = true);
-        playChime("ready");
+        if (isKitchenTicket(tk)) playChime("ready");
         toast(`✅ ${tableName(tk.tableId)} (#${tk.id}) ĐÃ XONG MÓN — Mời phục vụ!`);
       } else if (tk.status === "ready") {
         tk.status = "served";
@@ -5124,7 +5196,7 @@
 
     document.getElementById("sync-full-menu-btn")?.addEventListener("click", () => {
       appState.deleted_dish_ids = [];
-      const merged = mergeMissingDefaultMenu(appState.menu, []);
+      const merged = mergeMissingDefaultMenu(appState.menu, [], !!appState.settings.customMenuOrder);
       appState.menu = merged.menu;
       saveState(true, true);
       renderAll();
@@ -6015,6 +6087,7 @@
           const tmp = siblings[curIdx].order;
           siblings[curIdx].order = siblings[swapIdx].order;
           siblings[swapIdx].order = tmp;
+          appState.settings.customMenuOrder = true;
           saveState(true, true);
           renderAll();
         }
@@ -8175,6 +8248,205 @@
           saveState(true);
           renderAll();
           toast(`🗑️ Đã xóa ${lbl} khỏi hóa đơn!`);
+        }
+      });
+    })();
+
+    /* ========================================================= */
+    /* V6.5 CONTROLLER: WAITER MENU REORDER / PIN / DIRECT SWAP  */
+    /* ========================================================= */
+    (function initWaiterMenuReorder() {
+      function normalizeCategoryOrders(catId) {
+        const sibs = appState.menu
+          .filter(m => m.cat === catId)
+          .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+        sibs.forEach((m, idx) => { m.order = idx + 1; });
+        return sibs;
+      }
+
+      function normalizePinnedOrders() {
+        const pins = appState.menu
+          .filter(m => m.pinnedTop)
+          .sort((a, b) => (Number(a.pinOrder) || 999) - (Number(b.pinOrder) || 999));
+        pins.forEach((m, idx) => { m.pinOrder = idx + 1; });
+        return pins;
+      }
+
+      function commitMenuOrder(msg) {
+        appState.settings.customMenuOrder = true;
+        saveState(true, true);
+        renderAll();
+        if (msg) toast(msg);
+      }
+
+      document.getElementById("waiter-reorder-toggle-btn")?.addEventListener("click", () => {
+        waiterReorderMode = !waiterReorderMode;
+        swapSourceDishId = null;
+        renderWaiter();
+        if (waiterReorderMode) {
+          toast("⇅ Đã bật chế độ Sắp Xếp Món — hãy đưa các món hay gọi lên đầu!");
+        }
+      });
+
+      document.getElementById("waiter-reorder-done-btn")?.addEventListener("click", () => {
+        waiterReorderMode = false;
+        swapSourceDishId = null;
+        renderWaiter();
+        toast("✅ Đã lưu thứ tự thực đơn mới & đồng bộ các máy!");
+      });
+
+      document.getElementById("waiter-reorder-cancel-swap-btn")?.addEventListener("click", () => {
+        swapSourceDishId = null;
+        renderWaiter();
+      });
+
+      document.getElementById("waiter-menu-grid")?.addEventListener("click", e => {
+        if (!waiterReorderMode) return;
+
+        // 1. Pin / Unpin dish to top (⭐ Ghim)
+        const pinBtn = e.target.closest("[data-ro-pin]");
+        if (pinBtn) {
+          const d = appState.menu.find(x => x.id === pinBtn.dataset.roPin);
+          if (!d) return;
+          if (d.pinnedTop) {
+            d.pinnedTop = false;
+            delete d.pinOrder;
+            normalizePinnedOrders();
+            commitMenuOrder(`Đã bỏ ghim "${dishName(d)}"`);
+          } else {
+            const pins = normalizePinnedOrders();
+            pins.forEach(p => { p.pinOrder = (Number(p.pinOrder) || 1) + 1; });
+            d.pinnedTop = true;
+            d.pinOrder = 1;
+            commitMenuOrder(`⭐ Đã ghim "${dishName(d)}" lên đầu thực đơn!`);
+          }
+          return;
+        }
+
+        // 2. Jump immediately to #1 (⬆️ Đầu)
+        const topBtn = e.target.closest("[data-ro-top]");
+        if (topBtn) {
+          const d = appState.menu.find(x => x.id === topBtn.dataset.roTop);
+          if (!d) return;
+          const sibs = normalizeCategoryOrders(d.cat);
+          sibs.forEach(s => { if (s.id !== d.id) s.order = (Number(s.order) || 1) + 1; });
+          d.order = 1;
+          normalizeCategoryOrders(d.cat);
+
+          const hasPinnedInScope = appState.menu.some(x => x.pinnedTop && (selectedCat === "all" || x.cat === selectedCat));
+          if (selectedCat === "all" || d.pinnedTop || hasPinnedInScope) {
+            const pins = normalizePinnedOrders();
+            pins.forEach(p => { if (p.id !== d.id) p.pinOrder = (Number(p.pinOrder) || 1) + 1; });
+            d.pinnedTop = true;
+            d.pinOrder = 1;
+            normalizePinnedOrders();
+          }
+          swapSourceDishId = null;
+          commitMenuOrder(`⬆️ Đã đưa "${dishName(d)}" lên vị trí ĐẦU TIÊN!`);
+          return;
+        }
+
+        // 3. Step Left/Up or Right/Down (◀ / ▶)
+        const stepBtn = e.target.closest("[data-ro-step]");
+        if (stepBtn) {
+          const id = stepBtn.dataset.roStep;
+          const dir = Number(stepBtn.dataset.dir);
+          const visIds = window._lastWaiterFilteredIds || [];
+          const curIdx = visIds.indexOf(id);
+          const targetIdx = curIdx + dir;
+          if (curIdx < 0 || targetIdx < 0 || targetIdx >= visIds.length) return;
+
+          const a = appState.menu.find(x => x.id === visIds[curIdx]);
+          const b = appState.menu.find(x => x.id === visIds[targetIdx]);
+          if (!a || !b) return;
+
+          if (a.pinnedTop && b.pinnedTop) {
+            normalizePinnedOrders();
+            const tmp = a.pinOrder;
+            a.pinOrder = b.pinOrder;
+            b.pinOrder = tmp;
+          } else if (a.cat === b.cat) {
+            normalizeCategoryOrders(a.cat);
+            const tmpOrd = a.order;
+            a.order = b.order;
+            b.order = tmpOrd;
+            const tmpPin = !!a.pinnedTop;
+            const tmpPinOrd = a.pinOrder;
+            a.pinnedTop = !!b.pinnedTop;
+            a.pinOrder = b.pinOrder;
+            b.pinnedTop = tmpPin;
+            b.pinOrder = tmpPinOrd;
+            normalizePinnedOrders();
+          } else if (dir < 0) {
+            // Moving up across category boundary in "Tất cả" → pin right after existing pinned items
+            const pins = normalizePinnedOrders();
+            a.pinnedTop = true;
+            a.pinOrder = pins.length + 1;
+          } else {
+            toast("💡 Chọn đúng danh mục (hoặc bấm ⭐ Ghim) để sắp xếp món khác nhóm!", "bg-amber-900 border-amber-400 text-amber-100");
+            return;
+          }
+          swapSourceDishId = null;
+          commitMenuOrder(`⇅ Đã dịch chuyển "${dishName(a)}"!`);
+          return;
+        }
+
+        // 4. Direct 2-Tap Swap (⇄ Đổi chỗ)
+        const swapBtn = e.target.closest("[data-ro-swap]");
+        if (swapBtn) {
+          const id = swapBtn.dataset.roSwap;
+          if (!swapSourceDishId) {
+            swapSourceDishId = id;
+            renderWaiter();
+            return;
+          }
+          if (swapSourceDishId === id) {
+            swapSourceDishId = null;
+            renderWaiter();
+            return;
+          }
+          const a = appState.menu.find(x => x.id === swapSourceDishId);
+          const b = appState.menu.find(x => x.id === id);
+          swapSourceDishId = null;
+          if (!a || !b) { renderWaiter(); return; }
+
+          if (a.cat === b.cat) {
+            normalizeCategoryOrders(a.cat);
+            const tmpOrd = a.order;
+            a.order = b.order;
+            b.order = tmpOrd;
+            const tmpPin = !!a.pinnedTop;
+            const tmpPinOrd = a.pinOrder;
+            a.pinnedTop = !!b.pinnedTop;
+            a.pinOrder = b.pinOrder;
+            b.pinnedTop = tmpPin;
+            b.pinOrder = tmpPinOrd;
+            normalizePinnedOrders();
+            commitMenuOrder(`⇄ Đã hoán đổi "${dishName(a)}" ⇄ "${dishName(b)}"!`);
+          } else if (a.pinnedTop && b.pinnedTop) {
+            normalizePinnedOrders();
+            const tmpP = a.pinOrder;
+            a.pinOrder = b.pinOrder;
+            b.pinOrder = tmpP;
+            commitMenuOrder(`⇄ Đã hoán đổi "${dishName(a)}" ⇄ "${dishName(b)}"!`);
+          } else if (a.pinnedTop !== b.pinnedTop) {
+            normalizePinnedOrders();
+            const pinned = a.pinnedTop ? a : b;
+            const unpinned = a.pinnedTop ? b : a;
+            unpinned.pinnedTop = true;
+            unpinned.pinOrder = pinned.pinOrder || 1;
+            pinned.pinnedTop = false;
+            delete pinned.pinOrder;
+            normalizePinnedOrders();
+            commitMenuOrder(`⇄ Đã hoán đổi vị trí ghim "${dishName(a)}" ⇄ "${dishName(b)}"!`);
+          } else {
+            // Two unpinned dishes in different categories (viewed in "Tất cả"): pin both at top in swapped order
+            const pins = normalizePinnedOrders();
+            const basePin = pins.length + 1;
+            b.pinnedTop = true; b.pinOrder = basePin;
+            a.pinnedTop = true; a.pinOrder = basePin + 1;
+            commitMenuOrder(`⭐ Đã ghim & xếp "${dishName(b)}" và "${dishName(a)}" lên đầu mục Tất cả!`);
+          }
         }
       });
     })();
