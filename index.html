@@ -228,7 +228,7 @@
         </div>
         <div>
           <div class="font-extrabold tracking-wide text-amber-200 leading-tight text-sm sm:text-base flex flex-wrap items-center gap-1.5">
-            <span>THIÊN LONG POS</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-[#DFB758] text-stone-950 font-black">v6.5</span>
+            <span>THIÊN LONG POS</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-[#DFB758] text-stone-950 font-black">v6.6</span>
             <button type="button" id="cloud-status-pill" class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-900/90 text-amber-200 border border-amber-400 hover:brightness-110 transition">
               🟡 Chế độ Cục bộ (Offline/Local)
             </button>
@@ -537,6 +537,9 @@
             <div id="cashier-table-title" class="font-extrabold text-lg text-[#DFB758]">Bàn 1</div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="open-einvoice-from-cashier-btn" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-300 text-xs font-extrabold shadow" title="Xuất hóa đơn điện tử chuẩn Séc (ISDOC) &amp; Châu Âu (EN 16931) — Có tra cứu IČO ARES">
+              🇪🇺 E-Invoice (IČO)
+            </button>
             <button type="button" id="toggle-vat-bill-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-500 text-xs font-extrabold" title="Bật/tắt bảng tách thuế DPH 12%/21% trên hóa đơn 80mm">
               🧾 Neplátce DPH
             </button>
@@ -1091,6 +1094,37 @@
       <div id="rep-summary-body" class="grid grid-cols-1 lg:grid-cols-12 gap-3"></div>
     </div>
 
+    <!-- V6.6 PANEL: QUẢN LÝ HÓA ĐƠN ĐIỆN TỬ E-INVOICE CHUẨN SÉC (ISDOC 6.0.2) & CHÂU ÂU (EN 16931 UBL) + TRA CỨU IČO ARES -->
+    <div id="tl-einvoice-admin-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-indigo-700 shadow-sm space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0A291D] text-amber-100 px-3.5 py-2.5 rounded-xl">
+        <div>
+          <div class="font-extrabold text-sm text-[#DFB758]">🇪🇺 HÓA ĐƠN ĐIỆN TỬ E-INVOICE (CHUẨN SÉC ISDOC 6.0.2 &amp; CHÂU ÂU EN 16931 / PEPPOL)</div>
+          <div class="text-[11px] text-emerald-200">Tra cứu tự động công ty Séc theo <strong>IČO (ARES Bộ Tài chính)</strong>, xuất XML <strong>ISDOC 6.0.2</strong> (Pohoda/Money S3), <strong>UBL 2.1 EN 16931</strong> (Áo/Đức/EU), in A4 kèm QR Platba &amp; lập <strong>Dobropis</strong> hợp chuẩn.</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="admin-new-einvoice-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold shadow">
+            ➕ Tạo E-Invoice (Tra IČO)
+          </button>
+          <button type="button" id="admin-einvoice-cfg-btn" class="px-3 py-1.5 rounded-lg bg-[#DFB758] hover:bg-amber-300 text-stone-950 font-extrabold">
+            ⚙️ Cấu Hình Người Bán / EU
+          </button>
+        </div>
+      </div>
+
+      <div id="einv-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <input id="einv-search-in" type="text" placeholder="Tìm số hóa đơn (FV-2027-...), tên công ty, IČO, DIČ..." class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border border-stone-300 bg-white font-semibold" />
+        <select id="einv-type-filter" class="px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white font-bold">
+          <option value="all">📋 Tất cả chứng từ</option>
+          <option value="380">📄 Chỉ Faktura (380)</option>
+          <option value="381">↩️ Chỉ Dobropis / Credit Note (381)</option>
+        </select>
+      </div>
+
+      <div id="einv-admin-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+    </div>
+
     <!-- DEDICATED EET 2.0 CLOUD QUEUE & EXCLUDED (NON-EET) MANAGER -->
     <div id="tl-eet-manager-panel" class="bg-[#FDFBF5] rounded-2xl p-4 border-2 border-[#B42318] shadow-sm space-y-3 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0A291D] text-amber-100 px-3.5 py-2.5 rounded-xl">
@@ -1497,6 +1531,58 @@
             <div>
               <label class="font-bold text-stone-700 block mb-1">Mã bảo mật API (Secret Header - tùy chọn):</label>
               <input id="cfg-eet-secret" type="password" placeholder="Mã khớp với Cloud Function" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-mono" />
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-300 space-y-2">
+          <div class="font-extrabold text-indigo-950">🇪🇺 3. Hồ Sơ Pháp Lý E-Invoice (Chuẩn Séc ISDOC 6.0.2 &amp; Châu Âu EN 16931 / Peppol)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Tên pháp lý người bán (Dodavatel):</label>
+              <input id="cfg-sup-legal" type="text" value="TRAN MANH CUONG — THIÊN LONG" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-bold" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">IČO người bán (8 chữ số):</label>
+              <input id="cfg-sup-ico" type="text" value="26365260" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-mono font-bold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Đường / Số nhà:</label>
+              <input id="cfg-sup-street" type="text" value="Náměstí 62" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Thành phố:</label>
+              <input id="cfg-sup-city" type="text" value="Vyšší Brod" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">PSČ (Mã bưu điện):</label>
+              <input id="cfg-sup-zip" type="text" value="382 73" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-mono" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Mã ngân hàng BIC / SWIFT (EU SEPA):</label>
+              <input id="cfg-sup-bic" type="text" placeholder="VD: GIBACZPX / CEKOCZPP" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-mono uppercase" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Email phát hành &amp; Kế toán:</label>
+              <input id="cfg-sup-email" type="email" value="info@thienlongrestaurant-vyssibrod.cz" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Đăng ký kinh doanh (Zápis v rejstříku — bắt buộc theo luật Séc):</label>
+            <input id="cfg-sup-reg" type="text" value="Fyzická osoba zapsaná v živnostenském rejstříku" class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-indigo-900 block mb-1">☁️ Cloud Function ký &amp; gửi E-Invoice (URL):</label>
+              <input id="cfg-einv-endpoint" type="url" placeholder="https://europe-west1-PROJECT.cloudfunctions.net/sendEInvoice" class="w-full px-3 py-1.5 rounded-lg border border-indigo-300 bg-white font-mono text-[11px]" />
+            </div>
+            <div>
+              <label class="font-bold text-indigo-900 block mb-1">🔎 ARES Proxy URL (dự phòng nếu mạng chặn CORS):</label>
+              <input id="cfg-ares-proxy" type="url" placeholder="https://europe-west1-PROJECT.cloudfunctions.net/aresLookup" class="w-full px-3 py-1.5 rounded-lg border border-indigo-300 bg-white font-mono text-[11px]" />
             </div>
           </div>
         </div>
@@ -2255,6 +2341,154 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 18: E-INVOICE (ISDOC 6.0.2 / EN 16931) & ARES IČO   -->
+  <!-- ========================================================= -->
+  <div id="einvoice-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border-2 border-[#DFB758] max-h-[94vh] flex flex-col">
+      <div class="bg-[#0A291D] text-amber-200 px-4 py-3 flex items-center justify-between shrink-0">
+        <div>
+          <div class="font-extrabold text-sm flex items-center gap-1.5">
+            <span>🇪🇺</span>
+            <span id="einv-modal-title">Phát Hành Hóa Đơn Điện Tử E-Invoice (CZ ISDOC 6.0.2 &amp; EU EN 16931)</span>
+          </div>
+          <div class="text-[11px] text-emerald-200">Tra cứu nhanh công ty Séc bằng mã <strong>IČO (ARES Bộ Tài chính)</strong> hoặc nhập doanh nghiệp Áo/Đức/EU.</div>
+        </div>
+        <button type="button" id="close-einvoice-modal-btn" class="w-8 h-8 rounded-lg bg-emerald-900 text-white font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3 text-xs overflow-y-auto flex-1 bg-stone-50">
+        <input type="hidden" id="einv-source-type" value="table" />
+        <input type="hidden" id="einv-source-ref" value="" />
+        <input type="hidden" id="einv-doc-type" value="380" />
+        <input type="hidden" id="einv-ref-orig-no" value="" />
+
+        <!-- Document Type / Reference Banner -->
+        <div id="einv-credit-banner" class="hidden p-2.5 rounded-xl bg-red-100 border-2 border-red-500 text-red-950 font-extrabold">
+          ↩️ ĐANG LẬP DOBROPIS / CREDIT NOTE (Loại 381) — Điều chỉnh giảm cho hóa đơn gốc: <span id="einv-credit-orig-lbl" class="font-mono underline"></span>
+        </div>
+
+        <!-- Step 1: ARES Czech IČO Lookup + Saved B2B Companies -->
+        <div class="p-3 rounded-xl bg-indigo-50 border-2 border-indigo-400 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-indigo-950 text-sm">🔎 1. Tra Cứu Công Ty Séc Theo Mã IČO (Hệ Thống ARES)</span>
+            <select id="einv-saved-company-sel" class="px-2 py-1 rounded-lg border border-indigo-300 bg-white font-bold text-[11px] max-w-[220px]">
+              <option value="">📂 Chọn công ty đã lưu...</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <input id="einv-buyer-ico" type="text" maxlength="14" placeholder="Nhập 8 số IČO (VD: 26365260 hoặc 45274649)" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border-2 border-indigo-400 bg-white font-mono font-extrabold text-sm" />
+            <button type="button" id="einv-ares-lookup-btn" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white font-extrabold text-xs shadow flex items-center gap-1.5">
+              <span>🔍</span><span>Tra Cứu ARES</span>
+            </button>
+          </div>
+          <div id="einv-ares-status" class="text-[11px] font-bold text-indigo-900">💡 Gõ 8 chữ số IČO công ty Séc rồi bấm "Tra Cứu ARES" để tự động điền Tên công ty, DIČ và Địa chỉ chuẩn thuế.</div>
+        </div>
+
+        <!-- Step 2: Buyer Details (CZ / AT / DE / EU) -->
+        <div class="p-3 rounded-xl bg-white border border-stone-300 space-y-2">
+          <div class="font-extrabold text-[#0A291D]">🏢 2. Thông Tin Doanh Nghiệp Mua Hàng (Odběratel / Buyer)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="sm:col-span-2">
+              <label class="font-bold text-stone-700 block mb-0.5">Tên công ty / Khách hàng *</label>
+              <input id="einv-buyer-name" type="text" placeholder="VD: Penzion 62 s.r.o. / Muster GmbH" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 font-bold" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Quốc gia (EU/CZ)</label>
+              <select id="einv-buyer-country" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white font-bold">
+                <option value="CZ" selected>🇨🇿 Česká republika (CZ)</option>
+                <option value="AT">🇦🇹 Österreich (AT)</option>
+                <option value="DE">🇩🇪 Deutschland (DE)</option>
+                <option value="SK">🇸🇰 Slovensko (SK)</option>
+                <option value="NL">🇳🇱 Nederland (NL)</option>
+                <option value="PL">🇵🇱 Polska (PL)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">DIČ / VAT ID (nếu có):</label>
+              <input id="einv-buyer-dic" type="text" placeholder="CZ... / ATU... / DE..." class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 font-mono font-bold uppercase" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Email nhận E-Invoice:</label>
+              <input id="einv-buyer-email" type="email" placeholder="fakturace@firma.cz" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Peppol ID / Electronic Addr:</label>
+              <input id="einv-buyer-peppol" type="text" placeholder="Tùy chọn (VD: 9930:DE...)" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 font-mono text-[11px]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Đường &amp; Số nhà:</label>
+              <input id="einv-buyer-street" type="text" placeholder="Náměstí 1" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Thành phố:</label>
+              <input id="einv-buyer-city" type="text" placeholder="Vyšší Brod / Linz / Passau" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">PSČ / Mã bưu điện:</label>
+              <input id="einv-buyer-zip" type="text" placeholder="382 73" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 font-mono" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Dates, Payment Terms & Currency -->
+        <div class="p-3 rounded-xl bg-white border border-stone-300 space-y-2">
+          <div class="font-extrabold text-[#0A291D]">📅 3. Thông Số Hóa Đơn Chuẩn Kế Toán Séc &amp; EU</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Ngày phát hành:</label>
+              <input id="einv-issue-date" type="date" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Ngày DUZP (Thuế):</label>
+              <input id="einv-duzp-date" type="date" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Hạn thanh toán:</label>
+              <input id="einv-due-date" type="date" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-0.5">Hình thức TT:</label>
+              <select id="einv-pay-code" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 bg-white font-bold">
+                <option value="48">💳 Thẻ (Karta — 48)</option>
+                <option value="10">💵 Tiền mặt (Hotově — 10)</option>
+                <option value="30">🏦 Chuyển khoản (Převodem — 30)</option>
+              </select>
+            </div>
+          </div>
+          <input id="einv-note-in" type="text" placeholder="Ghi chú hóa đơn (VD: Pohostinství / Stravování pro firemní akci — Vyšší Brod)" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300" />
+        </div>
+
+        <!-- Step 4: Invoice Line Items Preview -->
+        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-300 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-amber-950">🍽️ 4. Chi Tiết Hàng Hóa &amp; Thuế DPH Trên E-Invoice</span>
+            <span id="einv-vat-mode-badge" class="px-2 py-0.5 rounded-full bg-[#0A291D] text-[#DFB758] font-extrabold text-[10px]">Neplátce DPH</span>
+          </div>
+          <div id="einv-lines-preview" class="space-y-1 max-h-36 overflow-y-auto text-[11px]"></div>
+          <div id="einv-totals-preview" class="pt-2 border-t border-amber-300 flex flex-wrap justify-between items-center font-extrabold text-sm text-[#0A291D]"></div>
+        </div>
+      </div>
+
+      <div class="p-3 bg-white border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <label class="flex items-center gap-1.5 text-xs font-bold text-stone-700 cursor-pointer">
+          <input id="einv-save-company-chk" type="checkbox" checked class="w-4 h-4 accent-indigo-700" />
+          <span>Lưu công ty này để lần sau chọn nhanh</span>
+        </label>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="einv-cancel-btn" class="px-3.5 py-2 rounded-xl bg-stone-200 text-stone-800 font-bold text-xs">Đóng</button>
+          <button type="button" id="einv-issue-btn" class="px-4 py-2.5 rounded-xl bg-[#B42318] hover:bg-red-700 text-white font-extrabold text-xs sm:text-sm shadow-lg">
+            ✅ Phát Hành E-Invoice (ISDOC + EN 16931 + A4)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -2501,8 +2735,21 @@
           pkgBag: 5,
           pkgCutlery: 5,
           dailyTargetCzk: 15000,
-          kpiNotice: "Cố gắng tư vấn thêm Chảo Gang Nóng & Combo để đạt chỉ tiêu ngày!"
+          kpiNotice: "Cố gắng tư vấn thêm Chảo Gang Nóng & Combo để đạt chỉ tiêu ngày!",
+          supplierLegalName: "TRAN MANH CUONG — THIÊN LONG",
+          supplierIco: "26365260",
+          supplierStreet: "Náměstí 62",
+          supplierCity: "Vyšší Brod",
+          supplierZip: "382 73",
+          supplierCountry: "CZ",
+          supplierBic: "",
+          supplierEmail: "info@thienlongrestaurant-vyssibrod.cz",
+          supplierRegistry: "Fyzická osoba zapsaná v živnostenském rejstříku",
+          einvoiceEndpoint: "",
+          aresProxyUrl: ""
         },
+        einvoices: [],
+        b2b_companies: [],
         kitchen_menu_notes: [],
         customers: [],
         reservations: [],
@@ -2568,7 +2815,8 @@
           }
         ],
         nextOrderNum: 103,
-        nextReceiptNum: 2
+        nextReceiptNum: 2,
+        nextInvoiceNum: 1
       };
     }
 
@@ -2763,8 +3011,11 @@
         shifts: toArray(raw.shifts).slice(0, 200),
         void_receipts: toArray(raw.void_receipts),
         shift_reconciliations: toArray(raw.shift_reconciliations),
+        einvoices: toArray(raw.einvoices).map(e => ({ ...e, items: toArray(e.items) })),
+        b2b_companies: toArray(raw.b2b_companies),
         nextOrderNum: Number(raw.nextOrderNum) || 103,
         nextReceiptNum: Number(raw.nextReceiptNum) || 2,
+        nextInvoiceNum: Number(raw.nextInvoiceNum) || 1,
         metaUpdatedAt: Number(raw.metaUpdatedAt) || 0,
         resetAt: Number(raw.resetAt) || 0
       };
@@ -2842,6 +3093,8 @@
       const mergedReservations = mergeById(remoteRaw.reservations, localPayload.reservations, "id", "updatedAt", "createdAt").slice(0, 200);
       const mergedShifts = mergeById(remoteRaw.shifts, localPayload.shifts, "id", "updatedAt", "inAt").slice(0, 200);
       const mergedRecons = mergeById(remoteRaw.shift_reconciliations, localPayload.shift_reconciliations, "id", "savedAt", "savedAt").slice(0, 60);
+      const mergedEInvoices = mergeById(remoteRaw.einvoices, localPayload.einvoices, "invoiceNo", "updatedAt", "createdAt").slice(0, 500);
+      const mergedB2B = mergeById(remoteRaw.b2b_companies, localPayload.b2b_companies, "id", "updatedAt", "updatedAt").slice(0, 300);
 
       const useLocalMeta = Number(localPayload.metaUpdatedAt || 0) >= Number(remoteRaw.metaUpdatedAt || 0);
       const mergedTablesList = useLocalMeta
@@ -2863,6 +3116,8 @@
         shifts: mergedShifts,
         void_receipts: mergedVoids,
         shift_reconciliations: mergedRecons,
+        einvoices: mergedEInvoices,
+        b2b_companies: mergedB2B,
         settings: useLocalMeta ? localPayload.settings : (remoteRaw.settings || localPayload.settings),
         menu: useLocalMeta ? toArray(localPayload.menu) : (toArray(remoteRaw.menu).length ? toArray(remoteRaw.menu) : toArray(localPayload.menu)),
         deleted_dish_ids: useLocalMeta ? toArray(localPayload.deleted_dish_ids) : toArray(remoteRaw.deleted_dish_ids),
@@ -2870,6 +3125,7 @@
         role_pins: useLocalMeta ? localPayload.role_pins : (remoteRaw.role_pins || localPayload.role_pins),
         nextOrderNum: Math.max(Number(remoteRaw.nextOrderNum) || 103, Number(localPayload.nextOrderNum) || 103),
         nextReceiptNum: Math.max(Number(remoteRaw.nextReceiptNum) || 2, Number(localPayload.nextReceiptNum) || 2),
+        nextInvoiceNum: Math.max(Number(remoteRaw.nextInvoiceNum) || 1, Number(localPayload.nextInvoiceNum) || 1),
         metaUpdatedAt: Math.max(Number(remoteRaw.metaUpdatedAt) || 0, Number(localPayload.metaUpdatedAt) || 0),
         resetAt: Math.max(remoteResetAt, localResetAt),
         updatedAt: Date.now(),
@@ -2927,6 +3183,8 @@
           shifts: Array.isArray(appState.shifts) ? appState.shifts.slice(0, 200) : [],
           void_receipts: Array.isArray(appState.void_receipts) ? appState.void_receipts : [],
           shift_reconciliations: Array.isArray(appState.shift_reconciliations) ? appState.shift_reconciliations : [],
+          einvoices: Array.isArray(appState.einvoices) ? appState.einvoices : [],
+          b2b_companies: Array.isArray(appState.b2b_companies) ? appState.b2b_companies : [],
           settings: appState.settings,
           menu: appState.menu,
           deleted_dish_ids: Array.isArray(appState.deleted_dish_ids) ? appState.deleted_dish_ids : [],
@@ -2934,6 +3192,7 @@
           role_pins: rolePins,
           nextOrderNum: appState.nextOrderNum,
           nextReceiptNum: appState.nextReceiptNum,
+          nextInvoiceNum: appState.nextInvoiceNum || 1,
           metaUpdatedAt: Number(appState.metaUpdatedAt) || 0,
           resetAt: Number(appState.resetAt) || 0,
           updatedAt: Date.now(),
@@ -3877,7 +4136,10 @@
           </div>
           <div class="text-right">
             <div class="font-extrabold text-[#134632]">${czk(r.totalCzk)}</div>
-            <button type="button" data-reprint-receipt="${r.receiptNo}" class="text-[11px] text-[#B42318] font-bold underline">In lại bill</button>
+            <div class="flex items-center justify-end gap-2 mt-0.5">
+              <button type="button" data-einvoice-receipt="${r.receiptNo}" class="text-[11px] text-indigo-700 font-extrabold underline">🇪🇺 E-Invoice</button>
+              <button type="button" data-reprint-receipt="${r.receiptNo}" class="text-[11px] text-[#B42318] font-bold underline">In lại bill</button>
+            </div>
           </div>
         </div>
       `).join("");
@@ -4836,6 +5098,16 @@
       if (document.getElementById("cfg-eet-secret")) document.getElementById("cfg-eet-secret").value = appState.settings.eetSecret || "";
       document.getElementById("cfg-vat-payer").value = appState.settings.isVatPayer ? "yes" : "no";
       document.getElementById("cfg-vat-nonalc").value = String(appState.settings.vatNonAlcOnSite || 12);
+      if (document.getElementById("cfg-sup-legal")) document.getElementById("cfg-sup-legal").value = appState.settings.supplierLegalName || "TRAN MANH CUONG — THIÊN LONG";
+      if (document.getElementById("cfg-sup-ico")) document.getElementById("cfg-sup-ico").value = appState.settings.supplierIco || "26365260";
+      if (document.getElementById("cfg-sup-street")) document.getElementById("cfg-sup-street").value = appState.settings.supplierStreet || "Náměstí 62";
+      if (document.getElementById("cfg-sup-city")) document.getElementById("cfg-sup-city").value = appState.settings.supplierCity || "Vyšší Brod";
+      if (document.getElementById("cfg-sup-zip")) document.getElementById("cfg-sup-zip").value = appState.settings.supplierZip || "382 73";
+      if (document.getElementById("cfg-sup-bic")) document.getElementById("cfg-sup-bic").value = appState.settings.supplierBic || "";
+      if (document.getElementById("cfg-sup-email")) document.getElementById("cfg-sup-email").value = appState.settings.supplierEmail || "info@thienlongrestaurant-vyssibrod.cz";
+      if (document.getElementById("cfg-sup-reg")) document.getElementById("cfg-sup-reg").value = appState.settings.supplierRegistry || "Fyzická osoba zapsaná v živnostenském rejstříku";
+      if (document.getElementById("cfg-einv-endpoint")) document.getElementById("cfg-einv-endpoint").value = appState.settings.einvoiceEndpoint || "";
+      if (document.getElementById("cfg-ares-proxy")) document.getElementById("cfg-ares-proxy").value = appState.settings.aresProxyUrl || "";
       document.getElementById("cfg-eet-cert-name").textContent = appState.settings.eetCertName ? ("Đã nạp: " + appState.settings.eetCertName) : "Chưa chọn tệp chứng chỉ";
       document.getElementById("terminal-config-modal").classList.remove("hidden");
     });
@@ -4859,6 +5131,16 @@
       appState.settings.eetSecret = (document.getElementById("cfg-eet-secret")?.value || "").trim();
       appState.settings.isVatPayer = document.getElementById("cfg-vat-payer").value === "yes";
       appState.settings.vatNonAlcOnSite = Number(document.getElementById("cfg-vat-nonalc").value) === 21 ? 21 : 12;
+      if (document.getElementById("cfg-sup-legal")) appState.settings.supplierLegalName = document.getElementById("cfg-sup-legal").value.trim() || "TRAN MANH CUONG — THIÊN LONG";
+      if (document.getElementById("cfg-sup-ico")) appState.settings.supplierIco = document.getElementById("cfg-sup-ico").value.replace(/\D/g, "").slice(0, 8) || "26365260";
+      if (document.getElementById("cfg-sup-street")) appState.settings.supplierStreet = document.getElementById("cfg-sup-street").value.trim() || "Náměstí 62";
+      if (document.getElementById("cfg-sup-city")) appState.settings.supplierCity = document.getElementById("cfg-sup-city").value.trim() || "Vyšší Brod";
+      if (document.getElementById("cfg-sup-zip")) appState.settings.supplierZip = document.getElementById("cfg-sup-zip").value.trim() || "382 73";
+      if (document.getElementById("cfg-sup-bic")) appState.settings.supplierBic = document.getElementById("cfg-sup-bic").value.trim().toUpperCase();
+      if (document.getElementById("cfg-sup-email")) appState.settings.supplierEmail = document.getElementById("cfg-sup-email").value.trim() || "info@thienlongrestaurant-vyssibrod.cz";
+      if (document.getElementById("cfg-sup-reg")) appState.settings.supplierRegistry = document.getElementById("cfg-sup-reg").value.trim() || "Fyzická osoba zapsaná v živnostenském rejstříku";
+      if (document.getElementById("cfg-einv-endpoint")) appState.settings.einvoiceEndpoint = document.getElementById("cfg-einv-endpoint").value.trim();
+      if (document.getElementById("cfg-ares-proxy")) appState.settings.aresProxyUrl = document.getElementById("cfg-ares-proxy").value.trim();
       saveState(true, true);
       document.getElementById("terminal-config-modal").classList.add("hidden");
       renderAll();
@@ -8449,6 +8731,1103 @@
           }
         }
       });
+    })();
+
+    /* ========================================================= */
+    /* V6.6 CONTROLLER: CZ/EU E-INVOICE (ISDOC 6.0.2 & EN 16931) */
+    /* + CZECH ARES IČO LOOKUP + DOBROPIS + A4 PRINT & CLOUD     */
+    /* ========================================================= */
+    (function initCzEuEInvoiceModule() {
+      let draftEInvItems = [];
+
+      function escXml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&apos;");
+      }
+
+      function genUuidV4() {
+        if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID().toUpperCase();
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+          const r = (Math.random() * 16) | 0;
+          const v = c === "x" ? r : (r & 0x3) | 0x8;
+          return v.toString(16).toUpperCase();
+        });
+      }
+
+      function normalizeIco(raw) {
+        const digits = String(raw || "").replace(/\D/g, "");
+        if (!digits) return "";
+        return digits.length < 8 ? digits.padStart(8, "0") : digits.slice(0, 8);
+      }
+
+      // Official Czech IČO Modulo-11 checksum validation
+      function isValidCzechIco(ico8) {
+        if (!/^\d{8}$/.test(ico8)) return false;
+        let sum = 0;
+        for (let i = 0; i < 7; i++) sum += Number(ico8[i]) * (8 - i);
+        const mod = sum % 11;
+        let check = 0;
+        if (mod === 0) check = 1;
+        else if (mod === 1) check = 0;
+        else check = 11 - mod;
+        return Number(ico8[7]) === check;
+      }
+
+      function todayIso() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function addDaysIso(isoDate, days) {
+        const d = new Date((isoDate || todayIso()) + "T12:00:00");
+        d.setDate(d.getDate() + Number(days || 0));
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function computeInvoiceTaxSummary(items, isVatPayer) {
+        const byRate = {};
+        let totalNet = 0;
+        let totalTax = 0;
+        let totalGross = 0;
+
+        const computedLines = (items || []).map((it, idx) => {
+          const qty = Number(it.qty || 1);
+          const unitGross = Number(it.unitGross || it.price || 0);
+          const vatRate = isVatPayer ? Number(it.vatRate ?? 12) : 0;
+          const lineGross = Number((unitGross * qty).toFixed(2));
+          const lineNet = vatRate > 0 ? Number((lineGross / (1 + vatRate / 100)).toFixed(2)) : lineGross;
+          const lineTax = Number((lineGross - lineNet).toFixed(2));
+          const unitNet = qty !== 0 ? Number((lineNet / qty).toFixed(2)) : 0;
+
+          if (!byRate[vatRate]) byRate[vatRate] = { rate: vatRate, net: 0, tax: 0, gross: 0 };
+          byRate[vatRate].net = Number((byRate[vatRate].net + lineNet).toFixed(2));
+          byRate[vatRate].tax = Number((byRate[vatRate].tax + lineTax).toFixed(2));
+          byRate[vatRate].gross = Number((byRate[vatRate].gross + lineGross).toFixed(2));
+
+          totalNet = Number((totalNet + lineNet).toFixed(2));
+          totalTax = Number((totalTax + lineTax).toFixed(2));
+          totalGross = Number((totalGross + lineGross).toFixed(2));
+
+          return {
+            lineNo: idx + 1,
+            name: it.name || "Položka",
+            qty,
+            vatRate,
+            unitGross,
+            unitNet,
+            lineNet,
+            lineTax,
+            lineGross
+          };
+        });
+
+        const taxBuckets = Object.values(byRate).sort((a, b) => a.rate - b.rate);
+        return { lines: computedLines, taxBuckets, totalNet, totalTax, totalGross };
+      }
+
+      // 1. Official Czech ARES REST API Lookup (with automatic Cloud Proxy & Local Cache fallback)
+      async function lookupCompanyByIco() {
+        const inp = document.getElementById("einv-buyer-ico");
+        const stEl = document.getElementById("einv-ares-status");
+        const btn = document.getElementById("einv-ares-lookup-btn");
+        const ico = normalizeIco(inp.value);
+        inp.value = ico;
+
+        if (!ico || ico.length !== 8) {
+          stEl.className = "text-[11px] font-bold text-red-700";
+          stEl.textContent = "⚠️ Mã IČO của Cộng hòa Séc phải gồm đúng 8 chữ số!";
+          return;
+        }
+        if (!isValidCzechIco(ico)) {
+          stEl.className = "text-[11px] font-bold text-red-700";
+          stEl.textContent = `❌ Mã IČO "${ico}" không đúng thuật toán kiểm tra Modulo-11 của Séc. Hãy kiểm tra lại từng số!`;
+          return;
+        }
+
+        // Check local saved B2B companies first as instant hint while fetching fresh ARES data
+        const cached = (appState.b2b_companies || []).find(c => normalizeIco(c.ico) === ico);
+
+        btn.disabled = true;
+        stEl.className = "text-[11px] font-bold text-indigo-800";
+        stEl.textContent = `⏳ Đang kết nối hệ thống ARES (Bộ Tài chính Séc) tra cứu IČO ${ico}...`;
+
+        function applyAresPayload(data, sourceLabel) {
+          const sidlo = data.sidlo || {};
+          const streetPart = [
+            sidlo.nazevUlice || sidlo.nazevCastiObce || sidlo.nazevObce || "",
+            sidlo.cisloDomovni ? String(sidlo.cisloDomovni) + (sidlo.cisloOrientacni ? "/" + sidlo.cisloOrientacni + (sidlo.cisloOrientacniPismeno || "") : "") : ""
+          ].filter(Boolean).join(" ").trim() || sidlo.textovaAdresa || "";
+
+          document.getElementById("einv-buyer-name").value = data.obchodniJmeno || "";
+          document.getElementById("einv-buyer-dic").value = data.dic || "";
+          document.getElementById("einv-buyer-street").value = streetPart;
+          document.getElementById("einv-buyer-city").value = sidlo.nazevObce || "";
+          document.getElementById("einv-buyer-zip").value = sidlo.psc ? String(sidlo.psc).replace(/^(\d{3})(\d{2})$/, "$1 $2") : "";
+          document.getElementById("einv-buyer-country").value = (sidlo.kodStatu || "CZ").toUpperCase();
+
+          stEl.className = "text-[11px] font-extrabold text-emerald-800";
+          stEl.textContent = `✅ Tìm thấy (${sourceLabel}): ${data.obchodniJmeno || ico}${data.dic ? " • DIČ: " + data.dic : " • Neplátce DPH"}`;
+          toast(`✅ Đã tự điền thông tin công ty: ${data.obchodniJmeno || ico}`);
+        }
+
+        const directUrl = `https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/${ico}`;
+        const proxyBase = (appState.settings.aresProxyUrl || "").trim()
+          || ((appState.settings.einvoiceEndpoint || "").includes("sendEInvoice")
+              ? appState.settings.einvoiceEndpoint.replace(/sendEInvoice\/?$/, "aresLookup")
+              : "");
+
+        try {
+          const resp = await fetch(directUrl, { headers: { Accept: "application/json" } });
+          if (resp.status === 404) {
+            stEl.className = "text-[11px] font-bold text-red-700";
+            stEl.textContent = `❌ Không tìm thấy doanh nghiệp mang mã IČO ${ico} trên hệ thống ARES Séc.`;
+            btn.disabled = false;
+            return;
+          }
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          applyAresPayload(data, "ARES Trực Tiếp");
+          btn.disabled = false;
+          return;
+        } catch (errDirect) {
+          // Try Firebase Cloud Function Proxy if configured
+          if (proxyBase) {
+            try {
+              const pResp = await fetch(`${proxyBase}?ico=${encodeURIComponent(ico)}`);
+              if (pResp.ok) {
+                const pData = await pResp.json();
+                if (pData && pData.obchodniJmeno) {
+                  applyAresPayload(pData, "ARES Cloud Proxy");
+                  btn.disabled = false;
+                  return;
+                }
+              }
+            } catch (errProxy) {}
+          }
+          // Fallback to saved company cache if offline
+          if (cached) {
+            document.getElementById("einv-buyer-name").value = cached.name || "";
+            document.getElementById("einv-buyer-dic").value = cached.dic || "";
+            document.getElementById("einv-buyer-street").value = cached.street || "";
+            document.getElementById("einv-buyer-city").value = cached.city || "";
+            document.getElementById("einv-buyer-zip").value = cached.zip || "";
+            document.getElementById("einv-buyer-country").value = cached.country || "CZ";
+            document.getElementById("einv-buyer-email").value = cached.email || "";
+            document.getElementById("einv-buyer-peppol").value = cached.peppolId || "";
+            stEl.className = "text-[11px] font-bold text-amber-800";
+            stEl.textContent = `🟡 Đang offline/CORS — Đã nạp từ danh bạ công ty đã lưu: ${cached.name}`;
+          } else {
+            stEl.className = "text-[11px] font-bold text-amber-900";
+            stEl.textContent = `⚠️ Không kết nối được ARES trực tiếp (${errDirect.message}). Hãy nhập tay thông tin công ty bên dưới hoặc cấu hình ARES Proxy trên Cloud Functions.`;
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      // 2. Build Official Czech ISDOC 6.0.2 XML (Pohoda / Money S3 / ABRA / Finanční správa)
+      function buildIsdocXml(inv) {
+        const s = inv.supplier;
+        const b = inv.buyer;
+        const calc = computeInvoiceTaxSummary(inv.items, inv.isVatPayer);
+        const isCredit = inv.docType === "381";
+        const isdocDocType = isCredit ? "2" : "1";
+        const pmCode = inv.payCode === "10" ? "10" : (inv.payCode === "48" ? "48" : "42");
+
+        const origRefXml = isCredit && inv.refInvoiceNo ? `
+  <OriginalDocumentReferences>
+    <OriginalDocumentReference id="${escXml(inv.refInvoiceNo)}">
+      <ID>${escXml(inv.refInvoiceNo)}</ID>
+      <IssueDate>${escXml(inv.refIssueDate || inv.issueDate)}</IssueDate>
+    </OriginalDocumentReference>
+  </OriginalDocumentReferences>` : "";
+
+        const linesXml = calc.lines.map(ln => `
+    <InvoiceLine>
+      <ID>${ln.lineNo}</ID>
+      <InvoicedQuantity unitCode="KUS">${ln.qty}</InvoicedQuantity>
+      <LineExtensionAmount>${ln.lineNet.toFixed(2)}</LineExtensionAmount>
+      <LineExtensionAmountTaxInclusive>${ln.lineGross.toFixed(2)}</LineExtensionAmountTaxInclusive>
+      <LineExtensionTaxAmount>${ln.lineTax.toFixed(2)}</LineExtensionTaxAmount>
+      <UnitPrice>${ln.unitNet.toFixed(2)}</UnitPrice>
+      <UnitPriceTaxInclusive>${ln.unitGross.toFixed(2)}</UnitPriceTaxInclusive>
+      <ClassifiedTaxCategory>
+        <Percent>${ln.vatRate}</Percent>
+        <VATCalculationMethod>1</VATCalculationMethod>
+        <VATApplicable>${inv.isVatPayer ? "true" : "false"}</VATApplicable>
+      </ClassifiedTaxCategory>
+      <Item>
+        <Description>${escXml(ln.name)}</Description>
+      </Item>
+    </InvoiceLine>`).join("");
+
+        const taxSubXml = calc.taxBuckets.map(tb => `
+    <TaxSubTotal>
+      <TaxableAmount>${tb.net.toFixed(2)}</TaxableAmount>
+      <TaxAmount>${tb.tax.toFixed(2)}</TaxAmount>
+      <TaxInclusiveAmount>${tb.gross.toFixed(2)}</TaxInclusiveAmount>
+      <AlreadyClaimedTaxableAmount>0.00</AlreadyClaimedTaxableAmount>
+      <AlreadyClaimedTaxAmount>0.00</AlreadyClaimedTaxAmount>
+      <AlreadyClaimedTaxInclusiveAmount>0.00</AlreadyClaimedTaxInclusiveAmount>
+      <DifferenceTaxableAmount>${tb.net.toFixed(2)}</DifferenceTaxableAmount>
+      <DifferenceTaxAmount>${tb.tax.toFixed(2)}</DifferenceTaxAmount>
+      <DifferenceTaxInclusiveAmount>${tb.gross.toFixed(2)}</DifferenceTaxInclusiveAmount>
+      <TaxCategory>
+        <Percent>${tb.rate}</Percent>
+        <VATApplicable>${inv.isVatPayer ? "true" : "false"}</VATApplicable>
+      </TaxCategory>
+    </TaxSubTotal>`).join("");
+
+        return `<?xml version="1.0" encoding="utf-8"?>
+<Invoice xmlns="http://isdoc.cz/namespace/2013" version="6.0.2">
+  <DocumentType>${isdocDocType}</DocumentType>
+  <ID>${escXml(inv.invoiceNo)}</ID>
+  <UUID>${escXml(inv.uuid)}</UUID>
+  <IssuingSystem>THIEN LONG POS v6.6</IssuingSystem>
+  <IssueDate>${escXml(inv.issueDate)}</IssueDate>
+  ${inv.isVatPayer ? `<TaxPointDate>${escXml(inv.duzpDate || inv.issueDate)}</TaxPointDate>` : ""}
+  <VATApplicable>${inv.isVatPayer ? "true" : "false"}</VATApplicable>
+  <ElectronicPossibilityAgreementReference />
+  <Note>${escXml(inv.note || (inv.isVatPayer ? "Daňový doklad" : "Nejsem plátce DPH"))}</Note>
+  <LocalCurrencyCode>CZK</LocalCurrencyCode>
+  <CurrRate>1</CurrRate>
+  <RefCurrRate>1</RefCurrRate>${origRefXml}
+  <AccountingSupplierParty>
+    <Party>
+      <PartyIdentification>
+        <ID>${escXml(s.ico)}</ID>
+      </PartyIdentification>
+      <PartyName>
+        <Name>${escXml(s.legalName)}</Name>
+      </PartyName>
+      <PostalAddress>
+        <StreetName>${escXml(s.street)}</StreetName>
+        <BuildingNumber />
+        <CityName>${escXml(s.city)}</CityName>
+        <PostalZone>${escXml(s.zip)}</PostalZone>
+        <Country>
+          <IdentificationCode>${escXml(s.country || "CZ")}</IdentificationCode>
+          <Name>Česká republika</Name>
+        </Country>
+      </PostalAddress>
+      ${inv.isVatPayer && s.dic ? `<PartyTaxScheme><CompanyID>${escXml(s.dic)}</CompanyID><TaxScheme>VAT</TaxScheme></PartyTaxScheme>` : ""}
+      <RegisterIdentification>
+        <Preformatted>${escXml(s.registry || "Fyzická osoba zapsaná v živnostenském rejstříku")}</Preformatted>
+      </RegisterIdentification>
+      <Contact>
+        <Telephone>+420 722 286 888</Telephone>
+        <ElectronicMail>${escXml(s.email)}</ElectronicMail>
+      </Contact>
+    </Party>
+  </AccountingSupplierParty>
+  <AccountingCustomerParty>
+    <Party>
+      ${b.ico ? `<PartyIdentification><ID>${escXml(b.ico)}</ID></PartyIdentification>` : ""}
+      <PartyName>
+        <Name>${escXml(b.name)}</Name>
+      </PartyName>
+      <PostalAddress>
+        <StreetName>${escXml(b.street)}</StreetName>
+        <BuildingNumber />
+        <CityName>${escXml(b.city)}</CityName>
+        <PostalZone>${escXml(b.zip)}</PostalZone>
+        <Country>
+          <IdentificationCode>${escXml(b.country || "CZ")}</IdentificationCode>
+          <Name>${escXml(b.country || "CZ")}</Name>
+        </Country>
+      </PostalAddress>
+      ${b.dic ? `<PartyTaxScheme><CompanyID>${escXml(b.dic)}</CompanyID><TaxScheme>VAT</TaxScheme></PartyTaxScheme>` : ""}
+      ${b.email ? `<Contact><ElectronicMail>${escXml(b.email)}</ElectronicMail></Contact>` : ""}
+    </Party>
+  </AccountingCustomerParty>
+  <InvoiceLines>${linesXml}
+  </InvoiceLines>
+  <TaxTotal>${taxSubXml}
+    <TaxAmount>${calc.totalTax.toFixed(2)}</TaxAmount>
+  </TaxTotal>
+  <LegalMonetaryTotal>
+    <TaxExclusiveAmount>${calc.totalNet.toFixed(2)}</TaxExclusiveAmount>
+    <TaxInclusiveAmount>${calc.totalGross.toFixed(2)}</TaxInclusiveAmount>
+    <AlreadyClaimedTaxExclusiveAmount>0.00</AlreadyClaimedTaxExclusiveAmount>
+    <AlreadyClaimedTaxInclusiveAmount>0.00</AlreadyClaimedTaxInclusiveAmount>
+    <DifferenceTaxExclusiveAmount>${calc.totalNet.toFixed(2)}</DifferenceTaxExclusiveAmount>
+    <DifferenceTaxInclusiveAmount>${calc.totalGross.toFixed(2)}</DifferenceTaxInclusiveAmount>
+    <PayableRoundingAmount>0.00</PayableRoundingAmount>
+    <PaidDepositsAmount>0.00</PaidDepositsAmount>
+    <PayableAmount>${calc.totalGross.toFixed(2)}</PayableAmount>
+  </LegalMonetaryTotal>
+  <PaymentMeans>
+    <Payment>
+      <PaidAmount>${calc.totalGross.toFixed(2)}</PaidAmount>
+      <PaymentMeansCode>${pmCode}</PaymentMeansCode>
+      <Details>
+        <PaymentDueDate>${escXml(inv.dueDate || inv.issueDate)}</PaymentDueDate>
+        <IBAN>${escXml((s.iban || "").replace(/\s+/g, ""))}</IBAN>
+        ${s.bic ? `<BIC>${escXml(s.bic)}</BIC>` : ""}
+        <VariableSymbol>${escXml(inv.varSymbol)}</VariableSymbol>
+      </Details>
+    </Payment>
+  </PaymentMeans>
+</Invoice>`;
+      }
+
+      // 3. Build Official European EN 16931 UBL 2.1 / Peppol BIS Billing 3.0 XML
+      function buildUblEn16931Xml(inv) {
+        const s = inv.supplier;
+        const b = inv.buyer;
+        const calc = computeInvoiceTaxSummary(inv.items, inv.isVatPayer);
+        const isCredit = inv.docType === "381";
+        const rootTag = isCredit ? "CreditNote" : "Invoice";
+        const rootNs = isCredit
+          ? "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"
+          : "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2";
+        const typeCodeTag = isCredit ? "CreditNoteTypeCode" : "InvoiceTypeCode";
+        const lineTag = isCredit ? "CreditNoteLine" : "InvoiceLine";
+        const qtyTag = isCredit ? "CreditedQuantity" : "InvoicedQuantity";
+
+        const absVal = (v) => (isCredit ? Math.abs(Number(v)) : Number(v)).toFixed(2);
+        const sellerEndpoint = s.email || "info@thienlongrestaurant-vyssibrod.cz";
+        const buyerEndpoint = b.peppolId || b.email || (b.ico ? `${b.ico}@ares.cz` : "customer@example.eu");
+        const buyerScheme = b.peppolId && b.peppolId.includes(":") ? b.peppolId.split(":")[0] : "EM";
+        const buyerEpClean = b.peppolId && b.peppolId.includes(":") ? b.peppolId.split(":").slice(1).join(":") : buyerEndpoint;
+
+        const taxCatCode = inv.isVatPayer ? "S" : "O";
+        const billingRefXml = isCredit && inv.refInvoiceNo ? `
+  <cac:BillingReference>
+    <cac:InvoiceDocumentReference>
+      <cbc:ID>${escXml(inv.refInvoiceNo)}</cbc:ID>
+      <cbc:IssueDate>${escXml(inv.refIssueDate || inv.issueDate)}</cbc:IssueDate>
+    </cac:InvoiceDocumentReference>
+  </cac:BillingReference>` : "";
+
+        const taxSubXml = calc.taxBuckets.map(tb => `
+    <cac:TaxSubtotal>
+      <cbc:TaxableAmount currencyID="CZK">${absVal(tb.net)}</cbc:TaxableAmount>
+      <cbc:TaxAmount currencyID="CZK">${absVal(tb.tax)}</cbc:TaxAmount>
+      <cac:TaxCategory>
+        <cbc:ID>${taxCatCode}</cbc:ID>
+        ${inv.isVatPayer ? `<cbc:Percent>${tb.rate}</cbc:Percent>` : `<cbc:TaxExemptionReason>Nejsem plátce DPH / Not subject to VAT</cbc:TaxExemptionReason>`}
+        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+      </cac:TaxCategory>
+    </cac:TaxSubtotal>`).join("");
+
+        const linesXml = calc.lines.map(ln => `
+  <cac:${lineTag}>
+    <cbc:ID>${ln.lineNo}</cbc:ID>
+    <cbc:${qtyTag} unitCode="H87">${Math.abs(ln.qty)}</cbc:${qtyTag}>
+    <cbc:LineExtensionAmount currencyID="CZK">${absVal(ln.lineNet)}</cbc:LineExtensionAmount>
+    <cac:Item>
+      <cbc:Name>${escXml(ln.name)}</cbc:Name>
+      <cac:ClassifiedTaxCategory>
+        <cbc:ID>${taxCatCode}</cbc:ID>
+        ${inv.isVatPayer ? `<cbc:Percent>${ln.vatRate}</cbc:Percent>` : ""}
+        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+      </cac:ClassifiedTaxCategory>
+    </cac:Item>
+    <cac:Price>
+      <cbc:PriceAmount currencyID="CZK">${absVal(ln.unitNet)}</cbc:PriceAmount>
+    </cac:Price>
+  </cac:${lineTag}>`).join("");
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<${rootTag} xmlns="${rootNs}"
+  xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+  xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</cbc:CustomizationID>
+  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>
+  <cbc:ID>${escXml(inv.invoiceNo)}</cbc:ID>
+  <cbc:IssueDate>${escXml(inv.issueDate)}</cbc:IssueDate>
+  ${!isCredit ? `<cbc:DueDate>${escXml(inv.dueDate || inv.issueDate)}</cbc:DueDate>` : ""}
+  <cbc:${typeCodeTag}>${inv.docType}</cbc:${typeCodeTag}>
+  <cbc:Note>${escXml(inv.note || (inv.isVatPayer ? "Tax Document / Daňový doklad" : "Nejsem plátce DPH"))}</cbc:Note>
+  ${inv.isVatPayer && !isCredit ? `<cbc:TaxPointDate>${escXml(inv.duzpDate || inv.issueDate)}</cbc:TaxPointDate>` : ""}
+  <cbc:DocumentCurrencyCode>CZK</cbc:DocumentCurrencyCode>
+  <cbc:BuyerReference>${escXml(b.ico || inv.varSymbol)}</cbc:BuyerReference>${billingRefXml}
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cbc:EndpointID schemeID="EM">${escXml(sellerEndpoint)}</cbc:EndpointID>
+      <cac:PartyName><cbc:Name>${escXml(s.legalName)}</cbc:Name></cac:PartyName>
+      <cac:PostalAddress>
+        <cbc:StreetName>${escXml(s.street)}</cbc:StreetName>
+        <cbc:CityName>${escXml(s.city)}</cbc:CityName>
+        <cbc:PostalZone>${escXml(s.zip)}</cbc:PostalZone>
+        <cac:Country><cbc:IdentificationCode>${escXml(s.country || "CZ")}</cbc:IdentificationCode></cac:Country>
+      </cac:PostalAddress>
+      ${inv.isVatPayer && s.dic ? `<cac:PartyTaxScheme><cbc:CompanyID>${escXml(s.dic)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}
+      <cac:PartyLegalEntity>
+        <cbc:RegistrationName>${escXml(s.legalName)}</cbc:RegistrationName>
+        <cbc:CompanyID>${escXml(s.ico)}</cbc:CompanyID>
+        <cbc:CompanyLegalForm>${escXml(s.registry || "Fyzická osoba zapsaná v živnostenském rejstříku")}</cbc:CompanyLegalForm>
+      </cac:PartyLegalEntity>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty>
+    <cac:Party>
+      <cbc:EndpointID schemeID="${escXml(buyerScheme)}">${escXml(buyerEpClean)}</cbc:EndpointID>
+      <cac:PartyName><cbc:Name>${escXml(b.name)}</cbc:Name></cac:PartyName>
+      <cac:PostalAddress>
+        <cbc:StreetName>${escXml(b.street)}</cbc:StreetName>
+        <cbc:CityName>${escXml(b.city)}</cbc:CityName>
+        <cbc:PostalZone>${escXml(b.zip)}</cbc:PostalZone>
+        <cac:Country><cbc:IdentificationCode>${escXml(b.country || "CZ")}</cbc:IdentificationCode></cac:Country>
+      </cac:PostalAddress>
+      ${b.dic ? `<cac:PartyTaxScheme><cbc:CompanyID>${escXml(b.dic)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}
+      <cac:PartyLegalEntity>
+        <cbc:RegistrationName>${escXml(b.name)}</cbc:RegistrationName>
+        ${b.ico ? `<cbc:CompanyID>${escXml(b.ico)}</cbc:CompanyID>` : ""}
+      </cac:PartyLegalEntity>
+    </cac:Party>
+  </cac:AccountingCustomerParty>
+  <cac:PaymentMeans>
+    <cbc:PaymentMeansCode>${escXml(inv.payCode || "48")}</cbc:PaymentMeansCode>
+    <cbc:PaymentID>${escXml(inv.varSymbol)}</cbc:PaymentID>
+    <cac:PayeeFinancialAccount>
+      <cbc:ID>${escXml((s.iban || "").replace(/\s+/g, ""))}</cbc:ID>
+      ${s.bic ? `<cac:FinancialInstitutionBranch><cbc:ID>${escXml(s.bic)}</cbc:ID></cac:FinancialInstitutionBranch>` : ""}
+    </cac:PayeeFinancialAccount>
+  </cac:PaymentMeans>
+  <cac:TaxTotal>
+    <cbc:TaxAmount currencyID="CZK">${absVal(calc.totalTax)}</cbc:TaxAmount>${taxSubXml}
+  </cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:LineExtensionAmount currencyID="CZK">${absVal(calc.totalNet)}</cbc:LineExtensionAmount>
+    <cbc:TaxExclusiveAmount currencyID="CZK">${absVal(calc.totalNet)}</cbc:TaxExclusiveAmount>
+    <cbc:TaxInclusiveAmount currencyID="CZK">${absVal(calc.totalGross)}</cbc:TaxInclusiveAmount>
+    <cbc:PayableAmount currencyID="CZK">${absVal(calc.totalGross)}</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>${linesXml}
+</${rootTag}>`;
+      }
+
+      function downloadTextFile(filename, content, mime = "application/xml;charset=utf-8") {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // 4. Dedicated Bilingual A4 Print / Save-as-PDF Window (with QR Platba SPD*1.0)
+      function printA4EInvoice(inv) {
+        const s = inv.supplier;
+        const b = inv.buyer;
+        const calc = computeInvoiceTaxSummary(inv.items, inv.isVatPayer);
+        const isCredit = inv.docType === "381";
+        const docHeading = isCredit
+          ? "OPRAVNÝ DAŇOVÝ DOKLAD (DOBROPIS) / GUTSCHRIFT / CREDIT NOTE"
+          : (inv.isVatPayer ? "FAKTURA — DAŇOVÝ DOKLAD / RECHNUNG / INVOICE" : "FAKTURA / RECHNUNG / INVOICE");
+        const ibanClean = (s.iban || "").replace(/\s+/g, "");
+        const spdPayload = `SPD*1.0*ACC:${ibanClean}*AM:${Math.abs(calc.totalGross).toFixed(2)}*CC:CZK*X-VS:${inv.varSymbol}*MSG:THIEN LONG ${inv.invoiceNo}`;
+        const payLabel = inv.payCode === "10" ? "Hotově / Bar / Cash" : (inv.payCode === "30" ? "Převodem / Überweisung / Bank Transfer" : "Platební kartou / Karte / Card");
+
+        const win = window.open("", "_blank", "width=900,height=1050");
+        if (!win) {
+          toast("⚠️ Trình duyệt đang chặn cửa sổ bật lên (Pop-up). Hãy cho phép Pop-up để in A4!", "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+
+        const rowsHtml = calc.lines.map(ln => `
+          <tr>
+            <td style="padding:7px 6px; border-bottom:1px solid #e2e8f0;">${ln.lineNo}</td>
+            <td style="padding:7px 6px; border-bottom:1px solid #e2e8f0; font-weight:600;">${escXml(ln.name)}</td>
+            <td style="padding:7px 6px; border-bottom:1px solid #e2e8f0; text-align:right;">${ln.qty} ks</td>
+            <td style="padding:7px 6px; border-bottom:1px solid #e2e8f0; text-align:right;">${ln.unitNet.toFixed(2)} Kč</td>
+            ${inv.isVatPayer ? `<td style="padding:7px 6px; border-bottom:1px solid #e2e8f0; text-align:right;">${ln.vatRate}%</td>
+            <td style="padding:7px 6px; border-bottom:1px solid #e2e8f0; text-align:right;">${ln.lineTax.toFixed(2)} Kč</td>` : ""}
+            <td style="padding:7px 6px; border-bottom:1px solid #e2e8f0; text-align:right; font-weight:700;">${ln.lineGross.toFixed(2)} Kč</td>
+          </tr>`).join("");
+
+        const vatTableHtml = inv.isVatPayer ? `
+          <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:12px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="text-align:left; padding:5px;">Sazba DPH / MwSt</th>
+                <th style="text-align:right; padding:5px;">Základ / Netto</th>
+                <th style="text-align:right; padding:5px;">DPH / MwSt</th>
+                <th style="text-align:right; padding:5px;">Celkem / Brutto</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${calc.taxBuckets.map(tb => `
+                <tr>
+                  <td style="padding:5px; border-bottom:1px solid #e2e8f0;">${tb.rate}%</td>
+                  <td style="padding:5px; border-bottom:1px solid #e2e8f0; text-align:right;">${tb.net.toFixed(2)} Kč</td>
+                  <td style="padding:5px; border-bottom:1px solid #e2e8f0; text-align:right;">${tb.tax.toFixed(2)} Kč</td>
+                  <td style="padding:5px; border-bottom:1px solid #e2e8f0; text-align:right; font-weight:700;">${tb.gross.toFixed(2)} Kč</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>` : `<div style="margin-top:10px; font-weight:700; color:#334155;">Nejsem plátce DPH / Kein Mehrwertsteuerzahler / Not a VAT payer.</div>`;
+
+        win.document.write(`<!DOCTYPE html>
+<html lang="cs"><head><meta charset="UTF-8"><title>${escXml(inv.invoiceNo)} — THIÊN LONG E-Invoice</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+<style>
+  @page { size: A4; margin: 12mm; }
+  body { font-family: Inter, Arial, sans-serif; color: #0f172a; margin: 0; padding: 20px; font-size: 12px; }
+  .sheet { max-width: 780px; margin: 0 auto; }
+  .no-print { margin-bottom: 14px; display: flex; gap: 8px; }
+  @media print { .no-print { display: none !important; } body { padding: 0; } }
+</style></head><body>
+<div class="sheet">
+  <div class="no-print">
+    <button onclick="window.print()" style="padding:10px 18px; background:#0A291D; color:#FDE68A; border:none; border-radius:8px; font-weight:800; cursor:pointer;">🖨️ In A4 / Lưu thành PDF</button>
+    <button onclick="window.close()" style="padding:10px 14px; background:#e2e8f0; color:#0f172a; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Đóng</button>
+  </div>
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0A291D; padding-bottom:12px;">
+    <div>
+      <div style="font-size:20px; font-weight:900; color:#0A291D;">🐉 THIÊN LONG — Vietnamese Restaurant &amp; Bar</div>
+      <div style="font-size:11px; color:#475569;">${escXml(docHeading)}</div>
+      ${isCredit && inv.refInvoiceNo ? `<div style="font-size:11px; color:#B42318; font-weight:800; margin-top:3px;">K faktuře / Ref. Invoice: ${escXml(inv.refInvoiceNo)}</div>` : ""}
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:18px; font-weight:900; color:#B42318; font-family:monospace;">${escXml(inv.invoiceNo)}</div>
+      <div style="font-size:11px; color:#475569;">VS: <strong>${escXml(inv.varSymbol)}</strong> • Standard: ISDOC 6.0.2 / EN 16931</div>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:16px;">
+    <div style="padding:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px;">
+      <div style="font-size:10px; font-weight:800; color:#64748b; text-transform:uppercase;">Dodavatel / Lieferant / Supplier</div>
+      <div style="font-size:14px; font-weight:900; margin-top:3px;">${escXml(s.legalName)}</div>
+      <div>${escXml(s.street)}, ${escXml(s.zip)} ${escXml(s.city)}, ${escXml(s.country || "CZ")}</div>
+      <div style="margin-top:4px;"><strong>IČO:</strong> ${escXml(s.ico)} ${inv.isVatPayer && s.dic ? ` • <strong>DIČ:</strong> ${escXml(s.dic)}` : ""}</div>
+      <div><strong>IBAN:</strong> ${escXml(ibanClean)} ${s.bic ? ` • <strong>BIC:</strong> ${escXml(s.bic)}` : ""}</div>
+      <div style="font-size:10px; color:#475569; margin-top:4px;">${escXml(s.registry || "")} • ${escXml(s.email || "")}</div>
+    </div>
+    <div style="padding:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px;">
+      <div style="font-size:10px; font-weight:800; color:#64748b; text-transform:uppercase;">Odběratel / Kunde / Buyer</div>
+      <div style="font-size:14px; font-weight:900; margin-top:3px;">${escXml(b.name)}</div>
+      <div>${escXml(b.street)}, ${escXml(b.zip)} ${escXml(b.city)}, ${escXml(b.country || "CZ")}</div>
+      <div style="margin-top:4px;">${b.ico ? `<strong>IČO:</strong> ${escXml(b.ico)}` : ""} ${b.dic ? ` • <strong>DIČ / VAT:</strong> ${escXml(b.dic)}` : ""}</div>
+      ${b.email ? `<div><strong>Email:</strong> ${escXml(b.email)}</div>` : ""}
+      ${b.peppolId ? `<div style="font-size:10px; font-family:monospace;">Peppol: ${escXml(b.peppolId)}</div>` : ""}
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px; padding:10px; background:#fefce8; border:1px solid #eab308; border-radius:10px; font-size:11px;">
+    <div><span style="color:#64748b;">Datum vystavení:</span><br/><strong>${escXml(inv.issueDate)}</strong></div>
+    <div><span style="color:#64748b;">DUZP / Tax Point:</span><br/><strong>${escXml(inv.duzpDate || inv.issueDate)}</strong></div>
+    <div><span style="color:#64748b;">Splatnost / Due:</span><br/><strong>${escXml(inv.dueDate || inv.issueDate)}</strong></div>
+    <div><span style="color:#64748b;">Způsob úhrady:</span><br/><strong>${escXml(payLabel)}</strong></div>
+  </div>
+
+  <table style="width:100%; border-collapse:collapse; margin-top:16px; font-size:11.5px;">
+    <thead>
+      <tr style="background:#0A291D; color:#FDE68A;">
+        <th style="text-align:left; padding:7px 6px;">#</th>
+        <th style="text-align:left; padding:7px 6px;">Popis položky / Beschreibung</th>
+        <th style="text-align:right; padding:7px 6px;">Množství</th>
+        <th style="text-align:right; padding:7px 6px;">Cena/ks</th>
+        ${inv.isVatPayer ? `<th style="text-align:right; padding:7px 6px;">DPH</th><th style="text-align:right; padding:7px 6px;">Daň</th>` : ""}
+        <th style="text-align:right; padding:7px 6px;">Celkem</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+
+  <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-top:18px;">
+    <div style="display:flex; gap:12px; align-items:center;">
+      <div id="a4-qr" style="padding:6px; border:1px solid #cbd5e1; border-radius:8px; background:#fff;"></div>
+      <div style="font-size:10.5px; color:#475569;">
+        <div style="font-weight:800; color:#0A291D;">QR PLATBA (SPD*1.0)</div>
+        <div>UUID: <span style="font-family:monospace;">${escXml(inv.uuid)}</span></div>
+        ${inv.cloudHash ? `<div>SHA-256: <span style="font-family:monospace;">${escXml(inv.cloudHash.slice(0, 24))}…</span></div>` : ""}
+        <div>${escXml(inv.note || "")}</div>
+      </div>
+    </div>
+    <div style="min-width:260px; text-align:right;">
+      ${vatTableHtml}
+      <div style="margin-top:12px; padding:10px 12px; background:#0A291D; color:#FDE68A; border-radius:10px;">
+        <div style="font-size:11px; opacity:0.85;">CELKEM K ÚHRADĚ / GESAMTBETRAG / TOTAL</div>
+        <div style="font-size:20px; font-weight:900;">${calc.totalGross.toLocaleString("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kč</div>
+        <div style="font-size:12px; color:#a7f3d0;">≈ ${(calc.totalGross / rate()).toFixed(2).replace(".", ",")} € (1 € = ${rate()} Kč)</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  try {
+    if (typeof QRCode !== "undefined") {
+      new QRCode(document.getElementById("a4-qr"), { text: ${JSON.stringify(spdPayload)}, width: 96, height: 96, colorDark: "#0A291D", colorLight: "#ffffff" });
+    }
+  } catch (e) {}
+<\/script>
+</body></html>`);
+        win.document.close();
+      }
+
+      // 5. Optional Cloud Function Signing & Forwarding
+      async function sendEInvoiceToCloud(invoiceNo) {
+        const inv = (appState.einvoices || []).find(x => x.invoiceNo === invoiceNo);
+        if (!inv) return;
+        const endpoint = (appState.settings.einvoiceEndpoint || "").trim();
+        if (!endpoint) {
+          toast("⚠️ Chưa cấu hình URL Cloud Function E-Invoice trong mục Cài Đặt! Bạn vẫn có thể tải file ISDOC / EN 16931 XML trực tiếp.", "bg-amber-900 border-amber-400 text-amber-100");
+          return;
+        }
+        toast(`☁️ Đang gửi ${inv.invoiceNo} lên máy chủ ký số chứng chỉ...`);
+        try {
+          const isdocXml = buildIsdocXml(inv);
+          const ublXml = buildUblEn16931Xml(inv);
+          const resp = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(appState.settings.eetSecret ? { "x-eet-secret": appState.settings.eetSecret } : {})
+            },
+            body: JSON.stringify({
+              invoiceNo: inv.invoiceNo,
+              uuid: inv.uuid,
+              docType: inv.docType,
+              issueDate: inv.issueDate,
+              totalCzk: inv.totalCzk,
+              buyer: inv.buyer,
+              isdocXml,
+              ublXml
+            })
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+          inv.cloudStatus = data.peppolSent ? "peppol_sent" : "signed";
+          inv.cloudHash = data.sha256 || "";
+          inv.cloudSignature = data.signatureShort || "";
+          inv.updatedAt = Date.now();
+          saveState(true);
+          renderEInvoiceAdminList();
+          toast(`✅ Đã ký số & lưu trữ E-Invoice ${inv.invoiceNo} trên Cloud!`);
+        } catch (err) {
+          inv.cloudStatus = "error";
+          inv.cloudError = err.message;
+          inv.updatedAt = Date.now();
+          saveState(true);
+          renderEInvoiceAdminList();
+          toast(`❌ Lỗi gửi E-Invoice Cloud: ${err.message}`, "bg-red-800 border-amber-300 text-white");
+        }
+      }
+
+      // 6. Open E-Invoice Modal (from Cashier table, Admin receipt, or Credit Note / Dobropis)
+      function refreshSavedCompanyDropdown() {
+        const sel = document.getElementById("einv-saved-company-sel");
+        if (!sel) return;
+        const list = appState.b2b_companies || [];
+        sel.innerHTML = `<option value="">📂 Chọn công ty đã lưu (${list.length})...</option>` +
+          list.map(c => `<option value="${c.id}">${c.name}${c.ico ? " (IČO " + c.ico + ")" : ""}</option>`).join("");
+      }
+
+      function renderEInvPreview() {
+        const isVat = !!appState.settings.isVatPayer;
+        document.getElementById("einv-vat-mode-badge").textContent = isVat ? "Plátce DPH (12% / 21%)" : "Neplátce DPH (0%)";
+        const calc = computeInvoiceTaxSummary(draftEInvItems, isVat);
+        const listEl = document.getElementById("einv-lines-preview");
+        if (!calc.lines.length) {
+          listEl.innerHTML = `<div class="text-stone-500 italic">Chưa có món ăn nào.</div>`;
+        } else {
+          listEl.innerHTML = calc.lines.map(ln => `
+            <div class="flex justify-between gap-2 bg-white px-2 py-1 rounded border border-amber-200">
+              <span class="font-bold truncate">${ln.qty}x ${ln.name}</span>
+              <span class="font-mono shrink-0">${isVat ? `[${ln.vatRate}%] ` : ""}<strong>${ln.lineGross.toFixed(2)} Kč</strong></span>
+            </div>
+          `).join("");
+        }
+        document.getElementById("einv-totals-preview").innerHTML = `
+          <span>Tổng cộng (${calc.lines.length} dòng):</span>
+          <span class="text-[#B42318]">${calc.totalGross.toLocaleString("cs-CZ", { minimumFractionDigits: 2 })} Kč (${eur(calc.totalGross)})</span>
+        `;
+      }
+
+      function openEInvoiceModal({ sourceType, sourceRef, items, tableId, payMethod, docType = "380", refInvoice = null, prefillBuyer = null }) {
+        draftEInvItems = (items || []).map(it => {
+          const dish = it.dish || resolveDishObj(it);
+          const vr = it.variant || (dish.variants && (dish.variants[it.variantIdx] || dish.variants[0])) || { l: "" };
+          const label = it.name || `${dish.cz || dish.vi}${vr && vr.l && dish.variants && dish.variants.length > 1 ? " (" + vr.l + ")" : ""}`;
+          return {
+            name: label,
+            qty: Number(it.qty || 1),
+            unitGross: Number(it.unitGross ?? it.price ?? 0),
+            vatRate: it.vatRate !== undefined ? Number(it.vatRate) : getItemVatRate(dish, tableId || "B1")
+          };
+        });
+
+        if (!draftEInvItems.length) {
+          toast("⚠️ Không có món nào để lập E-Invoice! Hãy chọn bàn đang ăn hoặc lập từ hóa đơn đã thu.", "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+
+        document.getElementById("einv-source-type").value = sourceType || "table";
+        document.getElementById("einv-source-ref").value = sourceRef || "";
+        document.getElementById("einv-doc-type").value = docType;
+        document.getElementById("einv-ref-orig-no").value = refInvoice ? refInvoice.invoiceNo : "";
+
+        const isCredit = docType === "381";
+        document.getElementById("einv-credit-banner").classList.toggle("hidden", !isCredit);
+        if (isCredit && refInvoice) {
+          document.getElementById("einv-credit-orig-lbl").textContent = refInvoice.invoiceNo;
+          document.getElementById("einv-modal-title").textContent = `↩️ Lập Dobropis / Credit Note cho ${refInvoice.invoiceNo}`;
+        } else {
+          document.getElementById("einv-modal-title").textContent = "Phát Hành Hóa Đơn Điện Tử E-Invoice (CZ ISDOC 6.0.2 & EU EN 16931)";
+        }
+
+        const today = todayIso();
+        document.getElementById("einv-issue-date").value = today;
+        document.getElementById("einv-duzp-date").value = today;
+        document.getElementById("einv-due-date").value = addDaysIso(today, payMethod === "30" ? 14 : 0);
+        const mappedPay = payMethod === "cash_czk" || payMethod === "cash_eur" ? "10" : (payMethod === "qr_platba" || payMethod === "30" ? "30" : "48");
+        document.getElementById("einv-pay-code").value = mappedPay;
+
+        if (prefillBuyer) {
+          document.getElementById("einv-buyer-ico").value = prefillBuyer.ico || "";
+          document.getElementById("einv-buyer-name").value = prefillBuyer.name || "";
+          document.getElementById("einv-buyer-dic").value = prefillBuyer.dic || "";
+          document.getElementById("einv-buyer-street").value = prefillBuyer.street || "";
+          document.getElementById("einv-buyer-city").value = prefillBuyer.city || "";
+          document.getElementById("einv-buyer-zip").value = prefillBuyer.zip || "";
+          document.getElementById("einv-buyer-country").value = prefillBuyer.country || "CZ";
+          document.getElementById("einv-buyer-email").value = prefillBuyer.email || "";
+          document.getElementById("einv-buyer-peppol").value = prefillBuyer.peppolId || "";
+        } else {
+          ["einv-buyer-ico", "einv-buyer-name", "einv-buyer-dic", "einv-buyer-street", "einv-buyer-city", "einv-buyer-zip", "einv-buyer-email", "einv-buyer-peppol"].forEach(id => {
+            document.getElementById(id).value = "";
+          });
+          document.getElementById("einv-buyer-country").value = "CZ";
+        }
+        document.getElementById("einv-note-in").value = isCredit && refInvoice ? `Dobropis / Storno k faktuře ${refInvoice.invoiceNo}` : "";
+        document.getElementById("einv-ares-status").className = "text-[11px] font-bold text-indigo-900";
+        document.getElementById("einv-ares-status").textContent = "💡 Gõ 8 chữ số IČO công ty Séc rồi bấm \"Tra Cứu ARES\" để tự động điền Tên công ty, DIČ và Địa chỉ chuẩn thuế.";
+
+        refreshSavedCompanyDropdown();
+        renderEInvPreview();
+        document.getElementById("einvoice-modal").classList.remove("hidden");
+      }
+
+      // 7. Render E-Invoice Admin Dashboard List
+      function renderEInvoiceAdminList() {
+        const listEl = document.getElementById("einv-admin-list");
+        const kpiEl = document.getElementById("einv-kpi-strip");
+        if (!listEl || !kpiEl) return;
+
+        const all = appState.einvoices || [];
+        const inv380 = all.filter(x => x.docType !== "381");
+        const inv381 = all.filter(x => x.docType === "381");
+        const sumTotal = all.reduce((s, x) => s + Number(x.totalCzk || 0), 0);
+
+        kpiEl.innerHTML = `
+          <div class="bg-white p-2.5 rounded-xl border border-indigo-200">
+            <div class="text-[10px] font-bold text-stone-500">TỔNG HÓA ĐƠN E-INVOICE</div>
+            <div class="text-base font-black text-indigo-900">${inv380.length} chứng từ</div>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-red-200">
+            <div class="text-[10px] font-bold text-stone-500">DOBROPIS / CREDIT NOTE</div>
+            <div class="text-base font-black text-red-700">${inv381.length} chứng từ</div>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-emerald-200">
+            <div class="text-[10px] font-bold text-stone-500">DOANH SỐ E-INVOICE (RÒNG)</div>
+            <div class="text-base font-black text-[#134632]">${czk(Math.round(sumTotal))}</div>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-amber-300">
+            <div class="text-[10px] font-bold text-stone-500">CÔNG TY B2B ĐÃ LƯU</div>
+            <div class="text-base font-black text-amber-900">${(appState.b2b_companies || []).length} đơn vị</div>
+          </div>
+        `;
+
+        const q = (document.getElementById("einv-search-in")?.value || "").trim().toLowerCase();
+        const tf = document.getElementById("einv-type-filter")?.value || "all";
+        const filtered = all.filter(x => {
+          if (tf !== "all" && x.docType !== tf) return false;
+          if (!q) return true;
+          return `${x.invoiceNo} ${x.buyer?.name || ""} ${x.buyer?.ico || ""} ${x.buyer?.dic || ""} ${x.refInvoiceNo || ""}`.toLowerCase().includes(q);
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="py-6 text-center text-stone-400">Chưa có hóa đơn điện tử E-Invoice nào. Bấm <strong>"🇪🇺 E-Invoice (IČO)"</strong> ở tab Thu Ngân hoặc <strong>"➕ Tạo E-Invoice"</strong> ở trên để phát hành.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(inv => {
+          const isCredit = inv.docType === "381";
+          const cloudBadge = inv.cloudStatus === "peppol_sent"
+            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-black">✅ PEPPOL SENT</span>`
+            : (inv.cloudStatus === "signed"
+              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-400 text-[10px] font-black">🔐 ĐÃ KÝ CLOUD</span>`
+              : `<span class="px-1.5 py-0.5 rounded bg-stone-100 text-stone-700 border border-stone-300 text-[10px] font-bold">📄 XML SẴN SÀNG</span>`);
+          return `
+            <div class="p-3 rounded-xl bg-white border-2 ${isCredit ? "border-red-300 bg-red-50/30" : "border-indigo-200"} flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-[200px] flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono font-black text-sm ${isCredit ? "text-red-700" : "text-indigo-950"}">${inv.invoiceNo}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded font-black ${isCredit ? "bg-red-700 text-white" : "bg-indigo-700 text-white"}">${isCredit ? "DOBROPIS 381" : "FAKTURA 380"}</span>
+                  ${cloudBadge}
+                </div>
+                <div class="font-bold text-stone-900 mt-0.5">🏢 ${inv.buyer?.name || ""} ${inv.buyer?.ico ? `• IČO: <span class="font-mono">${inv.buyer.ico}</span>` : ""} ${inv.buyer?.dic ? `• DIČ: <span class="font-mono">${inv.buyer.dic}</span>` : ""} (${inv.buyer?.country || "CZ"})</div>
+                <div class="text-[11px] text-stone-500">Ngày: ${inv.issueDate} • DUZP: ${inv.duzpDate || inv.issueDate} • Hạn: ${inv.dueDate || inv.issueDate}${inv.refInvoiceNo ? ` • Gốc: ${inv.refInvoiceNo}` : ""}</div>
+              </div>
+              <div class="flex flex-col items-end gap-1.5">
+                <div class="font-black text-base ${isCredit ? "text-red-700" : "text-[#134632]"}">${czk(Math.round(inv.totalCzk))} <span class="text-[11px] font-bold text-stone-500">(${eur(inv.totalCzk)})</span></div>
+                <div class="flex flex-wrap justify-end gap-1">
+                  <button type="button" data-einv-isdoc="${inv.invoiceNo}" class="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-[10px]" title="Tải file ISDOC 6.0.2 cho phần mềm kế toán Séc (Pohoda, Money S3)">🇨🇿 .ISDOC</button>
+                  <button type="button" data-einv-ubl="${inv.invoiceNo}" class="px-2 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-extrabold text-[10px]" title="Tải file EN 16931 UBL 2.1 XML chuẩn Châu Âu / Peppol">🇪🇺 EN16931 .XML</button>
+                  <button type="button" data-einv-a4="${inv.invoiceNo}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-[10px]" title="In hoặc lưu PDF hóa đơn khổ A4 kèm QR Platba">🖨️ A4 / PDF</button>
+                  ${appState.settings.einvoiceEndpoint ? `<button type="button" data-einv-cloud="${inv.invoiceNo}" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-[10px]">☁️ Ký Cloud</button>` : ""}
+                  ${!isCredit ? `<button type="button" data-einv-credit="${inv.invoiceNo}" class="px-2 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-900 border border-red-300 font-extrabold text-[10px]" title="Tạo hóa đơn điều chỉnh giảm (Dobropis) theo đúng luật kế toán Séc/EU">↩️ Dobropis</button>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Event Bindings
+      document.getElementById("open-einvoice-from-cashier-btn")?.addEventListener("click", () => {
+        const billItems = getTableBillItems(cashierTable);
+        if (billItems.length > 0) {
+          openEInvoiceModal({
+            sourceType: "table",
+            sourceRef: cashierTable,
+            items: billItems,
+            tableId: cashierTable,
+            payMethod: cashierPayMethod
+          });
+        } else if (appState.receipts && appState.receipts.length > 0) {
+          const latest = appState.receipts[0];
+          openEInvoiceModal({
+            sourceType: "receipt",
+            sourceRef: latest.receiptNo,
+            items: latest.items,
+            tableId: latest.tableId,
+            payMethod: latest.payMethod
+          });
+          toast(`ℹ️ Bàn đang trống — đã nạp món từ hóa đơn gần nhất ${latest.receiptNo}!`);
+        } else {
+          toast("⚠️ Chưa có món ở bàn hoặc hóa đơn gần nhất để lập E-Invoice!", "bg-red-800 border-amber-300 text-white");
+        }
+      });
+
+      document.getElementById("admin-new-einvoice-btn")?.addEventListener("click", () => {
+        const latest = (appState.receipts || [])[0];
+        if (latest && latest.items && latest.items.length) {
+          openEInvoiceModal({
+            sourceType: "receipt",
+            sourceRef: latest.receiptNo,
+            items: latest.items,
+            tableId: latest.tableId,
+            payMethod: latest.payMethod
+          });
+        } else {
+          // Allow standalone B2B catering invoice
+          const desc = prompt("Nhập nội dung dịch vụ / tiệc (VD: Stravování a pohostinství — Firemní akce):", "Stravování a pohostinství — THIÊN LONG");
+          if (!desc) return;
+          const amt = Number(prompt("Nhập tổng số tiền (Kč):", "2000") || 0);
+          if (!amt || amt <= 0) return;
+          openEInvoiceModal({
+            sourceType: "manual",
+            sourceRef: "MANUAL",
+            items: [{ name: desc, qty: 1, unitGross: amt, vatRate: 12 }],
+            tableId: "B1",
+            payMethod: "30"
+          });
+        }
+      });
+
+      document.getElementById("admin-einvoice-cfg-btn")?.addEventListener("click", () => {
+        document.getElementById("open-terminal-config-btn")?.click();
+      });
+
+      document.getElementById("admin-receipts-list")?.addEventListener("click", e => {
+        const btn = e.target.closest("[data-einvoice-receipt]");
+        if (!btn) return;
+        const r = (appState.receipts || []).find(x => x.receiptNo === btn.dataset.einvoiceReceipt);
+        if (!r) return;
+        openEInvoiceModal({
+          sourceType: "receipt",
+          sourceRef: r.receiptNo,
+          items: r.items,
+          tableId: r.tableId,
+          payMethod: r.payMethod
+        });
+      });
+
+      document.getElementById("einv-ares-lookup-btn")?.addEventListener("click", lookupCompanyByIco);
+      document.getElementById("einv-buyer-ico")?.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); lookupCompanyByIco(); }
+      });
+
+      document.getElementById("einv-saved-company-sel")?.addEventListener("change", e => {
+        const c = (appState.b2b_companies || []).find(x => x.id === e.target.value);
+        if (!c) return;
+        document.getElementById("einv-buyer-ico").value = c.ico || "";
+        document.getElementById("einv-buyer-name").value = c.name || "";
+        document.getElementById("einv-buyer-dic").value = c.dic || "";
+        document.getElementById("einv-buyer-street").value = c.street || "";
+        document.getElementById("einv-buyer-city").value = c.city || "";
+        document.getElementById("einv-buyer-zip").value = c.zip || "";
+        document.getElementById("einv-buyer-country").value = c.country || "CZ";
+        document.getElementById("einv-buyer-email").value = c.email || "";
+        document.getElementById("einv-buyer-peppol").value = c.peppolId || "";
+      });
+
+      document.getElementById("einv-issue-btn")?.addEventListener("click", () => {
+        const buyerName = document.getElementById("einv-buyer-name").value.trim();
+        const buyerIco = document.getElementById("einv-buyer-ico").value.trim();
+        const buyerCountry = document.getElementById("einv-buyer-country").value || "CZ";
+        if (!buyerName) {
+          toast("⚠️ Vui lòng nhập Tên công ty hoặc tra cứu IČO trước khi phát hành!", "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+        if (buyerCountry === "CZ" && buyerIco && !isValidCzechIco(normalizeIco(buyerIco))) {
+          toast("⚠️ Mã IČO Séc chưa hợp lệ (phải đủ 8 số đúng chuẩn Modulo-11)!", "bg-red-800 border-amber-300 text-white");
+          return;
+        }
+
+        const docType = document.getElementById("einv-doc-type").value || "380";
+        const isCredit = docType === "381";
+        const yr = new Date().getFullYear();
+        const seq = Number(appState.nextInvoiceNum || 1);
+        appState.nextInvoiceNum = seq + 1;
+        const prefix = isCredit ? "DB" : "FV";
+        const invoiceNo = `${prefix}-${yr}-${String(seq).padStart(4, "0")}`;
+        const varSymbol = `${yr}${String(seq).padStart(4, "0")}`;
+
+        const buyer = {
+          name: buyerName,
+          ico: buyerCountry === "CZ" ? normalizeIco(buyerIco) : buyerIco,
+          dic: document.getElementById("einv-buyer-dic").value.trim().toUpperCase(),
+          street: document.getElementById("einv-buyer-street").value.trim(),
+          city: document.getElementById("einv-buyer-city").value.trim(),
+          zip: document.getElementById("einv-buyer-zip").value.trim(),
+          country: buyerCountry,
+          email: document.getElementById("einv-buyer-email").value.trim(),
+          peppolId: document.getElementById("einv-buyer-peppol").value.trim()
+        };
+
+        if (document.getElementById("einv-save-company-chk")?.checked) {
+          appState.b2b_companies = Array.isArray(appState.b2b_companies) ? appState.b2b_companies : [];
+          const existing = appState.b2b_companies.find(c => (buyer.ico && c.ico === buyer.ico) || c.name.toLowerCase() === buyer.name.toLowerCase());
+          if (existing) {
+            Object.assign(existing, buyer, { updatedAt: Date.now() });
+          } else {
+            appState.b2b_companies.unshift({ id: "B2B-" + Date.now().toString(36).toUpperCase(), ...buyer, updatedAt: Date.now() });
+          }
+        }
+
+        const isVat = !!appState.settings.isVatPayer;
+        const finalItems = draftEInvItems.map(it => ({
+          ...it,
+          unitGross: isCredit ? -Math.abs(Number(it.unitGross)) : Math.abs(Number(it.unitGross))
+        }));
+        const calc = computeInvoiceTaxSummary(finalItems, isVat);
+
+        const refOrigNo = document.getElementById("einv-ref-orig-no").value || "";
+        const refOrigObj = refOrigNo ? (appState.einvoices || []).find(x => x.invoiceNo === refOrigNo) : null;
+
+        const inv = {
+          invoiceNo,
+          uuid: genUuidV4(),
+          varSymbol,
+          docType,
+          refInvoiceNo: refOrigNo,
+          refIssueDate: refOrigObj ? refOrigObj.issueDate : "",
+          sourceType: document.getElementById("einv-source-type").value,
+          sourceRef: document.getElementById("einv-source-ref").value,
+          issueDate: document.getElementById("einv-issue-date").value || todayIso(),
+          duzpDate: document.getElementById("einv-duzp-date").value || todayIso(),
+          dueDate: document.getElementById("einv-due-date").value || todayIso(),
+          payCode: document.getElementById("einv-pay-code").value || "48",
+          note: document.getElementById("einv-note-in").value.trim(),
+          isVatPayer: isVat,
+          supplier: {
+            legalName: appState.settings.supplierLegalName || "TRAN MANH CUONG — THIÊN LONG",
+            ico: appState.settings.supplierIco || "26365260",
+            dic: appState.settings.eetDic || "CZ26365260",
+            street: appState.settings.supplierStreet || "Náměstí 62",
+            city: appState.settings.supplierCity || "Vyšší Brod",
+            zip: appState.settings.supplierZip || "382 73",
+            country: appState.settings.supplierCountry || "CZ",
+            iban: appState.settings.iban || "CZ6508000000001234567899",
+            bic: appState.settings.supplierBic || "",
+            email: appState.settings.supplierEmail || "info@thienlongrestaurant-vyssibrod.cz",
+            registry: appState.settings.supplierRegistry || "Fyzická osoba zapsaná v živnostenském rejstříku"
+          },
+          buyer,
+          items: finalItems,
+          totalNet: calc.totalNet,
+          totalTax: calc.totalTax,
+          totalCzk: calc.totalGross,
+          staffName: staffSession.name,
+          cloudStatus: "local",
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+
+        appState.einvoices = Array.isArray(appState.einvoices) ? appState.einvoices : [];
+        appState.einvoices.unshift(inv);
+        saveState(true);
+        document.getElementById("einvoice-modal").classList.add("hidden");
+        renderAll();
+        toast(`✅ Đã phát hành ${inv.invoiceNo} (${buyer.name})! Đang mở bản in A4...`);
+        printA4EInvoice(inv);
+        if (appState.settings.einvoiceEndpoint) {
+          sendEInvoiceToCloud(inv.invoiceNo);
+        }
+      });
+
+      document.getElementById("close-einvoice-modal-btn")?.addEventListener("click", () => document.getElementById("einvoice-modal").classList.add("hidden"));
+      document.getElementById("einv-cancel-btn")?.addEventListener("click", () => document.getElementById("einvoice-modal").classList.add("hidden"));
+      document.getElementById("einv-search-in")?.addEventListener("input", renderEInvoiceAdminList);
+      document.getElementById("einv-type-filter")?.addEventListener("change", renderEInvoiceAdminList);
+
+      document.getElementById("einv-admin-list")?.addEventListener("click", e => {
+        const isdocBtn = e.target.closest("[data-einv-isdoc]");
+        if (isdocBtn) {
+          const inv = (appState.einvoices || []).find(x => x.invoiceNo === isdocBtn.dataset.einvIsdoc);
+          if (inv) {
+            downloadTextFile(`${inv.invoiceNo}.isdoc`, buildIsdocXml(inv), "application/xml;charset=utf-8");
+            toast(`🇨🇿 Đã tải file ${inv.invoiceNo}.isdoc (Chuẩn Séc ISDOC 6.0.2)!`);
+          }
+          return;
+        }
+        const ublBtn = e.target.closest("[data-einv-ubl]");
+        if (ublBtn) {
+          const inv = (appState.einvoices || []).find(x => x.invoiceNo === ublBtn.dataset.einvUbl);
+          if (inv) {
+            downloadTextFile(`${inv.invoiceNo}_EN16931.xml`, buildUblEn16931Xml(inv), "application/xml;charset=utf-8");
+            toast(`🇪🇺 Đã tải file ${inv.invoiceNo}_EN16931.xml (Chuẩn Châu Âu UBL 2.1 / Peppol)!`);
+          }
+          return;
+        }
+        const a4Btn = e.target.closest("[data-einv-a4]");
+        if (a4Btn) {
+          const inv = (appState.einvoices || []).find(x => x.invoiceNo === a4Btn.dataset.einvA4);
+          if (inv) printA4EInvoice(inv);
+          return;
+        }
+        const cloudBtn = e.target.closest("[data-einv-cloud]");
+        if (cloudBtn) {
+          sendEInvoiceToCloud(cloudBtn.dataset.einvCloud);
+          return;
+        }
+        const creditBtn = e.target.closest("[data-einv-credit]");
+        if (creditBtn) {
+          const orig = (appState.einvoices || []).find(x => x.invoiceNo === creditBtn.dataset.einvCredit);
+          if (!orig) return;
+          openEInvoiceModal({
+            sourceType: "credit_note",
+            sourceRef: orig.invoiceNo,
+            items: orig.items,
+            tableId: "B1",
+            payMethod: orig.payCode,
+            docType: "381",
+            refInvoice: orig,
+            prefillBuyer: orig.buyer
+          });
+        }
+      });
+
+      uiRefreshHooks.push(renderEInvoiceAdminList);
+      renderEInvoiceAdminList();
     })();
 
 renderAll();
